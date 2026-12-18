@@ -1,0 +1,13 @@
+date,valuation,revisions,gap,credit,rates,vix,trend,breadth,score,exposure,verdict,note,spy_tr,tbill_next
+2025-12-31,-1,1,0,1,0,1,1,-1,2,87.5,Hold,start-of-year reading; breadth: equal weight lagged by about 6 pts in 2025,676.635,3.57
+2026-01-30,-1,0,0,1,0,1,1,1,3,93.75,Buy,"estimate revisions: Q1 change to Jan 30 not published; by Feb 26 it was -1.5%, scored 0",686.607,3.6
+2026-02-27,-1,0,1,1,0,1,1,1,4,100,Buy,,680.673,3.61
+2026-03-31,0,0,1,1,0,0,0,1,3,93.75,Buy,,647.062,3.61
+2026-04-30,-1,1,0,1,0,1,1,0,3,93.75,Buy,"breadth: no dated source within 2 weeks, scored 0",715.038,3.6
+2026-05-29,-1,1,0,1,0,1,1,1,4,100,Buy,breadth: from Jun 10 data (equal weight leading),752.667,3.66
+2026-06-30,0,1,0,1,0,1,1,1,5,100,Buy,,744.92,3.73
+2026-07-31,0,1,0,1,0,1,1,1,5,100,Buy,,745.18,3.72
+2026-08-31,0,1,0,1,0,1,1,1,5,100,Buy,,765.15,3.94
+2026-09-30,0,1,0,1,-1,1,1,0,3,93.75,Buy,"breadth: equal weight lagged by 1.6 pts (Sep 25), scored 0",762.63,4.05
+2026-10-30,0,1,0,0,-1,1,1,1,3,93.75,Buy,,755.72,4.12
+2026-11-30,1,1,1,0,-1,0,1,1,4,100,Buy,estimate revisions: Q4 rose in Oct-Nov (exact figure not published),732.92,

@@ -1,0 +1,13 @@
+id,label,value,avg5,avg10,asof,source
+fwd_pe,Forward 12-month P/E,16.6,19.7,19.1,Dec 11 2026,FactSet
+ttm_pe,Trailing 12-month P/E,22.6,24.4,23.7,Dec 11 2026,FactSet
+cape,Shiller CAPE,38.4,,,Nov 2026,Shiller data (via Snowball Analytics)
+eps26,CY2026 earnings growth (est.),34.4,,,Dec 11 2026,FactSet
+eps27,CY2027 earnings growth (est.),16.3,,,Dec 11 2026,FactSet
+q4eps,Q4 2026 earnings growth (est.),29.4,,,Dec 11 2026,FactSet
+margin,Q4 2026 net profit margin (est.),15.0,,,Dec 11 2026,FactSet
+target,Analysts' bottom-up target price,9045.40,,,Dec 11 2026,FactSet
+target_ref,Close used for target,7046.57,,,Dec 10 2026,FactSet
+vix,VIX volatility index,20.38,,,Dec 17 2026,Cboe close via closing market report (Company Chronicle); FRED not yet posted
+vix_peak,VIX peak (Nov 20),40,,,Nov 20 2026,Market data
+record,Record close (Oct 6),7818.93,,,Oct 6 2026,History of Market

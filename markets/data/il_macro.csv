@@ -1,0 +1,10 @@
+id,label,value,unit,period,prior,prior_label,source
+boi_rate,Bank of Israel rate,3.25,%,Nov 23 2026 decision,3.25,Oct,Bank of Israel (unchanged; next decision early January)
+cpi_yoy,Inflation (CPI y/y),1.4,%,Nov 2026,1.1,Oct,Central Bureau of Statistics (Dec 15)
+cpi_mm,CPI monthly change,-0.2,%,Nov 2026,-0.1,Oct,Central Bureau of Statistics (Dec 15)
+gov10,10-year government bond yield (shekel),4.01,%,Dec 11 2026,,,Market review (single source)
+hitech_w,TA-35 weight: high-tech,40.91,%,Dec 16 2026,,,TASE
+fin_w,TA-35 weight: financials,39.73,%,Dec 16 2026,,,TASE
+real_w,TA-35 weight: other (real economy),19.36,%,Dec 16 2026,,,TASE
+eis_pe,Israeli market P/E (MSCI Israel via EIS),16.69,x,Dec 16 2026,16.03,Dec 19 2025,BlackRock iShares MSCI Israel ETF (trailing P/E of holdings; excludes Palo Alto)
+eis_pb,Israeli market P/B (MSCI Israel via EIS),2.50,x,Dec 16 2026,2.60,Dec 19 2025,BlackRock iShares MSCI Israel ETF

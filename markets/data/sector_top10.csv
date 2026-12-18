@@ -1,0 +1,111 @@
+sector,etf,rank,ticker,name,weight
+Energy,XLE,1,XOM,ExxonMobil,23.46
+Energy,XLE,2,CVX,Chevron,18.34
+Energy,XLE,3,COP,ConocoPhillips,7.17
+Energy,XLE,4,WMB,Williams Companies,4.66
+Energy,XLE,5,PSX,Phillips 66,4.53
+Energy,XLE,6,VLO,Valero Energy,4.33
+Energy,XLE,7,MPC,Marathon Petroleum,4.32
+Energy,XLE,8,EOG,EOG Resources,4.11
+Energy,XLE,9,TRGP,Targa Resources,3.60
+Energy,XLE,10,SLB,SLB,3.58
+Health Care,XLV,1,LLY,Eli Lilly,16.69
+Health Care,XLV,2,JNJ,Johnson & Johnson,9.57
+Health Care,XLV,3,ABBV,AbbVie,7.88
+Health Care,XLV,4,MRK,Merck,5.19
+Health Care,XLV,5,UNH,UnitedHealth,4.77
+Health Care,XLV,6,TMO,Thermo Fisher,4.05
+Health Care,XLV,7,AMGN,Amgen,3.95
+Health Care,XLV,8,GILD,Gilead Sciences,3.02
+Health Care,XLV,9,ABT,Abbott Laboratories,2.84
+Health Care,XLV,10,PFE,Pfizer,2.28
+Consumer Staples,XLP,1,WMT,Walmart,11.07
+Consumer Staples,XLP,2,COST,Costco,9.34
+Consumer Staples,XLP,3,PG,Procter & Gamble,8.35
+Consumer Staples,XLP,4,KO,Coca-Cola,7.50
+Consumer Staples,XLP,5,PM,Philip Morris,5.74
+Consumer Staples,XLP,6,MO,Altria,4.62
+Consumer Staples,XLP,7,CL,Colgate-Palmolive,4.49
+Consumer Staples,XLP,8,TGT,Target,4.33
+Consumer Staples,XLP,9,MDLZ,Mondelez,4.21
+Consumer Staples,XLP,10,PEP,PepsiCo,4.18
+Materials,XLB,1,LIN,Linde,13.50
+Materials,XLB,2,NEM,Newmont,6.51
+Materials,XLB,3,VMC,Vulcan Materials,5.63
+Materials,XLB,4,ECL,Ecolab,5.51
+Materials,XLB,5,MLM,Martin Marietta,5.39
+Materials,XLB,6,SHW,Sherwin-Williams,5.28
+Materials,XLB,7,APD,Air Products,4.83
+Materials,XLB,8,NUE,Nucor,4.78
+Materials,XLB,9,CRH,CRH,4.77
+Materials,XLB,10,STLD,Steel Dynamics,4.39
+Industrials,XLI,1,GE,GE Aerospace,6.53
+Industrials,XLI,2,RTX,RTX,5.21
+Industrials,XLI,3,CAT,Caterpillar,4.92
+Industrials,XLI,4,GEV,GE Vernova,4.02
+Industrials,XLI,5,UNP,Union Pacific,3.22
+Industrials,XLI,6,DE,Deere,2.98
+Industrials,XLI,7,ETN,Eaton,2.41
+Industrials,XLI,8,ADP,Automatic Data Processing,2.38
+Industrials,XLI,9,UBER,Uber,2.34
+Industrials,XLI,10,BA,Boeing,2.34
+Real Estate,XLRE,1,WELL,Welltower,12.08
+Real Estate,XLRE,2,PLD,Prologis,7.91
+Real Estate,XLRE,3,EQIX,Equinix,6.76
+Real Estate,XLRE,4,AMT,American Tower,6.03
+Real Estate,XLRE,5,PSA,Public Storage,4.89
+Real Estate,XLRE,6,SPG,Simon Property Group,4.77
+Real Estate,XLRE,7,VMRK,Vivmark Residential,4.53
+Real Estate,XLRE,8,VTR,Ventas,4.40
+Real Estate,XLRE,9,O,Realty Income,4.30
+Real Estate,XLRE,10,CBRE,CBRE Group,4.14
+Technology,XLK,1,AAPL,Apple,16.60
+Technology,XLK,2,MSFT,Microsoft,10.92
+Technology,XLK,3,NVDA,NVIDIA,10.39
+Technology,XLK,4,AVGO,Broadcom,5.98
+Technology,XLK,5,AMD,Advanced Micro Devices,4.68
+Technology,XLK,6,MU,Micron Technology,4.18
+Technology,XLK,7,CSCO,Cisco Systems,3.34
+Technology,XLK,8,PLTR,Palantir,2.97
+Technology,XLK,9,PANW,Palo Alto Networks,2.62
+Technology,XLK,10,INTC,Intel,1.88
+Utilities,XLU,1,NEE,NextEra Energy,12.78
+Utilities,XLU,2,SO,Southern Company,7.99
+Utilities,XLU,3,DUK,Duke Energy,7.39
+Utilities,XLU,4,CEG,Constellation Energy,6.35
+Utilities,XLU,5,AEP,American Electric Power,5.06
+Utilities,XLU,6,D,Dominion Energy,4.27
+Utilities,XLU,7,SRE,Sempra,3.87
+Utilities,XLU,8,XEL,Xcel Energy,3.67
+Utilities,XLU,9,ETR,Entergy,3.61
+Utilities,XLU,10,EXC,Exelon,3.38
+Financials,XLF,1,BRK.B,Berkshire Hathaway,13.87
+Financials,XLF,2,JPM,JPMorgan Chase,10.35
+Financials,XLF,3,V,Visa,9.53
+Financials,XLF,4,MA,Mastercard,6.93
+Financials,XLF,5,BAC,Bank of America,3.89
+Financials,XLF,6,GS,Goldman Sachs,3.08
+Financials,XLF,7,WFC,Wells Fargo,3.00
+Financials,XLF,8,MS,Morgan Stanley,2.57
+Financials,XLF,9,C,Citigroup,2.36
+Financials,XLF,10,BLK,BlackRock,2.08
+Consumer Discretionary,XLY,1,AMZN,Amazon,22.53
+Consumer Discretionary,XLY,2,TSLA,Tesla,17.36
+Consumer Discretionary,XLY,3,HD,Home Depot,5.55
+Consumer Discretionary,XLY,4,MCD,McDonald's,4.89
+Consumer Discretionary,XLY,5,TJX,TJX Companies,4.13
+Consumer Discretionary,XLY,6,LOW,Lowe's,3.23
+Consumer Discretionary,XLY,7,SBUX,Starbucks,3.06
+Consumer Discretionary,XLY,8,BKNG,Booking Holdings,2.93
+Consumer Discretionary,XLY,9,MAR,Marriott International,2.26
+Consumer Discretionary,XLY,10,HLT,Hilton Worldwide,2.11
+Communication Services,XLC,1,META,Meta Platforms,22.07
+Communication Services,XLC,2,GOOGL,Alphabet (class A),9.58
+Communication Services,XLC,3,GOOG,Alphabet (class C),7.65
+Communication Services,XLC,4,APP,AppLovin,6.97
+Communication Services,XLC,5,DIS,Walt Disney,5.75
+Communication Services,XLC,6,CMCSA,Comcast,4.94
+Communication Services,XLC,7,VZ,Verizon,4.56
+Communication Services,XLC,8,TTWO,Take-Two Interactive,4.53
+Communication Services,XLC,9,T,AT&T,4.23
+Communication Services,XLC,10,TMUS,T-Mobile US,4.12

@@ -1,0 +1,2291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>US &amp; Israel Markets Dashboard</title>
+<script src="/markets/d3.min.js"></script>
+<style>:root{
+  --font-anthropic-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-anthropic-serif: Georgia, "Times New Roman", serif;
+  --color-fg:#1f1e1d; --color-fg-muted:#6b6964; --color-panel:#ffffff; --color-border-line:#e4e1db;
+  --color-ok:#2f7d4f; --color-bad:#b3403a; --color-warn:#a8711b;
+  --cds-text-secondary:#6b6964; --cds-border:#e4e1db;
+  --cds-chart-axis:#8a877f; --cds-chart-grid:#ece9e3; --cds-chart-reference:#9c988f;
+  --cds-surface-popover:#ffffff; --cds-shadow-popover:0 4px 16px rgba(0,0,0,.12);
+  --cds-font-size-caption:12.5px; --cds-font-size-body:14.5px; --cds-font-size-heading:16.5px; --cds-font-size-title:26px;
+  --cds-font-weight-medium:600;
+  --cds-gap-xs:4px; --cds-gap-sm:8px; --cds-gap-md:12px; --cds-gap-lg:18px; --cds-gap-xl:28px;
+  --cds-pad-xs:4px; --cds-pad-sm:8px; --cds-pad-md:12px; --cds-pad-lg:16px; --cds-pad-xl:24px;
+  --cds-radius:10px; --dash-gutter:20px;
+}
+html,body{margin:0;background:#faf9f7;color:var(--color-fg);font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-body);line-height:1.45}
+#dash-root{max-width:1180px;margin:0 auto;padding:12px var(--dash-gutter) 24px;box-sizing:border-box}
+#dash-root *,#dash-root *::before,#dash-root *::after{box-sizing:border-box}
+#dash-root button{font:inherit}
+#dash-root a{color:#2c6db5}
+.dash-skeleton{color:var(--color-fg-muted)}
+.ss-bar{display:flex;gap:16px;align-items:center;max-width:1180px;margin:0 auto;padding:12px var(--dash-gutter) 0;font-size:13px}
+.ss-bar a{color:var(--color-fg-muted);text-decoration:none}
+.ss-bar a:hover{color:var(--color-fg)}
+.ss-home{font-weight:600;color:var(--color-fg)!important}
+.ss-foot{max-width:1180px;margin:0 auto;padding:0 var(--dash-gutter) 40px;color:var(--color-fg-muted);font-size:12.5px}
+.ss-sources summary{cursor:pointer;font-weight:600;color:var(--color-fg)}
+.ss-sources ul{padding-left:18px}
+.ss-sources li{margin:4px 0}
+.ss-upd{color:var(--color-fg-muted)}
+@media print{.ss-bar,.ss-foot{display:none}}
+</style>
+<script>window.DASH_SITE={build:"20261218140727",files:{"cpi": "cpi.csv", "credit": "credit.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilfunds": "il_equity_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv"}};</script>
+<script>/* Stand-in for the Claude Data viewer's `dash` API, for the static site.
+   Datasets are the CSV files in ./data, listed in window.DASH_SITE.files. */
+(function () {
+  const SITE = window.DASH_SITE || { files: {}, build: '' };
+  const store = {};      // dataset id -> {status, data, message}
+  const calcs = {};      // calc id -> {inputs, fn}
+  const loaders = {};
+  const draws = new Map();   // name -> {fn} | {mount, update, unmount}
+  const onDatas = [];
+  let calcCache = {};
+  let params = {};
+  let started = false;
+  let queued = false;
+
+  function parse(text) {
+    text = text.replace(/^\ufeff/, '');
+    const first = text.split(/\r?\n/, 1)[0] || '';
+    const count = (c) => first.split(c).length;
+    const delim = [',', ';', '\t'].sort((a, b) => count(b) - count(a))[0];
+    return d3.dsvFormat(delim).parse(text.replace(/\r\n/g, '\n'), (r) => {
+      for (const k in r) if (r[k] === '') r[k] = null;
+      return r;
+    });
+  }
+
+  function load(id) {
+    store[id] = { status: 'loading', data: [], message: '' };
+    fetch('data/' + SITE.files[id] + '?v=' + SITE.build)
+      .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then((t) => { store[id] = { status: 'ok', data: parse(t), message: '' }; schedule(); })
+      .catch((e) => { store[id] = { status: 'error', data: [], message: String(e.message || e) }; schedule(); });
+  }
+
+  function result(status, data, message) {
+    return { status, data, message: message || '', refreshing: false, truncated: false, meta: null,
+             columns: data && data.columns ? data.columns : [] };
+  }
+
+  function data(id) {
+    if (calcs[id]) {
+      if (calcCache[id]) return calcCache[id];
+      const c = calcs[id];
+      const ins = (c.inputs || []).map((i) => data(i));
+      const bad = ins.find((r) => r.status !== 'ok');
+      let res;
+      if (bad) res = result(bad.status === 'missing' ? 'error' : bad.status, null, bad.message);
+      else {
+        try { res = result('ok', c.fn(...ins.map((r) => r.data))); }
+        catch (e) { console.error('calc ' + id, e); res = result('error', null, String(e.message || e)); }
+      }
+      calcCache[id] = res;
+      return res;
+    }
+    if (!(id in SITE.files)) return result('missing', []);
+    if (!store[id]) load(id);
+    const s = store[id];
+    return result(s.status, s.data, s.message);
+  }
+
+  function runDraw(name, el) {
+    const d = draws.get(name);
+    if (!d) return;
+    try {
+      if (d.fn) d.fn(el);
+      else {
+        if (!el.__dashMounted) { el.replaceChildren(); el.__dashMade = d.mount ? d.mount(el) : undefined; el.__dashMounted = true; }
+        if (d.update) d.update(el, el.__dashMade);
+      }
+      el.classList.remove('dash-skeleton');
+    } catch (e) {
+      console.error('draw ' + name, e);
+      if (!d.fn) { try { d.unmount && d.unmount(el, el.__dashMade); } catch (_) {} el.__dashMounted = false; }
+    }
+  }
+
+  function visible(el) {
+    if (el.closest('[hidden]')) return false;
+    const p = el.parentElement && el.parentElement.closest('[data-draw]');
+    return !p;
+  }
+
+  function drawAll(only) {
+    for (const name of draws.keys()) {
+      if (only && name !== only) continue;
+      document.querySelectorAll('[data-draw="' + CSS.escape(name) + '"]').forEach((el) => {
+        if (visible(el)) runDraw(name, el);
+      });
+    }
+  }
+
+  function render() {
+    queued = false;
+    calcCache = {};
+    for (const f of onDatas) { try { f(); } catch (e) { console.error('onData', e); } }
+    drawAll();
+  }
+
+  function schedule() {
+    if (!started || queued) return;
+    queued = true;
+    requestAnimationFrame(render);
+  }
+
+  const dash = {
+    data,
+    calc(id, spec) { calcs[id] = { inputs: spec.inputs || [], fn: spec.fn }; },
+    loader(id, spec) { loaders[id] = spec; },
+    draw(name, spec) {
+      if (spec === undefined) { calcCache = {}; drawAll(name); return; }
+      draws.set(name, typeof spec === 'function' ? { fn: spec } : spec);
+    },
+    onData(fn) { onDatas.push(fn); if (started) { try { fn(); } catch (e) { console.error(e); } } },
+    colors: ['#2c6db5', '#d9822b', '#3a9a6b', '#a5506b', '#7a5fb0', '#8a7a2e', '#4a9bb5', '#b55a3a'],
+    refresh() {},
+    params() { return { ...params }; },
+    setParams(o) { for (const k in o) { if (o[k] == null) delete params[k]; else params[k] = o[k]; } schedule(); },
+    resetParams() { params = {}; schedule(); },
+    setLink(name) { try { history.replaceState(null, '', '#' + name); } catch (_) {} },
+    __start() {
+      started = true;
+      render();
+      let w = window.innerWidth;
+      window.addEventListener('resize', () => { if (window.innerWidth !== w) { w = window.innerWidth; schedule(); } });
+      new MutationObserver((ms) => { if (ms.some((m) => m.attributeName === 'hidden' || m.attributeName === 'open')) schedule(); })
+        .observe(document.getElementById('dash-root') || document.body, { attributes: true, subtree: true, attributeFilter: ['hidden', 'open'] });
+    },
+  };
+  window.dash = dash;
+})();
+</script>
+</head>
+<body>
+<header class="ss-bar"><a href="/" class="ss-home">← Home</a><a href="/models/il/">המודל השקלי</a><a href="/models/global/">המודל הדולרי</a></header>
+<div id="dash-root">
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.sm{font-family:var(--font-anthropic-sans);color:var(--color-fg);display:flex;flex-direction:column;gap:var(--cds-gap-xl)}
+.sm-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.sm-sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:var(--cds-gap-xs) 0 0}
+.sm-take{font-size:var(--cds-font-size-heading);line-height:1.5;margin:var(--cds-gap-md) 0 0}
+.sm-num{font-variant-numeric:tabular-nums}
+.sm-sec h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-sm)}
+.sm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:var(--cds-gap-md)}
+.sm-tile{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md) var(--cds-pad-lg);display:flex;flex-direction:column;gap:2px;min-width:0}
+.sm-label{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.sm-val{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;white-space:nowrap;min-height:1.2em}
+.sm-foot{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.sm-good{color:var(--color-ok)}.sm-bad{color:var(--color-bad)}
+.sm-chart{position:relative;min-height:220px;width:100%}
+.sm-chart svg{display:block;overflow:visible}
+.sm-chart text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption);font-family:var(--font-anthropic-sans)}
+.sm-chart .domain,.sm-chart .tick line{stroke:var(--cds-chart-axis)}
+.sm-chart .sm-gridl line{stroke:var(--cds-chart-grid)}
+.sm-chart .sm-gridl .domain{display:none}
+.sm-ctitle{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:var(--cds-gap-lg) 0 0}
+.sm-note{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:2px 0 var(--cds-gap-sm)}
+.sm-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--cds-gap-xl)}
+.sm-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:var(--cds-pad-xs) var(--cds-pad-sm);font-size:var(--cds-font-size-caption);white-space:nowrap;z-index:2}
+.sm-tablewrap{overflow-x:auto}
+.sm-table{width:100%;border-collapse:collapse;font-size:var(--cds-font-size-body)}
+.sm-table th,.sm-table td{padding:var(--cds-pad-xs) var(--cds-pad-sm);border-bottom:1px solid var(--color-border-line);text-align:right;white-space:nowrap}
+.sm-table th:first-child,.sm-table td:first-child{text-align:left}
+.sm-table th{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium)}
+.sm-table td{font-variant-numeric:tabular-nums}
+.sm-err{color:var(--color-bad);font-size:var(--cds-font-size-caption)}
+.sm details{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.sm details li{margin-bottom:var(--cds-gap-xs)}
+.sm-grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--cds-gap-md)}
+.sm-mini{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md) var(--cds-pad-lg);display:flex;flex-direction:column;gap:2px;min-width:0}
+.sm-minichart{min-height:110px;margin-top:var(--cds-gap-sm)}
+.sm-rbar{display:flex;height:22px;border-radius:var(--cds-radius);overflow:hidden;max-width:640px}
+.sm-rbar span{display:block;height:100%}
+.sm-rleg{display:flex;gap:var(--cds-gap-lg);flex-wrap:wrap;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:var(--cds-gap-xs)}
+.sm-rleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.dtabs{position:sticky;top:0;z-index:20;display:flex;gap:var(--cds-gap-xs);flex-wrap:wrap;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-xs);margin:calc(-1 * var(--dash-gutter, clamp(var(--cds-pad-md), 4%, var(--cds-pad-xl)))) 0 var(--cds-gap-md);box-shadow:var(--cds-shadow-popover)}
+.dtabs button{font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);flex:0 0 auto;background:none;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-xs) var(--cds-pad-md);color:var(--color-fg-muted);cursor:pointer;white-space:nowrap}
+.dtabs button:hover{color:var(--color-fg);border-color:var(--color-fg-muted)}
+.dtabs button[aria-selected="true"]{background:var(--color-fg);border-color:var(--color-fg);color:var(--color-panel)}
+@media print{.dtabs{display:none}#tab-macro,#tab-tase,#tab-funds,#tab-funds2{break-before:page}}
+.fd-filter{display:flex;flex-wrap:wrap;gap:var(--cds-gap-xs);margin:var(--cds-gap-sm) 0}
+.fd-filter button{font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-caption);background:none;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-xs) var(--cds-pad-sm);color:var(--color-fg-muted);cursor:pointer}
+.fd-filter button[aria-pressed="true"]{background:var(--color-fg);border-color:var(--color-fg);color:var(--color-panel)}
+.fd-table tr.fd-bench td{font-weight:var(--cds-font-weight-medium);background:var(--color-panel)}
+.fd-table td.fd-name{white-space:normal;min-width:180px;text-align:right}
+.fd-sort{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}
+.mlink{display:flex;align-items:center;justify-content:space-between;gap:var(--cds-gap-md);max-width:560px;margin:var(--cds-gap-lg) 0;padding:var(--cds-pad-md) var(--cds-pad-lg);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-panel);color:var(--color-fg);text-decoration:none;font-size:var(--cds-font-size-body,15px);font-weight:var(--cds-font-weight-medium)}
+.mlink:hover{border-color:var(--color-fg-muted)}
+.mlink .mlink-sub{display:block;font-weight:400;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:2px}
+.mlink .mlink-go{font-size:20px}
+.sec-stocks{font:inherit;color:var(--color-fg);background:none;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:0 var(--cds-pad-xs);cursor:pointer;white-space:nowrap}
+.sec-stocks:hover{border-color:var(--color-fg-muted)}
+.sec-detail > td{padding:0 0 var(--cds-gap-sm) 0 !important;border-bottom:1px solid var(--color-border-line)}
+.sec-box{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-sm) var(--cds-pad-md);margin:0 0 var(--cds-gap-xs)}
+.sec-box-title{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-bottom:var(--cds-gap-xs)}
+table.sec-top{width:100%;border-collapse:collapse;table-layout:fixed}
+table.sec-top td{padding:3px 0;border:0;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.sec-top td.sec-rank{width:1.8em;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+table.sec-top td.sec-name{width:48%;overflow:hidden;text-overflow:ellipsis}
+.sec-tk{font-weight:var(--cds-font-weight-medium);display:inline-block;min-width:4.2em}
+.sec-nm{color:var(--color-fg-muted)}
+table.sec-top td.sec-w{position:relative;padding-left:var(--cds-gap-sm)}
+.sec-bar{display:inline-block;height:8px;border-radius:4px;vertical-align:middle;max-width:calc(100% - 4em)}
+.sec-wv{display:inline-block;margin-left:6px;font-size:var(--cds-font-size-caption);vertical-align:middle}
+.fd-sort:hover{color:var(--color-fg)}
+.fd-table th[aria-sort="ascending"] .fd-sort::after{content:" ▲";font-size:9px}
+.fd-table th[aria-sort="descending"] .fd-sort::after{content:" ▼";font-size:9px}
+.fd-table td.fd-sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);text-align:left;padding-top:var(--cds-gap-md)}
+.mc{font-family:var(--font-anthropic-sans);color:var(--color-fg);display:flex;flex-direction:column;gap:var(--cds-gap-xl)}
+.mc-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.mc-sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:var(--cds-gap-xs) 0 0}
+.mc-take{font-size:var(--cds-font-size-heading);line-height:1.5;margin:var(--cds-gap-md) 0 0}
+.mc-num{font-variant-numeric:tabular-nums}
+.mc-sec h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-sm)}
+.mc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:var(--cds-gap-md);min-height:90px}
+.mc-tile{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md) var(--cds-pad-lg);display:flex;flex-direction:column;gap:2px;min-width:0}
+.mc-label{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.mc-val{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mc-period{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.mc-chg{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.mc-good{color:var(--color-ok)}.mc-bad{color:var(--color-bad)}
+.mc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--cds-gap-sm)}
+.mc-light{display:inline-flex;align-items:center;gap:4px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);white-space:nowrap}
+.mc-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+.mc-dot.green{background:var(--color-ok)}.mc-dot.yellow{background:var(--color-warn)}.mc-dot.red{background:var(--color-bad)}.mc-dot.none{background:var(--color-border-line)}
+.mc-tile.lt-green{border-top:3px solid var(--color-ok)}.mc-tile.lt-yellow{border-top:3px solid var(--color-warn)}.mc-tile.lt-red{border-top:3px solid var(--color-bad)}
+.mc-score{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--cds-gap-md);min-height:70px}
+.mc-score .mc-tile{gap:var(--cds-gap-xs)}
+.mc-counts{display:flex;gap:var(--cds-gap-md);font-variant-numeric:tabular-nums;font-size:var(--cds-font-size-heading)}
+.mc-counts span{display:inline-flex;align-items:center;gap:5px}
+.mc-keyrow{display:flex;gap:var(--cds-gap-lg);flex-wrap:wrap;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:var(--cds-gap-sm)}
+.mc-keyrow span{display:inline-flex;align-items:center;gap:5px}
+.mc-chart{position:relative;min-height:220px;width:100%;margin-top:var(--cds-gap-md)}
+.mc-chart svg{display:block;overflow:visible}
+.mc-chart text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption);font-family:var(--font-anthropic-sans)}
+.mc-chart .domain,.mc-chart .tick line{stroke:var(--cds-chart-axis)}
+.mc-chart .mc-gridl line{stroke:var(--cds-chart-grid)}
+.mc-chart .mc-gridl .domain{display:none}
+.mc-ctitle{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:var(--cds-gap-lg) 0 0}
+.mc-note{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:2px 0 0}
+.mc-legend{display:flex;gap:var(--cds-gap-md);flex-wrap:wrap;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:var(--cds-gap-xs)}
+.mc-sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.mc-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:var(--cds-pad-xs) var(--cds-pad-sm);font-size:var(--cds-font-size-caption);white-space:nowrap;z-index:2}
+.mc-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--cds-gap-xl)}
+.mc-tablewrap{overflow-x:auto}
+.mc-table{width:100%;border-collapse:collapse;font-size:var(--cds-font-size-body)}
+.mc-table th,.mc-table td{padding:var(--cds-pad-xs) var(--cds-pad-sm);border-bottom:1px solid var(--color-border-line);text-align:left;vertical-align:top}
+.mc-table th{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium)}
+.mc-err{color:var(--color-bad);font-size:var(--cds-font-size-caption)}
+.mc-trends{display:flex;flex-direction:column;gap:var(--cds-gap-lg);min-height:200px;margin-top:var(--cds-gap-md)}
+.mc-dom h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
+.mc-mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--cds-gap-md)}
+.mc-mini{position:relative;min-height:110px}
+.mc-mini svg{display:block;overflow:visible}
+.mc-mini text{fill:var(--cds-text-secondary);font-size:10px;font-family:var(--font-anthropic-sans)}
+.mc-mini .domain,.mc-mini .tick line{stroke:var(--cds-chart-axis)}
+.mc-trendline{display:flex;gap:var(--cds-gap-sm);align-items:baseline;flex-wrap:wrap;font-size:var(--cds-font-size-caption)}
+.mc-tone-good{color:var(--color-ok)}.mc-tone-bad{color:var(--color-bad)}.mc-tone-neutral{color:var(--color-fg-muted)}
+.mc-impl{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--cds-gap-md)}
+.mc-impl .mc-tile{gap:var(--cds-gap-xs)}
+.mc-impl h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0}
+.mc-impl p{margin:0;font-size:var(--cds-font-size-body);line-height:1.45}
+.mc-impl .mc-k{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);text-transform:uppercase;letter-spacing:.03em;display:block}
+.mc-impl .mc-watch{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.mc-bottom{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);margin-top:var(--cds-gap-md);line-height:1.5}
+.mc-bottom p{margin:0}
+.mc details{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.mc details li{margin-bottom:var(--cds-gap-xs)}
+</style>
+
+<nav class="dtabs" role="tablist" aria-label="Dashboard sections">
+  <button type="button" role="tab" id="tabbtn-stocks" aria-controls="tab-stocks" aria-selected="true">US Market</button>
+  <button type="button" role="tab" id="tabbtn-tase" aria-controls="tab-tase" aria-selected="false" tabindex="-1">Tel Aviv market</button>
+  <button type="button" role="tab" id="tabbtn-funds" aria-controls="tab-funds" aria-selected="false" tabindex="-1">Israeli funds</button>
+  <button type="button" role="tab" id="tabbtn-macro" aria-controls="tab-macro" aria-selected="false" tabindex="-1">US economy</button>
+  <button type="button" role="tab" id="tabbtn-funds2" aria-controls="tab-funds2" aria-selected="false" tabindex="-1">Funds</button>
+</nav>
+
+<section id="tab-stocks" class="dash-tabpanel" role="tabpanel" aria-labelledby="tabbtn-stocks">
+<div class="sm" lang="en" data-read>
+  <header id="top">
+    <h1 class="sm-title">US Stock Market — Trends, Valuations &amp; Sectors</h1>
+    <p class="sm-sub">Prices, yields and VIX as of the December 17, 2026 close; valuations and earnings estimates from FactSet's weekly report of December 11. Sources: FactSet, S&amp;P index data, FRED, US Treasury, Bank of Israel, sector trackers. Price returns unless noted. Refreshed after each US trading day.</p>
+    <p class="sm-take">The S&amp;P 500 is up <b class="sm-num dash-skeleton" data-draw="t_ytd" data-source="stats" data-field="value" data-where="metric=ytd">—</b> this year but sits <b class="sm-num dash-skeleton" data-draw="t_rec" data-source="stats" data-field="value" data-where="metric=from_record">—</b> below its October 6 record. Valuations have cooled: the forward P/E is <b class="sm-num dash-skeleton" data-draw="t_fpe" data-source="val" data-field="value" data-where="id=fwd_pe">—</b>, down from 22.0 at the start of the year, because earnings estimates rose much faster than prices.</p>
+  </header>
+
+  <section class="sm-sec" id="snapshot">
+    <h2>Snapshot</h2>
+    <div class="sm-grid">
+      <div class="sm-tile" id="k-ytd"><span class="sm-label">S&amp;P 500, year to date</span><span class="sm-val dash-skeleton" data-draw="k_ytd" data-source="stats" data-field="value" data-where="metric=ytd">—</span><span class="sm-foot">Price return, to Dec 17</span></div>
+      <div class="sm-tile" id="k-rec"><span class="sm-label">Distance from record close</span><span class="sm-val dash-skeleton" data-draw="k_rec" data-source="stats" data-field="value" data-where="metric=from_record">—</span><span class="sm-foot">Record 7,818.93 on Oct 6; lowest close −11.8% on Dec 15</span></div>
+      <div class="sm-tile" id="k-fpe"><span class="sm-label">Forward 12-month P/E</span><span class="sm-val dash-skeleton" data-draw="k_fpe" data-source="val" data-field="value" data-where="id=fwd_pe">—</span><span class="sm-foot">10-yr avg <span class="sm-num" data-draw="k_fpe10" data-source="val" data-field="avg10" data-where="id=fwd_pe">—</span> · 5-yr avg <span class="sm-num" data-draw="k_fpe5" data-source="val" data-field="avg5" data-where="id=fwd_pe">—</span></span></div>
+      <div class="sm-tile" id="k-ttm"><span class="sm-label">Trailing 12-month P/E</span><span class="sm-val dash-skeleton" data-draw="k_ttm" data-source="val" data-field="value" data-where="id=ttm_pe">—</span><span class="sm-foot">10-yr avg <span class="sm-num" data-draw="k_ttm10" data-source="val" data-field="avg10" data-where="id=ttm_pe">—</span></span></div>
+      <div class="sm-tile" id="k-cape"><span class="sm-label">Shiller CAPE</span><span class="sm-val dash-skeleton" data-draw="k_cape" data-source="val" data-field="value" data-where="id=cape">—</span><span class="sm-foot">Nov 2026 · record was 44.2 (Dec 1999)</span></div>
+      <div class="sm-tile" id="k-vix"><span class="sm-label">VIX (expected volatility)</span><span class="sm-val dash-skeleton" data-draw="k_vix" data-source="val" data-field="value" data-where="id=vix">—</span><span class="sm-foot">Dec 17 · spiked to <span class="sm-num" data-draw="k_vixp" data-source="val" data-field="value" data-where="id=vix_peak">—</span> intraday on Nov 20 (closed at 35.9)</span></div>
+      <div class="sm-tile" id="k-eps26"><span class="sm-label">2026 earnings growth (est.)</span><span class="sm-val dash-skeleton" data-draw="k_eps26" data-source="val" data-field="value" data-where="id=eps26">—</span><span class="sm-foot">2027 est.: <span class="sm-num" data-draw="k_eps27" data-source="val" data-field="value" data-where="id=eps27">—</span></span></div>
+      <div class="sm-tile" id="k-target"><span class="sm-label">Analysts' 12-month target upside</span><span class="sm-val dash-skeleton" data-draw="k_up" data-source="stats" data-field="value" data-where="metric=target_upside">—</span><span class="sm-foot">Bottom-up target <span class="sm-num" data-draw="k_tgt" data-source="val" data-field="value" data-where="id=target">—</span></span></div>
+    </div>
+  </section>
+
+  <section class="sm-sec" id="trend">
+    <h2>Trend</h2>
+    <div class="sm-two">
+      <div>
+        <p class="sm-ctitle" id="spx-title">S&amp;P 500 in 2026, daily close</p>
+        <p class="sm-note">From the December 31, 2025 close to the latest trading day. Dashed line: the October 6 record close.</p>
+        <div class="sm-chart" id="spx-chart" data-draw="spxchart" data-source="spx_daily spx val"></div>
+        <p class="sm-ctitle" id="dd-title" style="margin-top:var(--cds-gap-md)">The 3 biggest declines of 2026</p>
+        <div class="sm-tablewrap">
+          <table class="sm-table" id="dd-table" data-source="spxdd" data-row-key="rank">
+            <thead><tr><th data-field="peak_date" style="text-align:left">Period (high → low)</th><th data-field="decline">Decline</th><th data-field="down_days">Down for</th><th data-field="rec_days">Recovery</th></tr></thead>
+            <tbody data-draw="ddrows"></tbody>
+          </table>
+        </div>
+        <p class="sm-note" style="margin-top:var(--cds-gap-xs)">Decline from a closing high to the lowest close before the index got back above that high. Down for = trading days from the high to the low; recovery = trading days from the low until a close above the old high.</p>
+      </div>
+      <div>
+        <p class="sm-ctitle" id="mret-title">Monthly price return (%)</p>
+        <p class="sm-note">November was the third monthly decline in a row; December is month to date.</p>
+        <div class="sm-chart" id="mret-chart" data-draw="mretchart" data-source="monthly"></div>
+      </div>
+    </div>
+    <p class="sm-ctitle" id="idx-title">Major indices, year to date (%)</p>
+    <p class="sm-note">Breadth: the equal-weight S&amp;P 500 and small caps are well ahead of the cap-weighted indices. All as of the December 17 close; the equal-weight index and the Nasdaq-100 are measured by their ETFs, RSP and QQQ (price return).</p>
+    <div class="sm-chart" id="idx-chart" data-draw="idxchart" data-source="idx" style="min-height:180px"></div>
+  </section>
+
+  <section class="sm-sec" id="valuation">
+    <h2>Valuation &amp; earnings</h2>
+    <p class="sm-ctitle" id="fpe-title">S&amp;P 500 forward 12-month P/E, last 2 years</p>
+    <p class="sm-note">From FactSet's weekly reports. Dashed lines: 5-year and 10-year averages. Estimated 2026 earnings growth rose from about 15% in January to over 34%, which pulled the multiple down.</p>
+    <div class="sm-chart" id="fpe-chart" data-draw="fpechart" data-source="fpe val"></div>
+  </section>
+
+  <section class="sm-sec" id="credit">
+    <h2>Credit &amp; stocks vs bonds</h2>
+    <div class="sm-grid">
+      <div class="sm-tile" id="k-hy"><span class="sm-label">High-yield bond spread</span><span class="sm-val dash-skeleton" data-draw="k_hy" data-source="cstats" data-field="value" data-where="metric=hy_bp">—</span><span class="sm-foot"><span class="sm-num" data-draw="k_hyytd" data-source="cstats" data-field="value" data-where="metric=hy_ytd_bp">—</span> this year · 2026 range <span class="sm-num" data-draw="k_hylo" data-source="cstats" data-field="value" data-where="metric=hy_lo_bp">—</span>–<span class="sm-num" data-draw="k_hyhi" data-source="cstats" data-field="value" data-where="metric=hy_hi_bp">—</span> bp (month-ends)</span></div>
+      <div class="sm-tile" id="k-ig"><span class="sm-label">Investment-grade bond spread</span><span class="sm-val dash-skeleton" data-draw="k_ig" data-source="cstats" data-field="value" data-where="metric=ig_bp">—</span><span class="sm-foot"><span class="sm-num" data-draw="k_igytd" data-source="cstats" data-field="value" data-where="metric=ig_ytd_bp">—</span> this year · as of <span data-draw="k_cdate">—</span></span></div>
+      <div class="sm-tile" id="k-ey"><span class="sm-label">Expected stock return (100 ÷ forward P/E)</span><span class="sm-val dash-skeleton" data-draw="k_ey" data-source="erp" data-field="value" data-where="metric=ey">—</span><span class="sm-foot">Start of year <span class="sm-num" data-draw="k_ey0" data-source="erp" data-field="value" data-where="metric=ey_ye">—</span></span></div>
+      <div class="sm-tile" id="k-real"><span class="sm-label">10-year real Treasury yield (TIPS)</span><span class="sm-val dash-skeleton" data-draw="k_real" data-source="erp" data-field="value" data-where="metric=real10">—</span><span class="sm-foot">Start of year <span class="sm-num" data-draw="k_real0" data-source="erp" data-field="value" data-where="metric=real10_ye">—</span></span></div>
+      <div class="sm-tile" id="k-erp"><span class="sm-label">Equity risk premium</span><span class="sm-val dash-skeleton" data-draw="k_erp" data-source="erp" data-field="value" data-where="metric=erp">—</span><span class="sm-foot">Earnings yield minus real yield · start of year <span class="sm-num" data-draw="k_erp0" data-source="erp" data-field="value" data-where="metric=erp_ye">—</span></span></div>
+    </div>
+    <p class="sm-ctitle" id="cred-title">Expected stock return vs Treasury yield and corporate bond spreads, last 2 years (%)</p>
+    <p class="sm-note">Expected stock return = 100 ÷ forward P/E (earnings yield), from FactSet's weekly reports (about one point a month). The 5-year Treasury yield (FRED DGS5) and bond spreads over Treasuries are month-end values, with the latest day last. Labels show the latest value of each line. A widening spread means lenders want more compensation for risk, often before stocks weaken.</p>
+    <div class="sm-chart" id="cred-chart" data-draw="credchart" data-source="credit fpe"></div>
+    <p class="sm-ctitle" id="gap-title">Gap: expected stock return minus 5-year Treasury yield, last 2 years (percentage points)</p>
+    <p class="sm-note">Above zero, stocks' earnings yield beats the 5-year Treasury; below zero, bonds pay more. Each month-end Treasury yield is paired with the latest FactSet P/E reading in that month; the last point uses both on the same day.</p>
+    <div class="sm-chart" id="gap-chart" data-draw="gapchart" data-source="gap"></div>
+  </section>
+
+  <section class="sm-sec" id="earnings">
+    <h2>Earnings season &amp; estimates</h2>
+    <div class="sm-grid">
+      <div class="sm-tile" id="k-beat"><span class="sm-label">Q3: companies beating EPS estimates</span><span class="sm-val dash-skeleton" data-draw="e_beat" data-source="earn" data-field="value" data-where="id=eps_beat">—</span><span class="sm-foot">Beat revenue estimates: <span class="sm-num" data-draw="e_rbeat" data-source="earn" data-field="value" data-where="id=rev_beat">—</span></span></div>
+      <div class="sm-tile" id="k-q4rev"><span class="sm-label">Q4 EPS estimate since Sep 30</span><span class="sm-val dash-skeleton" data-draw="e_q4rev" data-source="earn" data-field="value" data-where="id=q4_rev">—</span><span class="sm-foot">Typical quarter: 5-yr avg <span class="sm-num" data-draw="e_q4rev5" data-source="earn" data-field="avg5" data-where="id=q4_rev">—</span> · 10-yr <span class="sm-num" data-draw="e_q4rev10" data-source="earn" data-field="avg10" data-where="id=q4_rev">—</span></span></div>
+      <div class="sm-tile" id="k-guide"><span class="sm-label">Q4 positive EPS guidance (companies)</span><span class="sm-val dash-skeleton" data-draw="e_gpos" data-source="earn" data-field="value" data-where="id=guide_pos">—</span><span class="sm-foot">5-yr avg <span class="sm-num" data-draw="e_gpos5" data-source="earn" data-field="avg5" data-where="id=guide_pos">—</span> · negative guidance: <span class="sm-num" data-draw="e_gneg" data-source="earn" data-field="value" data-where="id=guide_neg">—</span></span></div>
+      <div class="sm-tile" id="k-q4g"><span class="sm-label">Q4 earnings growth (est.)</span><span class="sm-val dash-skeleton" data-draw="e_q4g" data-source="earn" data-field="value" data-where="id=q4_growth">—</span><span class="sm-foot">5-yr avg <span class="sm-num" data-draw="e_q4g5" data-source="earn" data-field="avg5" data-where="id=q4_growth">—</span> · revenue <span class="sm-num" data-draw="e_q4r" data-source="earn" data-field="value" data-where="id=q4_revg">—</span></span></div>
+    </div>
+    <p class="sm-ctitle" id="rat-title">Analyst ratings on S&amp;P 500 stocks</p>
+    <div data-draw="ratings" data-source="earn" style="margin-top:var(--cds-gap-sm)"></div>
+    <p class="sm-note" style="margin-top:var(--cds-gap-xs)">From FactSet's weekly report. Estimates usually fall during a quarter; this quarter they are rising, which supports prices.</p>
+  </section>
+
+  <section class="sm-sec" id="markets">
+    <h2>Other markets</h2>
+    <p class="sm-note">Month-end values in 2026; the last point is the latest available day. Change is since the end of 2025. The oil chart shows the EIA spot price, which is published a few days late; the headline is the latest NYMEX settlement.</p>
+    <div class="sm-grid3">
+      <div class="sm-mini" id="m-wti"><span class="sm-label">Oil, WTI front-month futures ($ per barrel)</span><span class="sm-val dash-skeleton" data-draw="m_wti" data-source="mkt" data-field="last" data-where="id=wti">—</span><span class="sm-foot"><span class="sm-num" data-draw="m_wtic" data-source="mkt" data-field="ytd" data-where="id=wti">—</span> this year · <span data-draw="m_wtid">—</span></span><div class="sm-chart sm-minichart" data-draw="mc_wti" data-source="markets"></div></div>
+      <div class="sm-mini" id="m-usd"><span class="sm-label">US Dollar Index (DXY)</span><span class="sm-val dash-skeleton" data-draw="m_usd" data-source="mkt" data-field="last" data-where="id=usd">—</span><span class="sm-foot"><span class="sm-num" data-draw="m_usdc" data-source="mkt" data-field="ytd" data-where="id=usd">—</span> this year · <span data-draw="m_usdd">—</span></span><div class="sm-chart sm-minichart" data-draw="mc_usd" data-source="dxyc"></div></div>
+      <div class="sm-mini" id="m-ils"><span class="sm-label">Dollar–shekel (ILS per USD)</span><span class="sm-val dash-skeleton" data-draw="m_ils" data-source="mkt" data-field="last" data-where="id=ils">—</span><span class="sm-foot"><span class="sm-num" data-draw="m_ilsc" data-source="mkt" data-field="ytd" data-where="id=ils">—</span> this year · <span data-draw="m_ilsd">—</span></span><div class="sm-chart sm-minichart" data-draw="mc_ils" data-source="markets"></div></div>
+    </div>
+  </section>
+
+  <section class="sm-sec" id="sectors">
+    <h2>Sectors</h2>
+    <p class="sm-ctitle" id="sec-title">Sector returns, year to date (%)</p>
+    <p class="sm-note">Price returns as of the December 17 close, the same date as the index figures above. Energy still leads the year despite a 13.6% drop over the last three months (63 trading sessions); Technology, about a third of the index, is down 18% over the same span. Weighted by each sector's size at the start of the year, the sector returns add up to about the index's own year-to-date return.</p>
+    <div class="sm-chart" id="sec-chart" data-draw="secchart" data-source="sectors" style="min-height:300px"></div>
+    <div class="sm-tablewrap" style="margin-top:var(--cds-gap-lg)">
+      <table class="sm-table fd-table" id="sec-table" data-source="sectors sectop" data-row-key="sector">
+        <thead><tr><th data-field="sector"><button type="button" class="fd-sort" data-key="sector">Sector</button></th><th data-field="weight"><button type="button" class="fd-sort" data-key="weight">Weight in S&amp;P 500</button></th><th data-field="ytd" aria-sort="descending"><button type="button" class="fd-sort" data-key="ytd">YTD</button></th><th data-field="qtd"><button type="button" class="fd-sort" data-key="qtd">Last 3 months</button></th><th data-field="y1"><button type="button" class="fd-sort" data-key="y1">1 year</button></th><th data-field="fwd_pe"><button type="button" class="fd-sort" data-key="fwd_pe">Fwd P/E</button></th><th data-field="companies">Stocks</th></tr></thead>
+        <tbody data-draw="secrows"></tbody>
+      </table>
+    </div>
+    <p class="sm-note" style="margin-top:var(--cds-gap-xs)">Weight in S&amp;P 500: each sector's share of the index's market value as of November 30, 2026 (Schwab Center for Financial Research, cross-checked with S&amp;P Dow Jones Indices; rounding means the total is not exactly 100%). Forward P/E by sector: MacroMicro, early December 2026. For the five sectors FactSet also published (Dec 4), the two sources agree within about 1 point. Real Estate's P/E looks high because it uses standard earnings rather than funds from operations (FFO).</p>
+  </section>
+
+
+  <details id="notes">
+    <summary>Definitions and notes</summary>
+    <ul>
+      <li>Forward P/E: index price divided by analysts' expected earnings for the next 12 months. Trailing P/E uses the past 12 months' earnings. CAPE divides price by 10 years of inflation-adjusted earnings.</li>
+      <li>Distance from record and target upside are calculated on the page from the index closes and FactSet's target price.</li>
+      <li>VIX measures the volatility options traders expect over the next 30 days; around 20 is typical.</li>
+      <li>Bond spreads are ICE BofA option-adjusted spreads (US High Yield and US Corporate indices) over Treasuries, from FRED. 100 basis points = 1 percentage point.</li>
+      <li>Equity risk premium here is a simple gauge: the forward earnings yield minus the 10-year TIPS yield. A lower number means stocks offer less extra return over inflation-protected bonds.</li>
+      <li>Other markets: oil headline is the NYMEX front-month WTI settlement from closing market reports (Reuters, Xinhua, Newsquawk); the oil chart is the EIA WTI spot price via FRED. The Dollar Index (DXY) is calculated on this page with ICE's official formula from the Bank of Israel's daily representative rates for the euro, yen, pound, Canadian dollar, Swedish krona and Swiss franc, so it reflects the Bank of Israel's daily fixing time rather than the New York close (in spot checks it was within about 0.2 points of reported values). Dollar–shekel is the Bank of Israel representative rate.</li>
+      <li>Sources: FactSet Earnings Insight (Dec 4, 2026 and earlier weekly editions), S&amp;P 500 closes (History of Market, Investing.com), Quantisnow sector returns, INDmoney and Advisor Perspectives index returns, Shiller CAPE data, market reports for VIX.</li>
+    </ul>
+  </details>
+</div>
+</section>
+
+<section id="tab-macro" class="dash-tabpanel" role="tabpanel" aria-labelledby="tabbtn-macro" hidden>
+<div class="mc" lang="en" data-read>
+  <header id="m-top">
+    <h1 class="mc-title">US Economy — Macro Dashboard</h1>
+    <p class="mc-sub">Latest official releases (BEA, BLS, Census, ISM, Federal Reserve, Freddie Mac, University of Michigan, NAR, NAHB). Refreshed after each US trading day; each tile shows its own release date.</p>
+    <p class="mc-take">Inflation is running well above the Fed's 2% target, with core PCE at <b class="mc-num dash-skeleton" data-draw="t_corepce" data-source="ind" data-field="value" data-where="id=core_pce">—</b>, while the labor market is cooling: payrolls changed by <b class="mc-num dash-skeleton" data-draw="t_payrolls" data-source="ind" data-field="value" data-where="id=payrolls">—</b> thousand in November and unemployment is <b class="mc-num dash-skeleton" data-draw="t_unemp" data-source="ind" data-field="value" data-where="id=unemp">—</b>. The fed funds upper bound is <b class="mc-num dash-skeleton" data-draw="t_fed" data-source="ind" data-field="value" data-where="id=fed">—</b>, after a quarter-point hike on December 9.</p>
+  </header>
+
+  <section class="mc-sec" id="scorecard">
+    <h2>Traffic light by area</h2>
+    <div class="mc-score dash-skeleton" data-draw="scorecard" data-source="scorecard"></div>
+    <div class="mc-keyrow"><span><i class="mc-dot green"></i>Positive</span><span><i class="mc-dot yellow"></i>Mixed / watch</span><span><i class="mc-dot red"></i>Negative</span><span><i class="mc-dot none"></i>No signal</span></div>
+  </section>
+
+  <section class="mc-sec" id="growth">
+    <h2>Growth &amp; jobs</h2>
+    <div class="mc-grid dash-skeleton" data-draw="tiles_growth" data-source="ind changes msignals"></div>
+    <p class="mc-ctitle" id="gdp-title">Real GDP growth by quarter (% annualized)</p>
+    <p class="mc-note">All quarters are BEA's latest estimates (FRED, Nov 25, 2026); Q3 2026 is the second estimate and will be revised on Dec 23.</p>
+    <div class="mc-chart" id="gdp-chart" data-draw="gdpchart" data-source="gdp"></div>
+  </section>
+
+  <section class="mc-sec" id="inflation">
+    <h2>Inflation</h2>
+    <div class="mc-grid dash-skeleton" data-draw="tiles_inflation" data-source="ind changes msignals"></div>
+    <p class="mc-ctitle" id="cpi-title">CPI inflation, 12-month change (%)</p>
+    <p class="mc-note">No October y/y CPI was published: October 2025 prices were never collected during the shutdown. Dashed line: the Fed's 2% target.</p>
+    <div class="mc-legend"><span><i class="mc-sw" data-draw="sw_h"></i>Headline CPI</span><span><i class="mc-sw" data-draw="sw_c"></i>Core CPI</span></div>
+    <div class="mc-chart" id="cpi-chart" data-draw="cpichart" data-source="cpi"></div>
+  </section>
+
+  <section class="mc-sec" id="rates">
+    <h2>Rates &amp; the Fed</h2>
+    <div class="mc-grid dash-skeleton" data-draw="tiles_rates" data-source="ind changes spread msignals"></div>
+    <p class="mc-ctitle" id="fed-title">Fed funds target, upper bound (%, month-end)</p>
+    <p class="mc-note">Held at 3.75% through August, then hiked on September 16 — the first increase since 2023.</p>
+    <div class="mc-chart" id="fed-chart" data-draw="fedchart" data-source="fed"></div>
+  </section>
+
+  <section class="mc-sec" id="consumer">
+    <h2>Consumer</h2>
+    <div class="mc-grid dash-skeleton" data-draw="tiles_consumer" data-source="ind changes msignals"></div>
+  </section>
+
+  <section class="mc-sec" id="housing">
+    <h2>Housing market</h2>
+    <p class="mc-note" style="margin-bottom:var(--cds-gap-sm)">The 30-year mortgage rate is under Rates &amp; the Fed.</p>
+    <div class="mc-grid dash-skeleton" data-draw="tiles_housing" data-source="ind changes msignals"></div>
+    <p class="mc-ctitle" id="htrends-title">Housing trends by area, 2026</p>
+    <p class="mc-note">Each card plots the 2026 readings available; the arrow compares the latest reading with the first one shown. Green = improving, red = worsening, grey = neither good nor bad (prices, inventory). Sales, starts and mortgage rates are the full 2026 series from FRED (Census, NAR, Freddie Mac). Median prices have gaps where no official monthly figure was found.</p>
+    <div class="mc-trends dash-skeleton" data-draw="htrends" data-source="housing htrend"></div>
+  </section>
+
+  <section class="mc-sec" id="calendar">
+    <h2>Coming up</h2>
+    <div class="mc-tablewrap">
+      <table class="mc-table" data-source="events" data-row-key="event">
+        <thead><tr><th data-field="date">Date</th><th data-field="event">Release</th><th data-field="note">Note</th></tr></thead>
+        <tbody data-draw="eventrows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="mc-sec" id="outlook">
+    <h2>What it means: how today's data are likely to feed through</h2>
+    <p class="mc-note" style="margin-bottom:var(--cds-gap-md)">A reading of the usual cause-and-effect links between these indicators, based on the latest figures above. It describes tendencies, not forecasts, and is not investment advice.</p>
+    <div class="mc-impl">
+      <div class="mc-tile lt-red" id="impl-inflation">
+        <h3>High inflation → more rate hikes</h3>
+        <p><span class="mc-k">Signal</span>Core PCE is <b class="mc-num" data-draw="iv" data-source="ind" data-field="value" data-where="id=core_pce">—</b> and headline CPI <b class="mc-num" data-draw="iv" data-source="ind" data-field="value" data-where="id=cpi">—</b>, well above the Fed's 2% target, and core prices keep rising about 0.3% a month.</p>
+        <p><span class="mc-k">Likely effect</span>Raises the odds of further rate increases. A quarter-point hike is widely expected on December 9, and rates are likely to stay "higher for longer" until monthly inflation slows.</p>
+        <p class="mc-watch">Watch: November CPI (Dec 10) and PCE (Dec 18). A cooler print would reduce the pressure to hike again.</p>
+      </div>
+      <div class="mc-tile lt-red" id="impl-rates">
+        <h3>Higher rates → expensive borrowing</h3>
+        <p><span class="mc-k">Signal</span>The Fed's upper bound is <b class="mc-num" data-draw="iv" data-source="ind" data-field="value" data-where="id=fed">—</b>, the 10-year yield <b class="mc-num" data-draw="iv" data-source="ind" data-field="value" data-where="id=ust10">—</b> and the 30-year mortgage rate <b class="mc-num" data-draw="iv" data-source="ind" data-field="value" data-where="id=mort30">—</b>.</p>
+        <p><span class="mc-k">Likely effect</span>Credit for homes, cars, businesses and government gets more expensive. Over time this slows spending and investment, and it puts pressure on asset valuations, especially long-duration and rate-sensitive ones.</p>
+        <p class="mc-watch">Watch: whether long yields keep rising after a hike (a sign of inflation or deficit worries) or fall (a sign markets expect slower growth).</p>
+      </div>
+      <div class="mc-tile lt-red" id="impl-housing">
+        <h3>Mortgage rates above 7% → weak housing</h3>
+        <p><span class="mc-k">Signal</span>Existing-home sales are at <b class="mc-num" data-draw="iv" data-source="ind" data-field="value" data-where="id=existing_sales">—</b> million a year, builder sentiment is <b class="mc-num" data-draw="iv" data-source="ind" data-field="value" data-where="id=nahb">—</b> and affordability is <b class="mc-num" data-draw="iv" data-source="ind" data-field="value" data-where="id=afford">—</b>.</p>
+        <p><span class="mc-k">Likely effect</span>As long as mortgages stay above 7%, sales and new building tend to stay depressed, inventory keeps growing and price gains stay slow, below inflation in real terms. Builders keep leaning on incentives and price cuts.</p>
+        <p class="mc-watch">Watch: existing-home sales (Dec 9) and starts (Dec 17). A sustained drop in mortgage rates is the main thing that would turn housing.</p>
+      </div>
+      <div class="mc-tile lt-yellow" id="impl-jobs">
+        <h3>Cooling jobs → limits on how far the Fed goes</h3>
+        <p><span class="mc-k">Signal</span>Payrolls changed by <b class="mc-num" data-draw="iv" data-source="ind" data-field="value" data-where="id=payrolls">—</b> thousand in November. Unemployment fell to <b class="mc-num" data-draw="iv" data-source="ind" data-field="value" data-where="id=unemp">—</b>, but mainly because people left the labor force.</p>
+        <p><span class="mc-k">Likely effect</span>A softening labor market slows wage and spending growth, which eventually eases inflation. If job losses continue, the Fed is more likely to pause hikes. If unemployment starts rising, cuts would come back into view.</p>
+        <p class="mc-watch">Watch: December jobs report (early January), weekly jobless claims, and downward revisions to earlier months.</p>
+      </div>
+      <div class="mc-tile lt-green" id="impl-growth">
+        <h3>Strong growth → support for profits, but also for inflation</h3>
+        <p><span class="mc-k">Signal</span>GDP grew <b class="mc-num" data-draw="iv" data-source="ind" data-field="value" data-where="id=gdp">—</b> annualized in Q3, and the ISM surveys are at <b class="mc-num" data-draw="iv" data-source="ind" data-field="value" data-where="id=ism_mfg">—</b> (manufacturing) and <b class="mc-num" data-draw="iv" data-source="ind" data-field="value" data-where="id=ism_svc">—</b> (services).</p>
+        <p><span class="mc-k">Likely effect</span>Near-term recession risk looks low and corporate earnings have support. The other side: strong demand makes it harder to bring inflation down, which supports the case for higher rates.</p>
+        <p class="mc-watch">Watch: the ISM prices paid and new-orders indexes, and the GDP third estimate (Dec 23).</p>
+      </div>
+      <div class="mc-tile lt-yellow" id="impl-consumer">
+        <h3>Inflation erodes buying power → cautious consumer</h3>
+        <p><span class="mc-k">Signal</span>Retail sales are up <b class="mc-num" data-draw="iv" data-source="ind" data-field="value" data-where="id=retail_yoy">—</b> on the year in dollars, but much of that is higher prices. Sentiment has recovered to <b class="mc-num" data-draw="iv" data-source="ind" data-field="value" data-where="id=sentiment">—</b>, which is still low.</p>
+        <p><span class="mc-k">Likely effect</span>Real (inflation-adjusted) spending is roughly flat. Households are likely to stay price-sensitive, which hurts discretionary spending more than essentials.</p>
+        <p class="mc-watch">Watch: holiday retail sales (Dec 16) and UMich inflation expectations (Dec 18).</p>
+      </div>
+      <div class="mc-tile lt-yellow" id="impl-curve">
+        <h3>Flat yield curve → no clear recession signal</h3>
+        <p><span class="mc-k">Signal</span>The 2-year to 10-year spread is only <b class="mc-num" data-draw="ivs" data-source="spread">—</b>, with both yields high.</p>
+        <p><span class="mc-k">Likely effect</span>Markets expect rates to stay high rather than fall sharply, which is consistent with continued growth. If the curve inverts again (2-year above 10-year), that has historically been an early recession warning.</p>
+        <p class="mc-watch">Watch: the spread's reaction to the Fed's December decision and guidance.</p>
+      </div>
+    </div>
+    <div class="mc-bottom" id="impl-bottom">
+      <p><b>Bottom line:</b> the economy is growing strongly while inflation stays well above target, so the balance of risks points toward tighter policy. Rate-sensitive areas like housing, real estate and highly indebted borrowers feel the most pressure, while the labor market is starting to cool. The key turning point would be a clear slowdown in monthly inflation. Until then, the data favor "higher for longer" rates.</p>
+    </div>
+  </section>
+
+  <details id="m-notes">
+    <summary>Definitions and notes</summary>
+    <ul>
+      <li>Traffic light: each indicator's latest level is compared with fixed thresholds (listed in the "Traffic light rules" calculation under Sources). Inflation at or below 2.5% is green, 2.5–3.5% yellow, above 3.5% red; GDP growth of 2%+ is green, 1–2% yellow, below 1% red; ISM and similar surveys are green at 52+, red below 48; months' supply of 4–6.5 is green (a balanced market). Median home prices get no light, since a rise helps owners but hurts buyers.</li>
+      <li>The small +/− under each value is the change since the prior reading, colored by whether that move is good or bad (e.g. falling inflation is green). Rates and prices are shown in neutral grey.</li>
+      <li>"pp" means percentage points. SAAR means seasonally adjusted annual rate.</li>
+      <li>CPI and core CPI y/y are for November; BLS published no 12-month figure for October 2026, so the chart goes from September to November.</li>
+      <li>The 2s10s spread is the 10-year yield minus the 2-year yield, in basis points.</li>
+      <li>Treasury yields are the official constant-maturity rates (Federal Reserve H.15, via FRED) for the latest date published.</li>
+      <li>GDP by quarter uses the latest BEA estimates (FRED series A191RL1Q225SBEA, Nov 25, 2026). Housing starts and existing-home sales use the latest figures on FRED where shown; January–May come from the most recent earlier release.</li>
+    </ul>
+  </details>
+</div>
+</section>
+
+<section id="tab-tase" class="dash-tabpanel" role="tabpanel" aria-labelledby="tabbtn-tase" hidden>
+<div class="sm" lang="en" data-read>
+  <header id="ta-top">
+    <h1 class="sm-title">Tel Aviv Stock Exchange — Indices, Sectors &amp; Israeli Rates</h1>
+    <p class="sm-sub">Closing data as of December 17, 2026 from the Tel Aviv Stock Exchange; Bank of Israel and Central Bureau of Statistics for rates and inflation. Price returns in shekels unless noted. Refreshed after each Tel Aviv trading day.</p>
+    <p class="sm-take">The TA-35 is up <b class="sm-num dash-skeleton" data-draw="ta_t35" data-source="tstats" data-field="value" data-where="metric=ytd35">—</b> this year, far ahead of the mid caps of the TA-90 (<b class="sm-num dash-skeleton" data-draw="ta_t90" data-source="tstats" data-field="value" data-where="metric=ytd90">—</b>). Insurers and energy infrastructure led; defense and construction stocks fell.</p>
+  </header>
+
+  <section class="sm-sec" id="ta-snapshot">
+    <h2>Snapshot</h2>
+    <div class="sm-grid">
+      <div class="sm-tile"><span class="sm-label">TA-35, year to date</span><span class="sm-val dash-skeleton" data-draw="ta_k35" data-source="tstats" data-field="value" data-where="metric=ytd35">—</span><span class="sm-foot">Close <span class="sm-num" data-draw="ta_k35c" data-source="tstats" data-field="value" data-where="metric=last35">—</span> · <span data-draw="ta_kdate" data-source="tstats" data-field="value" data-where="metric=asof">—</span></span></div>
+      <div class="sm-tile"><span class="sm-label">TA-125, year to date</span><span class="sm-val dash-skeleton" data-draw="ta_k125" data-source="tstats" data-field="value" data-where="metric=ytd125">—</span><span class="sm-foot">The broad market of 125 stocks</span></div>
+      <div class="sm-tile"><span class="sm-label">TA-90 (mid caps), year to date</span><span class="sm-val dash-skeleton" data-draw="ta_k90" data-source="tstats" data-field="value" data-where="metric=ytd90">—</span><span class="sm-foot">TA-125 stocks outside the TA-35</span></div>
+      <div class="sm-tile"><span class="sm-label">TA-125 equal weight, year to date</span><span class="sm-val dash-skeleton" data-draw="ta_kew" data-source="tase_idx" data-field="ytd" data-where="code=189">—</span><span class="sm-foot">Every stock counts the same: the average stock lagged the giants</span></div>
+      <div class="sm-tile"><span class="sm-label">TA-35 distance from 2026 high</span><span class="sm-val dash-skeleton" data-draw="ta_khigh" data-source="tstats" data-field="value" data-where="metric=from_high35">—</span><span class="sm-foot">High close <span class="sm-num" data-draw="ta_khv" data-source="tstats" data-field="value" data-where="metric=high35">—</span> on <span data-draw="ta_khd" data-source="tstats" data-field="value" data-where="metric=high35_date">—</span></span></div>
+      <div class="sm-tile"><span class="sm-label">TA-90 distance from 2026 high</span><span class="sm-val dash-skeleton" data-draw="ta_khigh90" data-source="tstats" data-field="value" data-where="metric=from_high90">—</span><span class="sm-foot">High close <span class="sm-num" data-draw="ta_khv90" data-source="tstats" data-field="value" data-where="metric=high90">—</span> on <span data-draw="ta_khd90" data-source="tstats" data-field="value" data-where="metric=high90_date">—</span></span></div>
+      <div class="sm-tile"><span class="sm-label">TA-35, this month</span><span class="sm-val dash-skeleton" data-draw="ta_kmtd" data-source="tase_idx" data-field="mtd" data-where="code=142">—</span><span class="sm-foot">After −2.0% in November</span></div>
+    </div>
+  </section>
+
+  <section class="sm-sec" id="ta-valuation">
+    <h2>Valuation</h2>
+    <div class="sm-grid">
+      <div class="sm-tile"><span class="sm-label">Israeli market P/E (MSCI Israel)</span><span class="sm-val dash-skeleton" data-draw="ta_vpe" data-source="il_macro" data-field="value" data-where="id=eis_pe">—</span><span class="sm-foot" data-draw="ta_vpef" data-source="il_macro">—</span></div>
+      <div class="sm-tile"><span class="sm-label">Israeli market P/B (MSCI Israel)</span><span class="sm-val dash-skeleton" data-draw="ta_vpb" data-source="il_macro" data-field="value" data-where="id=eis_pb">—</span><span class="sm-foot" data-draw="ta_vpbf" data-source="il_macro">—</span></div>
+      <div class="sm-tile"><span class="sm-label">TA-90 P/E (mid caps)</span><span class="sm-val dash-skeleton" data-draw="ta_v90" data-source="tase_idx" data-field="pe" data-where="code=143">—</span><span class="sm-foot">TheMarker, trailing</span></div>
+      <div class="sm-tile"><span class="sm-label">Banks P/E</span><span class="sm-val dash-skeleton" data-draw="ta_vbank" data-source="tase_idx" data-field="pe" data-where="code=164">—</span><span class="sm-foot">TA-Banks5, TheMarker, trailing</span></div>
+    </div>
+    <p class="sm-note" style="margin-top:var(--cds-gap-sm)">Market P/E and P/B: BlackRock's iShares MSCI Israel ETF (EIS), the weighted trailing valuation of its 121 holdings: Israeli companies only, so Palo Alto is not included (Check Point and other Israeli companies listed only abroad are). It is the cleanest free gauge of the Tel Aviv market as a whole; the TA-35's own P/E is distorted by Palo Alto (see the sector table).</p>
+  </section>
+
+  <section class="sm-sec" id="ta-trend">
+    <h2>Trend</h2>
+    <div class="fd-filter" id="ta-period" role="group" aria-label="Time period">
+      <button type="button" data-p="ytd" aria-pressed="true">Year to date</button>
+      <button type="button" data-p="1y" aria-pressed="false">1 year</button>
+      <button type="button" data-p="3y" aria-pressed="false">3 years</button>
+    </div>
+    <p class="sm-ctitle" id="ta-ptitle" data-draw="ta_ptitle"></p>
+    <p class="sm-note"><span id="ta-pnote" data-draw="ta_pnote"></span> Last point is <span data-draw="ta_tlast" data-source="tstats" data-field="value" data-where="metric=asof">—</span>.</p>
+    <div class="sm-chart" id="ta-chart" data-draw="ta_chart" data-source="tase_daily tase_hist" style="min-height:260px"></div>
+    <div class="sm-rleg" data-draw="ta_leg" data-source="tase_daily"></div>
+  </section>
+
+  <section class="sm-sec" id="ta-sectors">
+    <h2>Sectors</h2>
+    <p class="sm-ctitle">TASE sector indices, year to date (%)</p>
+    <p class="sm-note">Price returns as of the December 17 close. Insurers nearly tripled the TA-35's gain; defense stocks gave back part of their earlier rally (+12.4% this month).</p>
+    <div class="sm-chart" id="ta-sec-chart" data-draw="ta_secchart" data-source="tase_idx" style="min-height:300px"></div>
+    <div class="sm-tablewrap" style="margin-top:var(--cds-gap-lg)">
+      <table class="sm-table" data-source="tase_idx" data-row-key="code">
+        <thead><tr><th data-field="index">Index</th><th data-field="close">Close</th><th data-field="mtd">Month to date</th><th data-field="ytd">YTD</th><th data-field="pe">P/E</th><th data-field="d1">Day</th></tr></thead>
+        <tbody data-draw="ta_rows"></tbody>
+      </table>
+    </div>
+    <p class="sm-note" style="margin-top:var(--cds-gap-xs)">P/E: trailing price-to-earnings of each index (last 12 months' reported earnings), from TheMarker Finance, December 17 close (December 16 for the equal-weight and defense indices; single source). * n/m = not meaningful: the TA-35, TA-125 and Technology indices include Palo Alto Networks at its full global market value (about ₪1.2 trillion, roughly half the TA-35) and a P/E above 1,000, which pushes their P/E to 30–430. Very high readings (biomed, defense, construction, energy infrastructure) reflect small or depressed earnings.</p>
+  </section>
+
+  <section class="sm-sec" id="ta-comp">
+    <h2>What drives the TA-35</h2>
+    <div class="sm-two">
+      <div>
+        <p class="sm-ctitle">Mix of the index by weight</p>
+        <p class="sm-note">TASE's split of the TA-35 into high-tech, financials and the rest of the economy, December 16.</p>
+        <div class="sm-rbar" data-draw="ta_mix" data-source="il_macro" style="margin-top:var(--cds-gap-sm)"></div>
+        <div class="sm-rleg" data-draw="ta_mixleg" data-source="il_macro"></div>
+        <p class="sm-note" style="margin-top:var(--cds-gap-md)">The four big banks alone are about 23% of the index, and the two largest insurers another 8%.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sm-sec" id="ta-rates">
+    <h2>Israeli rates, inflation and the shekel</h2>
+    <div class="sm-grid">
+      <div class="sm-tile"><span class="sm-label">Bank of Israel rate</span><span class="sm-val dash-skeleton" data-draw="ta_mboi" data-source="il_macro" data-field="value" data-where="id=boi_rate">—</span><span class="sm-foot" data-draw="ta_mboif" data-source="il_macro" data-field="period" data-where="id=boi_rate">—</span></div>
+      <div class="sm-tile"><span class="sm-label">Inflation, last 12 months</span><span class="sm-val dash-skeleton" data-draw="ta_mcpi" data-source="il_macro" data-field="value" data-where="id=cpi_yoy">—</span><span class="sm-foot" data-draw="ta_mcpif" data-source="il_macro" data-field="period" data-where="id=cpi_yoy">—</span></div>
+      <div class="sm-tile"><span class="sm-label">10-year government bond yield</span><span class="sm-val dash-skeleton" data-draw="ta_m10" data-source="il_macro" data-field="value" data-where="id=gov10">—</span><span class="sm-foot" data-draw="ta_m10f" data-source="il_macro" data-field="period" data-where="id=gov10">—</span></div>
+      <div class="sm-tile"><span class="sm-label">Real policy rate</span><span class="sm-val dash-skeleton" data-draw="ta_mreal" data-source="il_macro">—</span><span class="sm-foot">Policy rate minus 12-month inflation</span></div>
+      <div class="sm-tile"><span class="sm-label">Dollar–shekel</span><span class="sm-val dash-skeleton" data-draw="ta_mils" data-source="fx" data-field="usd">—</span><span class="sm-foot" data-draw="ta_milsf" data-source="fx">—</span></div>
+    </div>
+    <p class="sm-note" style="margin-top:var(--cds-gap-sm)">Inflation is in the lower half of the Bank of Israel's 1–3% target range and the real policy rate is close to 2%, which gives room to cut; analysts are weighing a cut at the January meeting.</p>
+  </section>
+
+  <details id="ta-notes">
+    <summary>Definitions and notes</summary>
+    <ul>
+      <li>TA-35: the 35 largest companies on the exchange. TA-125: the 125 largest (the TA-35 plus the TA-90). TA-SME60: the next 60 smaller companies. TA-125 equal weight holds the same 125 stocks with equal weights, so it shows how the average stock did (the Tel Aviv counterpart of the equal-weight S&amp;P 500). All are capitalization-weighted price indices calculated by TASE.</li>
+      <li>Returns, closes and month-to-date figures are TASE's own end-of-day data; the trend chart and the distance from the high are calculated on this page from TASE's daily closes, and match TASE's published year-to-date returns.</li>
+      <li>Sector indices are TASE's: Banks is TA-Banks5, Insurance is TA-Insurance, and Energy infrastructure, Defense, Technology and the others are TASE's sector indices of the same name.</li>
+      <li>Valuation: the market P/E and P/B are from BlackRock's iShares MSCI Israel ETF page (updated each trading day); index and sector P/Es are TheMarker Finance's trailing figures. Neither is a forward (estimated-earnings) P/E: no reliable free source publishes one for Tel Aviv.</li>
+      <li>Policy rate: Bank of Israel decision of November 23, 2026. Inflation: Central Bureau of Statistics, November CPI published December 15. The 10-year yield is from a weekly market review (December 11), a single source. Dollar–shekel is the Bank of Israel representative rate.</li>
+    </ul>
+  </details>
+</div>
+</section>
+
+<section id="tab-funds" class="dash-tabpanel" role="tabpanel" aria-labelledby="tabbtn-funds" hidden>
+<div class="sm" lang="en" data-read>
+  <header id="fd-top">
+    <h1 class="sm-title">Israeli Equity Funds vs the TA-125</h1>
+    <p class="sm-sub">Actively managed mutual funds investing in Tel Aviv stocks (funder.co.il categories "Large &amp; Mid Cap", "All Cap" and "Small Cap"; sector funds and index trackers excluded). Benchmark: the MTF TA-125 tracker fund (0.10% fee), the cheap way to own the index. Prices as of December 17, 2026.</p>
+    <p class="sm-take">Over three years <b class="sm-num dash-skeleton" data-draw="fd_t3" data-source="fstats" data-field="value" data-where="metric=beat3_pct">—</b> of the funds beat the TA-125 tracker, over five years only <b class="sm-num dash-skeleton" data-draw="fd_t5" data-source="fstats" data-field="value" data-where="metric=beat5_pct">—</b>. The median fund charges <b class="sm-num dash-skeleton" data-draw="fd_tfee" data-source="fstats" data-field="value" data-where="metric=fee_med">—</b> a year against 0.10% for the tracker.</p>
+  </header>
+
+  <section class="sm-sec" id="fd-snapshot">
+    <h2>Who beats the index</h2>
+    <div class="sm-grid">
+      <div class="sm-tile"><span class="sm-label">Funds covered</span><span class="sm-val dash-skeleton" data-draw="fd_kn" data-source="fstats" data-field="value" data-where="metric=n">—</span><span class="sm-foot"><span class="sm-num" data-draw="fd_kn3" data-source="fstats" data-field="value" data-where="metric=n3">—</span> with a 3-year record · ₪<span class="sm-num" data-draw="fd_kaum" data-source="fstats" data-field="value" data-where="metric=aum_bn">—</span>bn in assets</span></div>
+      <div class="sm-tile"><span class="sm-label">Beat the tracker, 1 year</span><span class="sm-val dash-skeleton" data-draw="fd_kb1" data-source="fstats" data-field="value" data-where="metric=beat1">—</span><span class="sm-foot">Tracker <span class="sm-num" data-draw="fd_kbm1" data-source="fstats" data-field="value" data-where="metric=bench1">—</span> · median fund <span class="sm-num" data-draw="fd_kmd1" data-source="fstats" data-field="value" data-where="metric=med1">—</span></span></div>
+      <div class="sm-tile"><span class="sm-label">Beat the tracker, 3 years</span><span class="sm-val dash-skeleton" data-draw="fd_kb3" data-source="fstats" data-field="value" data-where="metric=beat3">—</span><span class="sm-foot">Tracker <span class="sm-num" data-draw="fd_kbm3" data-source="fstats" data-field="value" data-where="metric=bench3">—</span> · median fund <span class="sm-num" data-draw="fd_kmd3" data-source="fstats" data-field="value" data-where="metric=med3">—</span> (cumulative)</span></div>
+      <div class="sm-tile"><span class="sm-label">Beat the tracker, 5 years</span><span class="sm-val dash-skeleton" data-draw="fd_kb5" data-source="fstats" data-field="value" data-where="metric=beat5">—</span><span class="sm-foot">Tracker <span class="sm-num" data-draw="fd_kbm5" data-source="fstats" data-field="value" data-where="metric=bench5">—</span> · median fund <span class="sm-num" data-draw="fd_kmd5" data-source="fstats" data-field="value" data-where="metric=med5">—</span> (cumulative)</span></div>
+      <div class="sm-tile"><span class="sm-label">Median management fee</span><span class="sm-val dash-skeleton" data-draw="fd_kfee" data-source="fstats" data-field="value" data-where="metric=fee_med">—</span><span class="sm-foot">Tracker 0.10% · range <span class="sm-num" data-draw="fd_kfr" data-source="fstats" data-field="value" data-where="metric=fee_range">—</span></span></div>
+    </div>
+  </section>
+
+  <section class="sm-sec" id="fd-riskret">
+    <h2>Return and risk, last 3 years</h2>
+    <p class="sm-ctitle">Annual return vs volatility, funds with a 3-year record</p>
+    <p class="sm-note">Only the funds that beat the tracker both this year and over 3 years (bigger dot = more assets). The dark square is the TA-125 tracker. Up and to the left is better: more return for less volatility.</p>
+    <div class="sm-chart" id="fd-scatter" data-draw="fd_scatter" data-source="fscore" style="min-height:320px"></div>
+  </section>
+
+  <section class="sm-sec" id="fd-rank">
+    <h2>Funds that beat the TA-125 tracker this year and over 3 years</h2>
+    <p class="sm-note">Score 0–100 among funds with a 3-year record: return vs the tracker 50% (5-year 40%, 3-year 40%, 1-year 20% of that part), risk 25% (volatility and worst drop), fees 15%, fund size 10%. Coloured returns: green = above the tracker for the same period, red = below. 3- and 5-year returns are per year.</p>
+    <div class="fd-filter" role="group" aria-label="Filter by fund type">
+      <button type="button" data-cat="all" aria-pressed="true">All</button>
+      <button type="button" data-cat="Large &amp; Mid Cap" aria-pressed="false">Large &amp; Mid Cap</button>
+      <button type="button" data-cat="All Cap" aria-pressed="false">All Cap</button>
+      <button type="button" data-cat="Small Cap" aria-pressed="false">Small Cap</button>
+    </div>
+    <div class="sm-tablewrap">
+      <table class="sm-table fd-table" data-source="fscore" data-row-key="id">
+        <thead><tr><th data-field="rank"><button type="button" class="fd-sort" data-key="rank">#</button></th><th data-field="name"><button type="button" class="fd-sort" data-key="name">Fund</button></th><th data-field="mgr"><button type="button" class="fd-sort" data-key="mgr">Manager</button></th><th data-field="cat"><button type="button" class="fd-sort" data-key="cat">Type</button></th><th data-field="ytd" aria-sort="descending"><button type="button" class="fd-sort" data-key="ytd">YTD</button></th><th data-field="r1"><button type="button" class="fd-sort" data-key="r1">1 yr</button></th><th data-field="a3"><button type="button" class="fd-sort" data-key="a3">3 yr/yr</button></th><th data-field="a5"><button type="button" class="fd-sort" data-key="a5">5 yr/yr</button></th><th data-field="vol3"><button type="button" class="fd-sort" data-key="vol3">Volatility</button></th><th data-field="mdd3"><button type="button" class="fd-sort" data-key="mdd3">Worst drop 3y</button></th><th data-field="fee"><button type="button" class="fd-sort" data-key="fee">Fee</button></th><th data-field="size"><button type="button" class="fd-sort" data-key="size">Size ₪m</button></th><th data-field="score"><button type="button" class="fd-sort" data-key="score">Score</button></th></tr></thead>
+        <tbody data-draw="fd_rows"></tbody>
+      </table>
+    </div>
+    <p class="sm-note" style="margin-top:var(--cds-gap-xs)">Shown: only funds whose return beat the MTF TA-125 tracker both year to date and over the last 3 years (funds without a 3-year record, and funds with less than ₪30 million in assets, are left out), sorted by year-to-date return; click a column heading to sort by it (click again to reverse). The # and score are the fund's place among all 87 funds with a 3-year record. Hover a fund's name for its fund number.</p>
+  </section>
+
+  <details id="fd-notes">
+    <summary>Method and caveats</summary>
+    <ul>
+      <li>Source: funder.co.il fund list (management fee, loading fee, assets, year to date) and each fund's daily price history (from which this page's returns, volatility and drops are calculated). Fund prices are after management and trustee fees and include reinvested dividends; the loading fee (rare here) is not deducted.</li>
+      <li>Benchmark: MTF TA-125 tracker (4A), fund 5109889, a ₪2.3bn fund that tracks the TA-125 with dividends for a 0.10% fee. It is what a passive investor in the same index would have earned.</li>
+      <li>Volatility: annualized standard deviation of daily returns over the last 3 years (or since launch for younger funds). Worst drop: the largest fall from a peak over the last 3 years.</li>
+      <li>Survivorship bias: only funds that exist today are included. Funds that were closed or merged after poor results are missing, so the real share of funds beating the index was lower than shown.</li>
+      <li>Past returns do not predict future returns. This is a screening tool, not investment advice.</li>
+    </ul>
+  </details>
+</div>
+</section>
+
+<section id="tab-funds2" class="dash-tabpanel" role="tabpanel" aria-labelledby="tabbtn-funds2" hidden>
+<div class="sm" lang="en" data-read>
+  <header id="f2-top">
+    <h1 class="sm-title">Funds</h1>
+    <p class="sm-sub">Your list of funds: what each one holds, its fee, its size and its return in US dollars. Returns as of the December 16, 2026 close, total return (dividends reinvested) where available.</p>
+  </header>
+
+  <section class="sm-sec" id="f2-list">
+    <h2 id="f2-eq-title">Equity exposure</h2>
+    <div class="sm-tablewrap">
+      <table class="sm-table fd-table" id="f2-table" data-source="flist" data-row-key="n">
+        <thead><tr><th data-field="name" style="text-align:left"><button type="button" class="fd-sort" data-key="name">Fund</button></th><th data-field="ter"><button type="button" class="fd-sort" data-key="ter">Fee</button></th><th data-field="ytd"><button type="button" class="fd-sort" data-key="ytd">Year to date</button></th><th data-field="r1"><button type="button" class="fd-sort" data-key="r1">1 year</button></th><th data-field="r3"><button type="button" class="fd-sort" data-key="r3">3 years</button></th><th data-field="worst_ytd"><button type="button" class="fd-sort" data-key="worst_ytd">Worst drop in 2026</button></th><th data-field="focus" style="text-align:left"><button type="button" class="fd-sort" data-key="focus">Invests in</button></th></tr></thead>
+        <tbody data-draw="f2rows"></tbody>
+      </table>
+    </div>
+    <h2 id="f2-fi-title" style="margin-top:var(--cds-gap-lg)">Fixed income</h2>
+    <div class="sm-tablewrap">
+      <table class="sm-table fd-table" id="f2-fi-table" data-source="flist" data-row-key="n">
+        <thead><tr><th data-field="name" style="text-align:left"><button type="button" class="fd-sort" data-key="name">Fund</button></th><th data-field="ter"><button type="button" class="fd-sort" data-key="ter">Fee</button></th><th data-field="ytd"><button type="button" class="fd-sort" data-key="ytd">Year to date</button></th><th data-field="r1"><button type="button" class="fd-sort" data-key="r1">1 year</button></th><th data-field="r3"><button type="button" class="fd-sort" data-key="r3">3 years</button></th><th data-field="worst_ytd"><button type="button" class="fd-sort" data-key="worst_ytd">Worst drop in 2026</button></th><th data-field="focus" style="text-align:left"><button type="button" class="fd-sort" data-key="focus">Invests in</button></th></tr></thead>
+        <tbody data-draw="f2rows_fi"></tbody>
+      </table>
+    </div>
+    <p class="sm-note" style="margin-top:var(--cds-gap-xs)">Equity exposure: every fund that holds stocks; fixed income: Algebris (bank and insurance bonds) and UBAM (global high-yield credit). Fee = yearly expense ratio (TER). Returns in US dollars; for the three London-listed UCITS ETFs and Algebris the sources give euro returns, converted here at the euro–dollar rate, so they are approximate. Worst drop = largest fall from a closing high during 2026 (US-listed funds only). 3 years = cumulative total return over the last three years. Janus Henderson: official monthly figures to November 30. Not investment advice.</p>
+  </section>
+</div>
+</section>
+
+
+
+
+<script>(function(){
+
+window.SM = (function () {
+  function guard(el, ids) {
+    const sts = ids.map((id) => dash.data(id).status);
+    if (sts.every((s) => s === 'ok')) { el.classList.remove('dash-skeleton'); return true; }
+    if (sts.some((s) => s === 'error' || s === 'missing')) {
+      el.classList.remove('dash-skeleton'); el.replaceChildren();
+      const p = document.createElement('span'); p.className = 'sm-err'; p.textContent = 'Could not load this data.'; el.appendChild(p); return false;
+    }
+    if (sts.some((s) => s !== 'loading')) el.classList.remove('dash-skeleton');
+    el.textContent = '—';
+    return false;
+  }
+  const sgn = (v, d) => (v > 0 ? '+' : v < 0 ? '-' : '') + Math.abs(v).toFixed(d);
+  function tip(el) {
+    const t = document.createElement('div'); t.className = 'sm-tip'; t.hidden = true; el.appendChild(t);
+    return {
+      show(ev, lines) {
+        t.replaceChildren(...lines.map((s) => { const d = document.createElement('div'); d.textContent = s; return d; }));
+        t.hidden = false;
+        const r = el.getBoundingClientRect();
+        let x = ev.clientX - r.left + 12; const y = ev.clientY - r.top + 12;
+        if (x + t.offsetWidth > el.clientWidth) x = Math.max(0, ev.clientX - r.left - t.offsetWidth - 12);
+        t.style.left = x + 'px'; t.style.top = y + 'px';
+      },
+      hide() { t.hidden = true; }
+    };
+  }
+  const pd = d3.utcParse('%Y-%m-%d');
+  return { guard, sgn, tip, pd };
+})();
+
+})();</script>
+
+<script>(function(){
+
+dash.calc('signals', {
+  title: 'Market signals scored for equity exposure',
+  description: 'Eight rules applied to the data on this page. Each signal scores +1 (supports stocks), 0 (neutral) or -1 (against stocks).',
+  inputs: ['val', 'earn', 'gap', 'credit', 'markets', 'spx', 'idx'],
+  fn: (val, earn, gap, credit, markets, spx, idx) => {
+    const byDate = (a, b) => (a.date < b.date ? -1 : 1);
+    const sg = (x, d) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(d);
+    const v = (id, f) => +((val.find((r) => r.id === id) || {})[f || 'value']);
+    const e = (id, f) => +((earn.find((r) => r.id === id) || {})[f || 'value']);
+    const sc = (good, bad) => (good ? 1 : bad ? -1 : 0);
+    const out = [];
+    const pe = v('fwd_pe'), pe10 = v('fwd_pe', 'avg10'), dpe = (pe / pe10 - 1) * 100;
+    out.push({ id: 'valuation', signal: 'Valuation: forward P/E vs 10-yr average', reading: pe.toFixed(1) + 'x vs ' + pe10.toFixed(1) + 'x (' + sg(dpe, 0) + '%)', rule: '+1 if 10% or more below the average; −1 if 10% or more above', score: sc(dpe <= -10, dpe >= 10) });
+    const q = e('q4_rev'), q5 = e('q4_rev', 'avg5');
+    out.push({ id: 'revisions', signal: 'Earnings estimates this quarter', reading: sg(q, 1) + '% (typical ' + sg(q5, 1) + '%)', rule: '+1 if estimates rose; −1 if they fell more than the 5-yr average', score: sc(q > 0, q < q5) });
+    const g = gap.slice().sort(byDate).pop();
+    out.push({ id: 'gap', signal: 'Expected stock return minus 5-yr Treasury', reading: sg(+g.gap, 2) + ' pts', rule: '+1 above +1 pt; −1 below 0 (bonds pay more)', score: sc(+g.gap > 1, +g.gap < 0) });
+    const cr = credit.slice().sort(byDate), cl = cr[cr.length - 1];
+    const ref = new Date(cl.date + 'T00:00:00Z'); ref.setUTCMonth(ref.getUTCMonth() - 3);
+    const refS = ref.toISOString().slice(0, 10);
+    const cp = cr.filter((r) => r.date <= refS).pop() || cr[0];
+    const hy = Math.round(+cl.hy * 100), ch = hy - Math.round(+cp.hy * 100);
+    out.push({ id: 'credit', signal: 'High-yield bond spread', reading: hy + ' bp, ' + sg(ch, 0) + ' bp in 3 months', rule: '+1 below 400 bp and widened less than 50 bp in 3 months; −1 above 500 bp or widened more than 100 bp', score: sc(hy < 400 && ch < 50, hy > 500 || ch > 100) });
+    const re = markets.filter((r) => r.id === 'real10').sort(byDate).pop(), real = +re.value;
+    out.push({ id: 'rates', signal: 'Money conditions: 10-yr real Treasury yield', reading: real.toFixed(2) + '%', rule: '+1 below 1.5%; −1 above 2.5% (tight money)', score: sc(real < 1.5, real > 2.5) });
+    const vix = v('vix');
+    out.push({ id: 'vix', signal: 'Volatility: VIX', reading: vix.toFixed(2), rule: '+1 below 20; −1 above 30', score: sc(vix < 20, vix > 30) });
+    const s = spx.slice().sort(byDate), last = +s[s.length - 1].close;
+    const prior = s.slice(0, -1).slice(-10), avg = prior.reduce((t, r) => t + +r.close, 0) / prior.length, dt = (last / avg - 1) * 100;
+    out.push({ id: 'trend', signal: 'Trend: S&P 500 vs its 10-month average', reading: Math.round(last).toLocaleString('en-US') + ' vs ' + Math.round(avg).toLocaleString('en-US') + ' (' + sg(dt, 1) + '%)', rule: '+1 above the average; −1 more than 3% below', score: sc(dt > 0, dt < -3) });
+    const ix = (n) => +((idx.find((r) => r.index === n) || {}).ytd);
+    const ew = ix('S&P 500 Equal Weight'), sp = ix('S&P 500'), bd = ew - sp;
+    out.push({ id: 'breadth', signal: 'Breadth: equal-weight vs cap-weight S&P 500', reading: sg(ew, 1) + '% vs ' + sg(sp, 1) + '% this year', rule: '+1 if the equal-weight index leads; −1 if it lags by 5 pts or more', score: sc(bd > 0, bd < -5) });
+    return out;
+  }
+});
+dash.calc('expo', {
+  title: 'Model equity exposure',
+  description: 'Sum of the signal scores, mapped to equity exposure: 75% at a score of 0, plus 6.25 points per score point, capped at 100% (Buy) and floored at 50% (Sell). Verdict: Buy at +3 or higher, Sell at -3 or lower, otherwise Hold.',
+  inputs: ['signals'],
+  fn: (signals) => {
+    const score = signals.reduce((t, r) => t + r.score, 0);
+    const exposure = Math.max(50, Math.min(100, 75 + score * 6.25));
+    const verdict = score >= 3 ? 'Buy' : score <= -3 ? 'Sell' : 'Hold';
+    return [{ score, count: signals.length, exposure, verdict }];
+  }
+});
+
+})();</script>
+
+<script>(function(){
+
+(function () {
+  const S = window.SM;
+  const ex = () => (dash.data('expo').data || [])[0] || {};
+  const pc = (x) => (Math.round(x * 10) / 10) + '%';
+  dash.draw('v_expo', (el) => { if (!S.guard(el, ['expo'])) return; el.textContent = pc(ex().exposure); });
+  dash.draw('v_score', (el) => {
+    if (!S.guard(el, ['expo'])) return; const r = ex();
+    el.textContent = (r.score > 0 ? '+' : r.score < 0 ? '−' : '') + Math.abs(r.score) + ' of ' + r.count;
+    el.classList.toggle('sm-good', r.score > 0); el.classList.toggle('sm-bad', r.score < 0);
+  });
+  dash.draw('v_label', (el) => {
+    if (dash.data('expo').status !== 'ok') { el.textContent = '—'; return; }
+    const r = ex();
+    el.textContent = r.verdict === 'Hold' && r.exposure > 75 ? 'Hold, leaning Buy (between 75% and 100%)' : r.verdict === 'Hold' && r.exposure < 75 ? 'Hold, leaning Sell (between 50% and 75%)' : r.verdict + ' (' + pc(r.exposure) + ')';
+  });
+  dash.draw('v_gauge', (el) => {
+    el.replaceChildren();
+    if (!S.guard(el, ['expo'])) return;
+    const r = ex();
+    const W = el.clientWidth || 600, H = 62, m = { l: 30, r: 30 };
+    const x = d3.scaleLinear().domain([50, 100]).range([m.l, W - m.r]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Equity exposure gauge from 50% (Sell) to 100% (Buy); model reading ' + pc(r.exposure));
+    svg.append('rect').attr('x', x(50)).attr('width', x(100) - x(50)).attr('y', 22).attr('height', 10).attr('rx', 5).style('fill', 'var(--color-border-line)');
+    svg.append('rect').attr('x', x(50)).attr('width', x(r.exposure) - x(50)).attr('y', 22).attr('height', 10).attr('rx', 5).style('fill', dash.colors[0]);
+    [[50, 'Sell 50%'], [75, 'Hold 75%'], [100, 'Buy 100%']].forEach(([v, lab]) => {
+      svg.append('line').attr('x1', x(v)).attr('x2', x(v)).attr('y1', 18).attr('y2', 36).style('stroke', 'var(--cds-chart-axis)');
+      svg.append('text').attr('x', x(v)).attr('y', 52).attr('text-anchor', 'middle').text(lab);
+    });
+    svg.append('circle').attr('cx', x(r.exposure)).attr('cy', 27).attr('r', 7).style('fill', dash.colors[0]).style('stroke', 'var(--color-panel)').attr('stroke-width', 2);
+    svg.append('text').attr('x', x(r.exposure)).attr('y', 12).attr('text-anchor', 'middle').style('fill', dash.colors[0]).text(pc(r.exposure));
+  });
+  dash.draw('v_rows', (tb) => {
+    tb.replaceChildren();
+    const d = dash.data('signals');
+    if (d.status !== 'ok') { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 4; td.textContent = d.status === 'error' || d.status === 'missing' ? 'Could not load this data.' : '—'; tr.appendChild(td); tb.appendChild(tr); return; }
+    for (const r of d.data) {
+      const tr = document.createElement('tr');
+      [r.signal, r.reading, r.rule, r.score > 0 ? '+1' : r.score < 0 ? '−1' : '0'].forEach((c, i) => {
+        const td = document.createElement('td'); td.textContent = c;
+        if (i === 2) { td.style.textAlign = 'left'; td.style.whiteSpace = 'normal'; td.style.minWidth = '220px'; td.className = 'sm-foot'; }
+        if (i === 3) td.className = r.score > 0 ? 'sm-good' : r.score < 0 ? 'sm-bad' : '';
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    }
+  });
+})();
+
+})();</script>
+
+<script>(function(){
+
+dash.calc('xperf', {
+  title: 'Model vs SPY: cumulative total return',
+  description: 'Compounded monthly from the first to the last month-end in the model history: model = exposure x SPY total return + (1 - exposure) x T-bill rate / 12; SPY = SPY total return; fixed 75% = 0.75 x SPY + 0.25 x T-bill. In percent.',
+  inputs: ['xhist'],
+  fn: (xhist) => {
+    const r = xhist.filter((x) => x.spy_tr != null && x.spy_tr !== '').sort((a, b) => (a.date < b.date ? -1 : 1));
+    let m = 1, s = 1, f = 1;
+    for (let i = 0; i < r.length - 1; i++) {
+      const e = +r[i].exposure / 100, rs = +r[i + 1].spy_tr / +r[i].spy_tr - 1, rc = (+r[i].tbill_next || 0) / 1200;
+      m *= 1 + e * rs + (1 - e) * rc; s *= 1 + rs; f *= 1 + 0.75 * rs + 0.25 * rc;
+    }
+    const p = (x) => Math.round((x - 1) * 10000) / 100;
+    return [{ from: r[0].date, to: r[r.length - 1].date, model: p(m), spy: p(s), fixed75: p(f) }];
+  }
+});
+
+})();</script>
+
+<script>(function(){
+
+(function () {
+  const S = window.SM;
+  const xp = () => (dash.data('xperf').data || [])[0] || {};
+  ['model', 'spy', 'fixed75'].forEach((k, i) => dash.draw(['xp_model', 'xp_spy', 'xp_fix'][i], (el) => {
+    if (!S.guard(el, ['xperf'])) return; const v = xp()[k];
+    el.textContent = S.sgn(v, 2).replace('-', '−') + '%'; el.classList.toggle('sm-good', v > 0); el.classList.toggle('sm-bad', v < 0);
+  }));
+  dash.draw('xp_to', (el) => { if (dash.data('xperf').status !== 'ok') { el.textContent = '—'; return; } el.textContent = d3.utcFormat('%b %-d, %Y')(S.pd(xp().to)); });
+})();
+
+})();</script>
+
+<script>(function(){
+
+dash.calc('xh', {
+  title: 'Equity exposure model by month, with the next month\'s S&P 500 return',
+  description: 'Month-end rows of the exposure model history plus the live reading, each with the S&P 500 price return from that close to the next close in the index data (the next month-end, or the latest day if the month is not over).',
+  inputs: ['xhist', 'expo', 'spx'],
+  fn: (xhist, expo, spx) => {
+    const s = spx.slice().sort((a, b) => (a.date < b.date ? -1 : 1));
+    const lastD = s[s.length - 1].date;
+    const rows = xhist.slice().sort((a, b) => (a.date < b.date ? -1 : 1)).map((r) => ({ date: r.date, score: +r.score, exposure: +r.exposure, verdict: r.verdict, note: r.note || '', live: false }));
+    const e = expo[0];
+    if (e && (!rows.length || rows[rows.length - 1].date < lastD)) rows.push({ date: lastD, score: e.score, exposure: e.exposure, verdict: e.verdict, note: 'Live reading', live: true });
+    return rows.map((r) => {
+      const i = s.findIndex((x) => x.date === r.date);
+      let next = null, partial = false;
+      if (i >= 0 && i < s.length - 1) {
+        next = Math.round((+s[i + 1].close / +s[i].close - 1) * 1000) / 10;
+        partial = i + 1 === s.length - 1 && s[i + 1].date.slice(0, 7) !== s[i].date.slice(0, 7) && !/-(28|29|30|31)$/.test(s[i + 1].date);
+      }
+      return Object.assign(r, { next, partial });
+    });
+  }
+});
+
+})();</script>
+
+<script>(function(){
+
+(function () {
+  const S = window.SM;
+  dash.draw('xhchart', (el) => {
+    el.replaceChildren();
+    if (!S.guard(el, ['xh'])) return;
+    const data = dash.data('xh').data.map((r) => Object.assign({ d: S.pd(r.date) }, r));
+    const W = el.clientWidth || 600, H = 200, m = { t: 14, r: 16, b: 24, l: 70 };
+    const x = d3.scaleUtc().domain(d3.extent(data, (p) => p.d)).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([50, 100]).range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Model equity exposure at each 2026 month-end, between 50% (Sell) and 100% (Buy)');
+    svg.append('g').attr('class', 'sm-gridl').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues([50, 75, 100]).tickSize(-(W - m.l - m.r)).tickFormat((v) => (v === 50 ? 'Sell ' : v === 75 ? 'Hold ' : 'Buy ') + v + '%'));
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 420 ? 4 : 12).tickFormat(d3.utcFormat('%b')).tickSizeOuter(0));
+    svg.append('path').datum(data).attr('fill', 'none').style('stroke', dash.colors[0]).attr('stroke-width', 2).attr('d', d3.line().curve(d3.curveStepAfter).x((p) => x(p.d)).y((p) => y(p.exposure)));
+    const t = S.tip(el);
+    svg.append('g').selectAll('circle').data(data).join('circle').attr('cx', (p) => x(p.d)).attr('cy', (p) => y(p.exposure)).attr('r', 4)
+      .style('fill', (p) => (p.live ? 'var(--color-panel)' : dash.colors[0])).style('stroke', dash.colors[0]).attr('stroke-width', 2)
+      .on('pointermove', (ev, p) => t.show(ev, [d3.utcFormat('%b %-d, %Y')(p.d) + (p.live ? ' (live)' : ''), p.verdict + ' · ' + (Math.round(p.exposure * 10) / 10) + '% · score ' + S.sgn(p.score, 0)].concat(p.next == null ? [] : ['S&P 500 next: ' + S.sgn(p.next, 1) + '%' + (p.partial ? ' (to date)' : '')]))).on('pointerleave', () => t.hide());
+  });
+  dash.draw('xhrows', (tb) => {
+    tb.replaceChildren();
+    const d = dash.data('xh');
+    if (d.status !== 'ok') { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 6; td.textContent = d.status === 'error' || d.status === 'missing' ? 'Could not load this data.' : '—'; tr.appendChild(td); tb.appendChild(tr); return; }
+    for (const r of d.data) {
+      const tr = document.createElement('tr');
+      const cells = [d3.utcFormat('%b %-d')(S.pd(r.date)) + (r.live ? ' (live)' : ''), (r.score > 0 ? '+' : r.score < 0 ? '−' : '') + Math.abs(r.score), (Math.round(r.exposure * 10) / 10) + '%', r.verdict, r.next == null ? '—' : S.sgn(r.next, 1).replace('-', '−') + '%' + (r.partial ? ' (to date)' : ''), r.note];
+      cells.forEach((c, i) => {
+        const td = document.createElement('td'); td.textContent = c;
+        if (i === 4 && r.next != null) td.className = r.next > 0 ? 'sm-good' : r.next < 0 ? 'sm-bad' : '';
+        if (i === 5) { td.style.textAlign = 'left'; td.style.whiteSpace = 'normal'; td.style.minWidth = '200px'; td.classList.add('sm-foot'); }
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    }
+  });
+})();
+
+})();</script>
+
+<script>(function(){
+
+dash.calc('spxdd', {
+  title: 'S&P 500: the three deepest declines of 2026',
+  description: 'Each decline runs from a closing high to the lowest close before the index closed above that high again; the three deepest are kept, with trading days down and to recovery.',
+  inputs: ['spx_daily', 'spx'],
+  fn: (daily, spx) => {
+    const lastD = daily.reduce((a, r) => (r.date > a ? r.date : a), '');
+    const r = daily.concat(spx.filter((x) => x.date > lastD)).map((x) => ({ d: x.date, v: +x.close })).sort((a, b) => (a.d < b.d ? -1 : 1));
+    const eps = []; let pk = 0, tr = -1;
+    for (let i = 1; i < r.length; i++) {
+      if (r[i].v >= r[pk].v) { if (tr >= 0) eps.push({ pk, tr, rec: i }); pk = i; tr = -1; }
+      else if (tr < 0 || r[i].v < r[tr].v) tr = i;
+    }
+    if (tr >= 0) eps.push({ pk, tr, rec: null });
+    const r1 = (x) => Math.round(x * 10) / 10;
+    return eps.map((e) => ({ ...e, dd: r[e.tr].v / r[e.pk].v - 1 })).sort((a, b) => a.dd - b.dd).slice(0, 3).map((e, i) => ({
+      rank: i + 1, peak_date: r[e.pk].d, peak: r[e.pk].v, trough_date: r[e.tr].d, trough: r[e.tr].v,
+      decline: r1(e.dd * 100), down_days: e.tr - e.pk,
+      rec_date: e.rec == null ? null : r[e.rec].d, rec_days: e.rec == null ? null : e.rec - e.tr,
+      needed: e.rec == null ? r1((r[e.pk].v / r[r.length - 1].v - 1) * 100) : null
+    }));
+  }
+});
+
+})();</script>
+
+<script>(function(){
+
+(function () {
+  const S = window.SM;
+  dash.draw('ddrows', (tb) => {
+    tb.replaceChildren();
+    const d = dash.data('spxdd');
+    if (d.status !== 'ok') { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 4; td.textContent = d.status === 'error' || d.status === 'missing' ? 'Could not load this data.' : '—'; tr.appendChild(td); tb.appendChild(tr); return; }
+    const f = (s) => d3.utcFormat('%b %-d')(S.pd(s));
+    for (const r of d.data) {
+      const tr = document.createElement('tr');
+      const cells = [f(r.peak_date) + ' → ' + f(r.trough_date), '−' + Math.abs(r.decline).toFixed(1) + '%', r.down_days + ' days',
+        r.rec_date ? r.rec_days + ' days (back above on ' + f(r.rec_date) + ')' : 'Not yet: needs +' + r.needed.toFixed(1) + '%'];
+      cells.forEach((c, i) => {
+        const td = document.createElement('td'); td.textContent = c;
+        if (i === 0) td.style.textAlign = 'left';
+        if (i === 1) td.className = 'sm-bad';
+        if (i === 3) { td.style.whiteSpace = 'normal'; if (!r.rec_date) td.classList.add('sm-foot'); }
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    }
+  });
+})();
+
+})();</script>
+
+<script>(function(){
+
+dash.calc('stats', {
+  title: 'S&P 500 return, distance from record and target upside',
+  description: 'Year-to-date price return from the 2025 close, distance of the latest close from the record, and upside to FactSet\'s bottom-up target.',
+  inputs: ['spx', 'val'],
+  fn: (spx, val) => {
+    const rows = spx.slice().sort((a, b) => (a.date < b.date ? -1 : 1));
+    const first = +rows[0].close, last = +rows[rows.length - 1].close;
+    const v = (id) => { const r = val.find((x) => x.id === id); return r ? +r.value : NaN; };
+    const r1 = (x) => Math.round(x * 10) / 10;
+    return [
+      { metric: 'ytd', value: r1((last / first - 1) * 100) },
+      { metric: 'from_record', value: r1((last / v('record') - 1) * 100) },
+      { metric: 'target_upside', value: r1((v('target') / v('target_ref') - 1) * 100) }
+    ];
+  }
+});
+dash.calc('monthly', {
+  title: 'S&P 500 monthly price return',
+  description: 'Percent change between consecutive month-end closes (December is month to date).',
+  inputs: ['spx'],
+  fn: (spx) => {
+    const rows = spx.slice().sort((a, b) => (a.date < b.date ? -1 : 1));
+    return rows.slice(1).map((r, i) => ({ date: r.date, ret: Math.round((+r.close / +rows[i].close - 1) * 1000) / 10 }));
+  }
+});
+
+})();</script>
+
+<script>(function(){
+
+(function () {
+  const S = window.SM;
+  const st = (m) => { const r = (dash.data('stats').data || []).find((x) => x.metric === m); return r ? r.value : null; };
+  const vv = (id, f) => { const r = (dash.data('val').data || []).find((x) => x.id === id); return r ? r[f || 'value'] : null; };
+  const pct = (name, m, color) => dash.draw(name, (el) => {
+    if (!S.guard(el, ['stats'])) return; const v = st(m); el.textContent = S.sgn(v, 1) + '%';
+    if (color) { el.classList.toggle('sm-good', v > 0); el.classList.toggle('sm-bad', v < 0); }
+  });
+  pct('t_ytd', 'ytd'); pct('t_rec', 'from_record'); pct('k_ytd', 'ytd', true); pct('k_rec', 'from_record', true); pct('k_up', 'target_upside');
+  const plain = (name, id, f, suffix) => dash.draw(name, (el) => { if (!S.guard(el, ['val'])) return; const v = vv(id, f); el.textContent = v == null || v === '' ? '—' : String(v) + (suffix || ''); });
+  plain('t_fpe', 'fwd_pe', 'value', 'x'); plain('k_fpe', 'fwd_pe', 'value', 'x'); plain('k_fpe10', 'fwd_pe', 'avg10', 'x'); plain('k_fpe5', 'fwd_pe', 'avg5', 'x');
+  plain('k_ttm', 'ttm_pe', 'value', 'x'); plain('k_ttm10', 'ttm_pe', 'avg10', 'x'); plain('k_cape', 'cape', 'value', 'x');
+  plain('k_vix', 'vix'); plain('k_vixp', 'vix_peak'); plain('k_eps26', 'eps26', 'value', '%'); plain('k_eps27', 'eps27', 'value', '%');
+  dash.draw('k_tgt', (el) => { if (!S.guard(el, ['val'])) return; el.textContent = d3.format(',.2f')(+vv('target')); });
+
+  let secKey = 'ytd', secDir = 'desc'; const secOpen = new Set();
+  const secTable = document.getElementById('sec-table');
+  secTable.querySelector('thead').addEventListener('click', (ev) => {
+    const b = ev.target.closest('.fd-sort'); if (!b) return;
+    const k = b.dataset.key;
+    if (k === secKey) secDir = secDir === 'desc' ? 'asc' : 'desc'; else { secKey = k; secDir = k === 'sector' ? 'asc' : 'desc'; }
+    secTable.querySelectorAll('thead th').forEach((th) => { const bb = th.querySelector('.fd-sort'); if (bb && bb.dataset.key === secKey) th.setAttribute('aria-sort', secDir === 'asc' ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort'); });
+    dash.draw('secrows');
+  });
+  secTable.querySelector('tbody').addEventListener('click', (ev) => {
+    const b = ev.target.closest('.sec-stocks'); if (!b) return;
+    const s = b.dataset.sector; if (secOpen.has(s)) secOpen.delete(s); else secOpen.add(s);
+    dash.draw('secrows');
+  });
+  dash.draw('secrows', (tb) => {
+    tb.replaceChildren();
+    const d = dash.data('sectors');
+    const top = dash.data('sectop');
+    if (d.status !== 'ok') { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 7; td.textContent = d.status === 'error' || d.status === 'missing' ? 'Could not load this data.' : '—'; tr.appendChild(td); tb.appendChild(tr); return; }
+    const val = (r) => secKey === 'sector' ? r.sector : (r[secKey] == null || r[secKey] === '' ? -Infinity : +r[secKey]);
+    const sorted = d.data.slice().sort((a, b) => { const x = val(a), y = val(b); const c = secKey === 'sector' ? String(x).localeCompare(String(y)) : x - y; return secDir === 'asc' ? c : -c; });
+    for (const r of sorted) {
+      const tr = document.createElement('tr');
+      const cells = [r.sector, r.weight == null || r.weight === '' ? '—' : (+r.weight).toFixed(1) + '%', S.sgn(+r.ytd, 1) + '%', S.sgn(+r.qtd, 1) + '%', S.sgn(+r.y1, 1) + '%', r.fwd_pe == null || r.fwd_pe === '' ? '—' : r.fwd_pe + 'x', r.companies];
+      cells.forEach((c, i) => {
+        const td = document.createElement('td'); td.textContent = c;
+        if (i >= 2 && i <= 4) { const n = +[r.ytd, r.qtd, r.y1][i - 2]; td.className = n > 0 ? 'sm-good' : n < 0 ? 'sm-bad' : ''; }
+        if (i === 6) {
+          td.textContent = '';
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'sec-stocks'; b.dataset.sector = r.sector;
+          b.setAttribute('aria-expanded', String(secOpen.has(r.sector)));
+          b.textContent = c + (secOpen.has(r.sector) ? ' ▴' : ' ▾');
+          td.appendChild(b);
+        }
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+      if (secOpen.has(r.sector)) {
+        const dr = document.createElement('tr'); dr.className = 'sec-detail';
+        const td = document.createElement('td'); td.colSpan = 7; td.style.textAlign = 'left'; td.style.whiteSpace = 'normal';
+        if (top.status !== 'ok') { td.textContent = top.status === 'error' || top.status === 'missing' ? 'Could not load this data.' : '—'; }
+        else {
+          const list = top.data.filter((x) => x.sector === r.sector).sort((a, b) => +a.rank - +b.rank);
+          const box = document.createElement('div'); box.className = 'sec-box';
+          const h = document.createElement('div'); h.className = 'sec-box-title';
+          h.textContent = 'Top 10 stocks in ' + r.sector + (list.length ? ' · weight in ' + list[0].etf : '');
+          box.appendChild(h);
+          const maxW = d3.max(list, (x) => +x.weight) || 1;
+          const t = document.createElement('table'); t.className = 'sec-top';
+          for (const x of list) {
+            const row = document.createElement('tr');
+            const c1 = document.createElement('td'); c1.className = 'sec-rank'; c1.textContent = x.rank;
+            const c2 = document.createElement('td'); c2.className = 'sec-name';
+            const tk = document.createElement('span'); tk.className = 'sec-tk'; tk.textContent = x.ticker;
+            const nm = document.createElement('span'); nm.className = 'sec-nm'; nm.textContent = x.name;
+            c2.append(tk, nm);
+            const c3 = document.createElement('td'); c3.className = 'sec-w';
+            const bar = document.createElement('span'); bar.className = 'sec-bar'; bar.style.width = Math.max(4, (+x.weight / maxW) * 100) + '%'; bar.style.background = dash.colors[0];
+            const wv = document.createElement('span'); wv.className = 'sec-wv'; wv.textContent = (+x.weight).toFixed(1) + '%';
+            c3.append(bar, wv);
+            row.append(c1, c2, c3); t.appendChild(row);
+          }
+          box.appendChild(t);
+          td.appendChild(box);
+        }
+        dr.appendChild(td); tb.appendChild(dr);
+      }
+    }
+  });
+})();
+
+})();</script>
+
+<script>(function(){
+
+dash.calc('cstats', {
+  title: 'Corporate bond spreads: latest, change this year and 2026 range',
+  description: 'ICE BofA high-yield and investment-grade option-adjusted spreads in basis points: latest value, change since the end of 2025, and the low and high of the 2026 month-end values.',
+  inputs: ['credit'],
+  fn: (credit) => {
+    const rows = credit.slice().sort((a, b) => (a.date < b.date ? -1 : 1));
+    const bp = (x) => Math.round(+x * 100);
+    const first = rows.filter((r) => r.date <= '2025-12-31').pop() || rows[0], last = rows[rows.length - 1];
+    const y26 = rows.filter((r) => r.date >= '2026-01-01').map((r) => bp(r.hy));
+    return [
+      { metric: 'hy_bp', value: bp(last.hy) }, { metric: 'ig_bp', value: bp(last.ig) },
+      { metric: 'hy_ytd_bp', value: bp(last.hy) - bp(first.hy) }, { metric: 'ig_ytd_bp', value: bp(last.ig) - bp(first.ig) },
+      { metric: 'hy_lo_bp', value: Math.min(...y26) }, { metric: 'hy_hi_bp', value: Math.max(...y26) }
+    ];
+  }
+});
+dash.calc('gap', {
+  title: 'Expected stock return minus 5-year Treasury yield',
+  description: 'For each month-end (and the latest day) in the bond data: 100 divided by the most recent FactSet forward P/E reading in that same month, minus the 5-year Treasury yield on that date, in percentage points.',
+  inputs: ['credit', 'fpe'],
+  fn: (credit, fpe) => {
+    const f = fpe.slice().sort((a, b) => (a.date < b.date ? -1 : 1));
+    return credit.filter((r) => r.ust5 != null && r.ust5 !== '').sort((a, b) => (a.date < b.date ? -1 : 1)).map((r) => {
+      const m = f.filter((p) => p.date <= r.date && p.date.slice(0, 7) === r.date.slice(0, 7)).pop();
+      if (!m) return null;
+      const ey = Math.round(10000 / +m.fwd_pe) / 100;
+      return { date: r.date, pe_date: m.date, ey, ust5: +r.ust5, gap: Math.round((ey - +r.ust5) * 100) / 100 };
+    }).filter(Boolean);
+  }
+});
+dash.calc('erp', {
+  title: 'Equity risk premium',
+  description: 'Earnings yield (100 divided by the forward P/E) minus the 10-year real Treasury yield, now and at the end of 2025, in percentage points.',
+  inputs: ['fpe', 'val', 'markets'],
+  fn: (fpe, val, markets) => {
+    const r2 = (x) => Math.round(x * 100) / 100;
+    const pe = +(val.find((r) => r.id === 'fwd_pe') || {}).value;
+    const pe0 = +(fpe.filter((r) => r.date <= '2025-12-31').sort((a, b) => (a.date < b.date ? -1 : 1)).pop() || {}).fwd_pe;
+    const re = markets.filter((r) => r.id === 'real10').sort((a, b) => (a.date < b.date ? -1 : 1));
+    const real = +re[re.length - 1].value, real0 = +re[0].value;
+    const ey = r2(100 / pe), ey0 = r2(100 / pe0);
+    return [
+      { metric: 'ey', value: ey }, { metric: 'ey_ye', value: ey0 },
+      { metric: 'real10', value: r2(real) }, { metric: 'real10_ye', value: r2(real0) },
+      { metric: 'erp', value: r2(ey - real) }, { metric: 'erp_ye', value: r2(ey0 - real0) }
+    ];
+  }
+});
+dash.calc('dxyc', {
+  title: 'US Dollar Index (DXY) from Bank of Israel rates',
+  description: 'ICE US Dollar Index formula (50.14348112 x EURUSD^-0.576 x USDJPY^0.136 x GBPUSD^-0.119 x USDCAD^0.091 x USDSEK^0.042 x USDCHF^0.036) applied to the Bank of Israel daily representative rates, which give each currency in shekels.',
+  inputs: ['fx'],
+  fn: (fx) => fx.slice().sort((a, b) => (a.date < b.date ? -1 : 1)).map((r) => {
+    const u = +r.usd, eu = +r.eur / u, uj = u / (+r.jpy100 / 100), gu = +r.gbp / u, uc = u / +r.cad, us = u / +r.sek, uch = u / +r.chf;
+    const d = 50.14348112 * Math.pow(eu, -0.576) * Math.pow(uj, 0.136) * Math.pow(gu, -0.119) * Math.pow(uc, 0.091) * Math.pow(us, 0.042) * Math.pow(uch, 0.036);
+    return { date: r.date, dxy: Math.round(d * 100) / 100 };
+  })
+});
+dash.calc('mkt', {
+  title: 'Oil, dollar and shekel: latest and change this year',
+  description: 'Latest value of each series, its date, the end-2025 value and the percent change since then. Oil uses the NYMEX front-month WTI settlement; the dollar uses the DXY computed from Bank of Israel rates.',
+  inputs: ['markets', 'dxyc'],
+  fn: (markets, dxyc) => {
+    const dec = { wti: 2, usd: 2, ils: 3 };
+    const src = { wti: markets.filter((r) => r.id === 'wti_fut'), usd: dxyc.map((r) => ({ date: r.date, value: r.dxy })), ils: markets.filter((r) => r.id === 'ils') };
+    return Object.keys(dec).map((id) => {
+      const rows = src[id].slice().sort((a, b) => (a.date < b.date ? -1 : 1));
+      const f = rows[0], l = rows[rows.length - 1];
+      const k = Math.pow(10, dec[id]);
+      return { id, date: l.date, last: Math.round(+l.value * k) / k, ye: +f.value, ytd: Math.round((+l.value / +f.value - 1) * 1000) / 10 };
+    });
+  }
+});
+
+})();</script>
+
+<script>(function(){
+
+(function () {
+  const S = window.SM;
+  const row = (src, key, k) => (dash.data(src).data || []).find((x) => x[key] === k) || {};
+  const md = (s) => d3.utcFormat('%b %-d')(S.pd(s));
+  const put = (name, src, fn) => dash.draw(name, (el) => { if (!S.guard(el, [src])) return; el.textContent = fn(); });
+  const cs = (m) => row('cstats', 'metric', m).value;
+  put('k_hy', 'cstats', () => cs('hy_bp') + ' bp'); put('k_ig', 'cstats', () => cs('ig_bp') + ' bp');
+  put('k_hyytd', 'cstats', () => S.sgn(cs('hy_ytd_bp'), 0) + ' bp'); put('k_igytd', 'cstats', () => S.sgn(cs('ig_ytd_bp'), 0) + ' bp');
+  put('k_hylo', 'cstats', () => String(cs('hy_lo_bp'))); put('k_hyhi', 'cstats', () => String(cs('hy_hi_bp')));
+  dash.draw('k_cdate', (el) => { if (!S.guard(el, ['credit'])) return; const r = dash.data('credit').data.map((x) => x.date).sort(); el.textContent = md(r[r.length - 1]); });
+  const ep = (m) => (+row('erp', 'metric', m).value).toFixed(2);
+  put('k_ey', 'erp', () => ep('ey') + '%'); put('k_ey0', 'erp', () => ep('ey_ye') + '%');
+  put('k_real', 'erp', () => ep('real10') + '%'); put('k_real0', 'erp', () => ep('real10_ye') + '%');
+  put('k_erp', 'erp', () => ep('erp') + ' pts'); put('k_erp0', 'erp', () => ep('erp_ye') + ' pts');
+
+  const er = (id, f) => row('earn', 'id', id)[f || 'value'];
+  const pc = (v) => S.sgn(+v, 1) + '%';
+  put('e_beat', 'earn', () => er('eps_beat') + '%'); put('e_rbeat', 'earn', () => er('rev_beat') + '%');
+  put('e_q4rev', 'earn', () => pc(er('q4_rev'))); put('e_q4rev5', 'earn', () => pc(er('q4_rev', 'avg5'))); put('e_q4rev10', 'earn', () => pc(er('q4_rev', 'avg10')));
+  put('e_gpos', 'earn', () => String(er('guide_pos'))); put('e_gpos5', 'earn', () => String(er('guide_pos', 'avg5'))); put('e_gneg', 'earn', () => String(er('guide_neg')));
+  put('e_q4g', 'earn', () => er('q4_growth') + '%'); put('e_q4g5', 'earn', () => er('q4_growth', 'avg5') + '%'); put('e_q4r', 'earn', () => er('q4_revg') + '%');
+  dash.draw('ratings', (el) => {
+    el.replaceChildren();
+    if (!S.guard(el, ['earn'])) return;
+    const parts = [['Buy', 'buy', 'var(--color-ok)'], ['Hold', 'hold', 'var(--cds-chart-reference)'], ['Sell', 'sell', 'var(--color-bad)']];
+    const bar = document.createElement('div'); bar.className = 'sm-rbar'; bar.setAttribute('role', 'img');
+    const leg = document.createElement('div'); leg.className = 'sm-rleg';
+    const desc = [];
+    for (const [lab, id, col] of parts) {
+      const v = +er(id); desc.push(lab + ' ' + v + '%');
+      const s = document.createElement('span'); s.style.width = v + '%'; s.style.background = col; s.title = lab + ': ' + v + '%'; bar.appendChild(s);
+      const l = document.createElement('span'); const i = document.createElement('i'); i.style.background = col; l.appendChild(i);
+      const b = document.createElement('span'); b.className = 'sm-num'; b.dataset.source = 'earn'; b.dataset.field = 'value'; b.dataset.where = 'id=' + id; b.textContent = v + '%';
+      l.append(lab + ' ', b); leg.appendChild(l);
+    }
+    bar.setAttribute('aria-label', 'Analyst ratings: ' + desc.join(', '));
+    el.append(bar, leg);
+  });
+
+  const mk = (id) => row('mkt', 'id', id);
+  const fmt = { wti: (v) => '$' + v.toFixed(2), usd: (v) => v.toFixed(2), ils: (v) => v.toFixed(3) };
+  for (const id of ['wti', 'usd', 'ils']) {
+    put('m_' + id, 'mkt', () => fmt[id](+mk(id).last));
+    dash.draw('m_' + id + 'c', (el) => { if (!S.guard(el, ['mkt'])) return; const v = +mk(id).ytd; el.textContent = pc(v); });
+    put('m_' + id + 'd', 'mkt', () => 'as of ' + md(mk(id).date));
+    dash.draw('mc_' + id, (el) => {
+      el.replaceChildren();
+      const dsrc = id === 'usd' ? 'dxyc' : 'markets';
+      if (!S.guard(el, [dsrc])) return;
+      const rows = id === 'usd' ? dash.data('dxyc').data.map((r) => ({ date: r.date, value: r.dxy })) : dash.data('markets').data.filter((r) => r.id === id);
+      const data = rows.map((r) => ({ d: S.pd(r.date), v: +r.value })).sort((a, b) => a.d - b.d);
+      const W = el.clientWidth || 240, H = 110, m = { t: 8, r: 8, b: 20, l: 40 };
+      const x = d3.scaleUtc().domain(d3.extent(data, (p) => p.d)).range([m.l, W - m.r]);
+      const y = d3.scaleLinear().domain(d3.extent(data, (p) => p.v)).nice(3).range([H - m.b, m.t]);
+      const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', id + ' month-end values in 2026');
+      svg.append('g').attr('class', 'sm-gridl').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(3).tickSize(-(W - m.l - m.r)).tickFormat(id === 'ils' ? d3.format('.2f') : d3.format('d')));
+      svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(3).tickFormat(d3.utcFormat('%b')).tickSizeOuter(0));
+      svg.append('path').datum(data).attr('fill', 'none').style('stroke', dash.colors[0]).attr('stroke-width', 2).attr('d', d3.line().x((p) => x(p.d)).y((p) => y(p.v)));
+      const t = S.tip(el);
+      svg.append('g').selectAll('circle').data(data).join('circle').attr('cx', (p) => x(p.d)).attr('cy', (p) => y(p.v)).attr('r', 3).style('fill', dash.colors[0])
+        .on('pointermove', (ev, p) => t.show(ev, [d3.utcFormat('%b %-d, %Y')(p.d), fmt[id](p.v)])).on('pointerleave', () => t.hide());
+    });
+  }
+
+  dash.draw('gapchart', (el) => {
+    el.replaceChildren();
+    if (!S.guard(el, ['gap'])) return;
+    const data = dash.data('gap').data.map((r) => ({ d: S.pd(r.date), v: +r.gap, ey: +r.ey, u: +r.ust5, pd: r.pe_date })).sort((a, b) => a.d - b.d);
+    const W = el.clientWidth || 600, H = 200, m = { t: 12, r: W < 480 ? 60 : 90, b: 24, l: 44 };
+    const x = d3.scaleUtc().domain(d3.extent(data, (p) => p.d)).range([m.l, W - m.r]);
+    const ext = d3.extent(data, (p) => p.v);
+    const y = d3.scaleLinear().domain([Math.min(0, ext[0]), Math.max(0, ext[1])]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Expected stock return minus the 5-year Treasury yield over the last two years');
+    svg.append('g').attr('class', 'sm-gridl').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat((v) => v.toFixed(1)));
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 420 ? 4 : 8).tickFormat(d3.utcFormat('%b %y')).tickSizeOuter(0));
+    const t = S.tip(el);
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-axis)');
+    svg.append('path').datum(data).attr('fill', 'none').style('stroke', dash.colors[2]).attr('stroke-width', 2).attr('d', d3.line().x((p) => x(p.d)).y((p) => y(p.v)));
+    svg.append('g').selectAll('circle').data(data).join('circle').attr('cx', (p) => x(p.d)).attr('cy', (p) => y(p.v)).attr('r', 3.5).style('fill', dash.colors[2])
+      .on('pointermove', (ev, p) => t.show(ev, [d3.utcFormat('%b %-d, %Y')(p.d), 'Gap: ' + S.sgn(p.v, 2) + ' pts', 'Stocks ' + p.ey.toFixed(2) + '% (FactSet ' + p.pd + ') · 5-yr Treasury ' + p.u.toFixed(2) + '%'])).on('pointerleave', () => t.hide());
+    const l = data[data.length - 1];
+    svg.append('text').attr('x', x(l.d) + 6).attr('y', y(l.v) + 4).style('fill', dash.colors[2]).text(S.sgn(l.v, 2) + ' pts');
+  });
+
+  dash.draw('credchart', (el) => {
+    el.replaceChildren();
+    if (!S.guard(el, ['credit', 'fpe'])) return;
+    const cr = dash.data('credit').data.map((r) => ({ d: S.pd(r.date), hy: +r.hy, ig: +r.ig, u5: r.ust5 == null || r.ust5 === '' ? null : +r.ust5 })).sort((a, b) => a.d - b.d);
+    const c5 = cr.filter((p) => p.u5 != null);
+    const ey = dash.data('fpe').data.map((r) => ({ d: S.pd(r.date), ey: Math.round(10000 / +r.fwd_pe) / 100 })).sort((a, b) => a.d - b.d);
+    const W = el.clientWidth || 600, H = 260, m = { t: 12, r: W < 480 ? 110 : 190, b: 24, l: 40 };
+    const all = cr.map((p) => p.d).concat(ey.map((p) => p.d));
+    const x = d3.scaleUtc().domain(d3.extent(all)).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([0, Math.max(d3.max(cr, (p) => p.hy), d3.max(ey, (p) => p.ey), d3.max(c5, (p) => p.u5) || 0) * 1.1]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Expected stock return (earnings yield) and high-yield and investment-grade bond spreads, in percent, 2026');
+    svg.append('g').attr('class', 'sm-gridl').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat((v) => v + '%'));
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 420 ? 4 : 8).tickFormat(d3.utcFormat('%b %y')).tickSizeOuter(0));
+    const t = S.tip(el);
+    const series = [[ey, 'ey', W < 480 ? 'Stocks' : 'Expected stock return', dash.colors[2]], [c5, 'u5', W < 480 ? '5y UST' : '5-yr Treasury yield', dash.colors[3]], [cr, 'hy', W < 480 ? 'HY' : 'High-yield spread', dash.colors[0]], [cr, 'ig', W < 480 ? 'IG' : 'Inv.-grade spread', dash.colors[1]]];
+    series.forEach(([rows, k, lab, col]) => {
+      svg.append('path').datum(rows).attr('fill', 'none').style('stroke', col).attr('stroke-width', 2).attr('d', d3.line().x((p) => x(p.d)).y((p) => y(p[k])));
+      svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (p) => x(p.d)).attr('cy', (p) => y(p[k])).attr('r', 3).style('fill', col)
+        .on('pointermove', (ev, p) => t.show(ev, [d3.utcFormat('%b %-d, %Y')(p.d), lab + ': ' + p[k].toFixed(2) + '%'])).on('pointerleave', () => t.hide());
+      const l = rows[rows.length - 1];
+      svg.append('text').attr('x', W - m.r + 6).attr('y', y(l[k]) + 4).style('fill', col).text(lab + ' ' + l[k].toFixed(2) + '%');
+    });
+  });
+})();
+
+})();</script>
+
+<script>(function(){
+
+(function () {
+  const S = window.SM;
+
+  dash.draw('spxchart', (el) => {
+    el.replaceChildren();
+    if (!S.guard(el, ['spx_daily', 'spx', 'val'])) return;
+    const daily = dash.data('spx_daily').data;
+    const lastD = daily.reduce((a, r) => (r.date > a ? r.date : a), '');
+    const extra = dash.data('spx').data.filter((r) => r.date > lastD);
+    const data = daily.concat(extra).map((d) => ({ d: S.pd(d.date), v: +d.close, raw: d.date })).sort((a, b) => a.d - b.d);
+    const base = data[0].v;
+    const rec = +(dash.data('val').data.find((r) => r.id === 'record') || {}).value;
+    const W = el.clientWidth || 500, H = 220, m = { t: 12, r: 12, b: 24, l: 48 };
+    const x = d3.scaleUtc().domain(d3.extent(data, (p) => p.d)).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([d3.min(data, (p) => p.v) * 0.97, Math.max(rec, d3.max(data, (p) => p.v)) * 1.01]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'S&P 500 daily closes in 2026 with the record close');
+    svg.append('g').attr('class', 'sm-gridl').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat(d3.format(',')));
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 420 ? 4 : 7).tickFormat(d3.utcFormat('%b')).tickSizeOuter(0));
+    if (rec) {
+      svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(rec)).attr('y2', y(rec)).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
+      svg.append('text').attr('x', W - m.r).attr('y', y(rec) - 4).attr('text-anchor', 'end').text('Record ' + d3.format(',')(rec));
+    }
+    svg.append('path').datum(data).attr('fill', 'none').style('stroke', dash.colors[0]).attr('stroke-width', 2).attr('d', d3.line().x((p) => x(p.d)).y((p) => y(p.v)));
+    const last = data[data.length - 1];
+    svg.append('circle').attr('cx', x(last.d)).attr('cy', y(last.v)).attr('r', 3.5).style('fill', dash.colors[0]);
+    const t = S.tip(el);
+    const guide = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)').attr('visibility', 'hidden');
+    const dot = svg.append('circle').attr('r', 3.5).style('fill', dash.colors[0]).attr('visibility', 'hidden');
+    const bis = d3.bisector((p) => p.d).center;
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const p = data[bis(data, x.invert(d3.pointer(ev)[0]))];
+        guide.attr('x1', x(p.d)).attr('x2', x(p.d)).attr('visibility', 'visible');
+        dot.attr('cx', x(p.d)).attr('cy', y(p.v)).attr('visibility', 'visible');
+        t.show(ev, [d3.utcFormat('%b %-d, %Y')(p.d), 'Close: ' + d3.format(',.2f')(p.v), 'Year to date: ' + S.sgn((p.v / base - 1) * 100, 1) + '%']);
+      })
+      .on('pointerleave', () => { t.hide(); guide.attr('visibility', 'hidden'); dot.attr('visibility', 'hidden'); });
+  });
+
+  dash.draw('mretchart', (el) => {
+    el.replaceChildren();
+    if (!S.guard(el, ['monthly'])) return;
+    const data = dash.data('monthly').data.map((d) => ({ d: S.pd(d.date), v: d.ret }));
+    const W = el.clientWidth || 500, H = 220, m = { t: 16, r: 8, b: 24, l: 36 };
+    const lab = (p) => d3.utcFormat('%b')(p.d);
+    const x = d3.scaleBand().domain(data.map(lab)).range([m.l, W - m.r]).padding(0.2);
+    const ext = d3.extent(data, (p) => p.v);
+    const y = d3.scaleLinear().domain([Math.min(0, ext[0]), Math.max(0, ext[1])]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'S&P 500 monthly price returns in 2026');
+    svg.append('g').attr('class', 'sm-gridl').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat((v) => v + '%'));
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickSizeOuter(0).tickValues(x.domain().filter((_, i) => W < 420 ? i % 2 === 0 : true))).call((g) => g.select('.domain').remove());
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-axis)');
+    const t = S.tip(el);
+    svg.append('g').selectAll('rect').data(data).join('rect').attr('x', (p) => x(lab(p))).attr('width', x.bandwidth())
+      .attr('y', (p) => y(Math.max(0, p.v))).attr('height', (p) => Math.abs(y(p.v) - y(0)))
+      .style('fill', (p) => p.v >= 0 ? 'var(--color-ok)' : 'var(--color-bad)')
+      .on('pointermove', (ev, p) => t.show(ev, [d3.utcFormat('%B %Y')(p.d), S.sgn(p.v, 1) + '%'])).on('pointerleave', () => t.hide());
+  });
+
+  function hbars(el, data, label, aria) {
+    const W = el.clientWidth || 500, bh = 22, gap = 8;
+    const lw = Math.min(170, W * 0.42);
+    const H = data.length * (bh + gap) + 10;
+    const ext = d3.extent(data, (d) => d.v);
+    const x = d3.scaleLinear().domain([Math.min(0, ext[0]), Math.max(0, ext[1])]).nice().range([lw + 6, W - 48]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', aria);
+    const t = S.tip(el);
+    const g = svg.selectAll('g.r').data(data).join('g').attr('class', 'r').attr('transform', (_, i) => `translate(0,${i * (bh + gap)})`);
+    g.append('text').attr('x', lw).attr('y', bh / 2 + 4).attr('text-anchor', 'end').text((d) => d.name);
+    g.append('rect').attr('x', (d) => x(Math.min(0, d.v))).attr('width', (d) => Math.abs(x(d.v) - x(0))).attr('y', 0).attr('height', bh)
+      .style('fill', (d) => d.v >= 0 ? 'var(--color-ok)' : 'var(--color-bad)')
+      .on('pointermove', (ev, d) => t.show(ev, [d.name, S.sgn(d.v, 1) + '%' + (d.extra ? ' · ' + d.extra : '')])).on('pointerleave', () => t.hide());
+    g.append('text').attr('x', (d) => d.v >= 0 ? x(d.v) + 4 : x(0) + 4).attr('y', bh / 2 + 4).text((d) => S.sgn(d.v, 1) + '%');
+    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 0).attr('y2', H - 10).style('stroke', 'var(--cds-chart-axis)');
+  }
+
+  dash.draw('idxchart', (el) => {
+    el.replaceChildren();
+    if (!S.guard(el, ['idx'])) return;
+    const data = dash.data('idx').data.filter((d) => d.index !== 'Nasdaq Composite').map((d) => ({ name: d.index, v: +d.ytd, extra: 'as of ' + d.asof })).sort((a, b) => b.v - a.v);
+    hbars(el, data, 'index', 'Year-to-date returns of major US stock indices');
+  });
+
+  dash.draw('secchart', (el) => {
+    el.replaceChildren();
+    if (!S.guard(el, ['sectors'])) return;
+    const data = dash.data('sectors').data.map((d) => ({ name: d.sector, v: +d.ytd, extra: 'last 3 months ' + S.sgn(+d.qtd, 1) + '%' + (d.weight ? ' · ' + (+d.weight).toFixed(1) + '% of the index' : '') })).sort((a, b) => b.v - a.v);
+    hbars(el, data, 'sector', 'Year-to-date returns of the 11 S&P 500 sectors');
+  });
+
+  dash.draw('fpechart', (el) => {
+    el.replaceChildren();
+    if (!S.guard(el, ['fpe', 'val'])) return;
+    const data = dash.data('fpe').data.map((d) => ({ d: S.pd(d.date), v: +d.fwd_pe, g: d.eps_growth_cy26 == null || d.eps_growth_cy26 === '' ? null : +d.eps_growth_cy26 })).sort((a, b) => a.d - b.d);
+    const row = dash.data('val').data.find((r) => r.id === 'fwd_pe') || {};
+    const a5 = +row.avg5, a10 = +row.avg10;
+    const W = el.clientWidth || 600, H = 230, m = { t: 12, r: 70, b: 24, l: 36 };
+    const x = d3.scaleUtc().domain(d3.extent(data, (p) => p.d)).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([16, 23]).range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'S&P 500 forward P/E during 2026 against its 5- and 10-year averages');
+    svg.append('g').attr('class', 'sm-gridl').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat((v) => v + 'x'));
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 420 ? 4 : 7).tickFormat(d3.utcFormat('%b')).tickSizeOuter(0));
+    [[a5, '5-yr avg'], [a10, '10-yr avg']].forEach(([v, lab]) => {
+      if (!v) return;
+      svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(v)).attr('y2', y(v)).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
+      svg.append('text').attr('x', W - m.r + 4).attr('y', y(v) + 4).text(lab + ' ' + v + 'x');
+    });
+    svg.append('path').datum(data).attr('fill', 'none').style('stroke', dash.colors[0]).attr('stroke-width', 2).attr('d', d3.line().x((p) => x(p.d)).y((p) => y(p.v)));
+    const t = S.tip(el);
+    svg.append('g').selectAll('circle').data(data).join('circle').attr('cx', (p) => x(p.d)).attr('cy', (p) => y(p.v)).attr('r', 3.5).style('fill', dash.colors[0])
+      .on('pointermove', (ev, p) => t.show(ev, [d3.utcFormat('%b %-d, %Y')(p.d), 'Forward P/E: ' + p.v + 'x'].concat(p.g == null ? [] : ['2026 EPS growth est.: ' + p.g + '%']))).on('pointerleave', () => t.hide());
+  });
+})();
+
+})();</script>
+
+<script>(function(){
+
+(function () {
+  const btns = Array.from(document.querySelectorAll('.dtabs [role="tab"]'));
+  function open(id, link) {
+    for (const b of btns) {
+      const pid = b.getAttribute('aria-controls'); const on = pid === id;
+      b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1;
+      const p = document.getElementById(pid); if (p) p.hidden = !on;
+    }
+    if (link) { dash.setLink(id); const nav = document.querySelector('.dtabs'); if (nav && nav.getBoundingClientRect().top <= 0) nav.scrollIntoView(); }
+  }
+  btns.forEach((b) => b.addEventListener('click', () => open(b.getAttribute('aria-controls'), true)));
+  const h = (location.hash || '').slice(1);
+  const hel = h ? document.getElementById(h) : null;
+  const panel = hel ? hel.closest('.dash-tabpanel') : null;
+  if (panel && panel.id !== 'tab-stocks') { open(panel.id, false); if (hel !== panel) setTimeout(() => hel.scrollIntoView(), 0); }
+  let saved = null;
+  window.addEventListener('beforeprint', () => {
+    if (saved) return;
+    saved = Array.from(document.querySelectorAll('.dash-tabpanel')).map((p) => [p, p.hidden]);
+    saved.forEach(([p]) => { p.hidden = false; });
+  });
+  window.addEventListener('afterprint', () => {
+    if (!saved) return;
+    saved.forEach(([p, hid]) => { p.hidden = hid; }); saved = null;
+  });
+})();
+
+})();</script>
+
+<script>(function(){
+
+window.MC = (function () {
+  function guard(el, ids) {
+    const sts = ids.map((id) => dash.data(id).status);
+    if (sts.every((s) => s === 'ok')) { el.classList.remove('dash-skeleton'); return true; }
+    if (sts.some((s) => s === 'error' || s === 'missing')) {
+      el.classList.remove('dash-skeleton'); el.replaceChildren();
+      const p = document.createElement('span'); p.className = 'mc-err'; p.textContent = 'Could not load this data.'; el.appendChild(p); return false;
+    }
+    if (sts.some((s) => s !== 'loading')) el.classList.remove('dash-skeleton');
+    el.textContent = '—';
+    return false;
+  }
+  function parts(v, unit) {
+    const n = +v;
+    const plain = (x) => (x < 0 ? '-' : '') + d3.format(',')(Math.abs(x));
+    if (unit === 'K') return { pre: '', num: (n > 0 ? '+' : '') + plain(n), suf: 'K' };
+    if (unit === 'K SAAR') return { pre: '', num: plain(n), suf: 'K' };
+    if (unit === 'index') return { pre: '', num: String(v), suf: '' };
+    if (unit === 'M SAAR') return { pre: '', num: String(v), suf: 'M' };
+    if (unit === '$K') return { pre: '$', num: String(v), suf: 'K' };
+    if (unit === 'months') return { pre: '', num: String(v), suf: ' mo' };
+    return { pre: '', num: String(v), suf: '%' };
+  }
+  function fmtVal(v, unit) { const p = parts(v, unit); return p.pre + p.num + p.suf; }
+  function markedNum(el, v, unit, mark) {
+    const p = parts(v, unit);
+    const s = document.createElement('span'); s.textContent = p.num;
+    Object.assign(s.dataset, mark);
+    el.replaceChildren(document.createTextNode(p.pre), s, document.createTextNode(p.suf));
+  }
+  function sentenceVal(v, unit) { const p = parts(v, unit); return p.pre + p.num + (p.suf === 'K' || p.suf === 'M' ? '' : p.suf); }
+  function chgUnit(unit) { return unit === 'K' || unit === 'K SAAR' ? 'K' : unit === 'M SAAR' ? 'M' : unit === '$K' ? 'K ($)' : unit === 'months' ? ' mo' : unit === 'index' ? ' pts' : ' pp'; }
+  const LIGHT_WORD = { green: 'Positive', yellow: 'Watch', red: 'Negative' };
+  function lightBadge(id, light) {
+    const b = document.createElement('span'); b.className = 'mc-light';
+    const dot = document.createElement('i'); dot.className = 'mc-dot ' + (light || 'none');
+    const w = document.createElement('span'); w.textContent = light ? LIGHT_WORD[light] : 'No signal';
+    if (light) { w.dataset.source = 'msignals'; w.dataset.field = 'light'; w.dataset.where = 'id=' + id; }
+    b.append(dot, w); return b;
+  }
+  function tip(el) {
+    const t = document.createElement('div'); t.className = 'mc-tip'; t.hidden = true; el.appendChild(t);
+    return {
+      show(ev, lines) {
+        t.replaceChildren(...lines.map((s) => { const d = document.createElement('div'); d.textContent = s; return d; }));
+        t.hidden = false;
+        const r = el.getBoundingClientRect();
+        let x = ev.clientX - r.left + 12; const y = ev.clientY - r.top + 12;
+        if (x + t.offsetWidth > el.clientWidth) x = Math.max(0, ev.clientX - r.left - t.offsetWidth - 12);
+        t.style.left = x + 'px'; t.style.top = y + 'px';
+      },
+      hide() { t.hidden = true; }
+    };
+  }
+  const monthLabel = (m) => d3.utcFormat('%b %y')(d3.utcParse('%Y-%m')(m));
+  return { guard, fmtVal, chgUnit, tip, monthLabel, lightBadge, markedNum, sentenceVal };
+})();
+
+})();</script>
+
+<script>(function(){
+
+dash.calc('changes', {
+  title: 'Change vs prior reading',
+  description: 'Latest value minus the prior reading shown on each tile.',
+  inputs: ['ind'],
+  fn: (ind) => ind.filter((r) => r.prior != null && r.prior !== '').map((r) => ({ id: r.id, change: Math.round((+r.value - +r.prior) * 100) / 100 }))
+});
+dash.calc('msignals', {
+  title: 'Traffic light rules',
+  description: 'Green, yellow or red for each indicator, from fixed thresholds on its latest level.',
+  inputs: ['ind'],
+  fn: (ind) => {
+    // high: green if >= g, yellow if >= y, else red. low: green if <= g, yellow if <= y, else red.
+    // band: green inside [g1, g2], yellow inside [y1, y2], else red.
+    const RULES = {
+      gdp: ['high', 2, 1], payrolls: ['high', 100, 0], unemp: ['low', 4.2, 5], lfpr: ['high', 62.5, 61.5],
+      ism_mfg: ['high', 52, 48], ism_svc: ['high', 52, 48],
+      cpi: ['low', 2.5, 3.5], core_cpi: ['low', 2.5, 3.5], pce: ['low', 2.5, 3.5], core_pce: ['low', 2.5, 3.5], cpi_mom: ['low', 0.2, 0.3],
+      fed: ['low', 3, 4], ust2: ['low', 4, 5], ust10: ['low', 4, 5], mort30: ['low', 6, 7],
+      retail: ['high', 0.3, 0], retail_yoy: ['high', 5, 2], sentiment: ['high', 70, 55],
+      starts: ['high', 1400, 1200], permits: ['high', 1400, 1200], existing_sales: ['high', 4.5, 4.0], new_sales: ['high', 700, 600],
+      nahb: ['high', 50, 40], afford: ['high', 110, 100],
+      months_supply: ['band', 4, 6.5, 3, 8], case_shiller: ['band', 2, 6, 0, 10],
+      spread: ['high', 50, 0]
+    };
+    const judge = (rule, v) => {
+      if (rule[0] === 'high') return v >= rule[1] ? 'green' : v >= rule[2] ? 'yellow' : 'red';
+      if (rule[0] === 'low') return v <= rule[1] ? 'green' : v <= rule[2] ? 'yellow' : 'red';
+      return v >= rule[1] && v <= rule[2] ? 'green' : v >= rule[3] && v <= rule[4] ? 'yellow' : 'red';
+    };
+    const out = ind.filter((r) => RULES[r.id]).map((r) => ({ id: r.id, section: r.section, light: judge(RULES[r.id], +r.value) }));
+    const y10 = ind.find((r) => r.id === 'ust10'); const y2 = ind.find((r) => r.id === 'ust2');
+    if (y10 && y2) out.push({ id: 'spread', section: 'rates', light: judge(RULES.spread, Math.round((+y10.value - +y2.value) * 100)) });
+    return out;
+  }
+});
+dash.calc('scorecard', {
+  title: 'Traffic light count by area',
+  description: 'How many indicators in each area are green, yellow and red.',
+  inputs: ['msignals'],
+  fn: (msignals) => ['growth', 'inflation', 'rates', 'consumer', 'housing'].map((section) => {
+    const s = (msignals || []).filter((r) => r.section === section);
+    return { section, green: s.filter((r) => r.light === 'green').length, yellow: s.filter((r) => r.light === 'yellow').length, red: s.filter((r) => r.light === 'red').length };
+  })
+});
+dash.calc('htrend', {
+  title: 'Housing trend by series',
+  description: 'For each housing series: latest reading, change from the first reading shown (% for levels, pp for rates), and direction.',
+  inputs: ['housing'],
+  fn: (housing) => {
+    const order = []; const by = {};
+    for (const r of housing) { if (!by[r.series]) { by[r.series] = []; order.push(r.series); } by[r.series].push(r); }
+    return order.map((series) => {
+      const pts = by[series].slice().sort((a, b) => (a.date < b.date ? -1 : 1));
+      const f = pts[0], l = pts[pts.length - 1];
+      const isPct = l.unit === '%';
+      const change = isPct ? Math.round((+l.value - +f.value) * 100) / 100 : Math.round((+l.value / +f.value - 1) * 1000) / 10;
+      const tol = isPct ? 0.2 : 2;
+      const direction = Math.abs(change) <= tol ? 'flat' : change > 0 ? 'up' : 'down';
+      const tone = l.better === 'neutral' || direction === 'flat' ? 'neutral' : direction === l.better ? 'good' : 'bad';
+      return { series, domain: l.domain, label: l.label, unit: l.unit, first_date: f.date, last_date: l.date, last: +l.value, change, change_unit: isPct ? 'pp' : '%', direction, tone };
+    });
+  }
+});
+dash.calc('spread', {
+  title: '2s10s yield spread (bp)',
+  description: '10-year Treasury yield minus 2-year Treasury yield, in basis points.',
+  inputs: ['ind'],
+  fn: (ind) => {
+    const y10 = ind.find((r) => r.id === 'ust10'); const y2 = ind.find((r) => r.id === 'ust2');
+    return y10 && y2 ? Math.round((+y10.value - +y2.value) * 100) : null;
+  }
+});
+
+})();</script>
+
+<script>(function(){
+
+(function () {
+  const M = window.MC;
+  const row = (id) => (dash.data('ind').data || []).find((r) => r.id === id);
+  [['t_corepce', 'core_pce'], ['t_payrolls', 'payrolls'], ['t_unemp', 'unemp'], ['t_fed', 'fed']].forEach(([name, id]) => {
+    dash.draw(name, (el) => { if (!M.guard(el, ['ind'])) return; const r = row(id); el.textContent = r ? M.sentenceVal(r.value, r.unit) : '—'; });
+  });
+  dash.draw('iv', (el) => {
+    if (!M.guard(el, ['ind'])) return;
+    const id = (el.dataset.where || '').replace('id=', '');
+    const r = row(id); el.textContent = r ? M.sentenceVal(r.value, r.unit) : '—';
+  });
+  dash.draw('ivs', (el) => {
+    if (!M.guard(el, ['spread'])) return;
+    const v = dash.data('spread').data; el.textContent = v == null ? '—' : (v > 0 ? '+' : '') + v + ' bp';
+  });
+  dash.draw('sw_h', (el) => { el.style.background = dash.colors[0]; });
+  dash.draw('sw_c', (el) => { el.style.background = dash.colors[1]; });
+
+  function tiles(section, extra) {
+    dash.draw('tiles_' + section, (el) => {
+      el.replaceChildren();
+      if (!M.guard(el, ['ind', 'changes', 'msignals'])) return;
+      const chg = dash.data('changes').data || [];
+      const sig = dash.data('msignals').data || [];
+      const rows = dash.data('ind').data.filter((r) => r.section === section);
+      for (const r of rows) {
+        const card = document.createElement('div'); card.className = 'mc-tile'; card.id = 'tile-' + r.id;
+        const lab = document.createElement('div'); lab.className = 'mc-label'; lab.textContent = r.label;
+        const lt = sig.find((x) => x.id === r.id);
+        if (lt) card.className += ' lt-' + lt.light;
+        const head = document.createElement('div'); head.className = 'mc-head'; head.append(lab, M.lightBadge(r.id, lt && lt.light));
+        const val = document.createElement('div'); val.className = 'mc-val';
+        M.markedNum(val, r.value, r.unit, { source: 'ind', field: 'value', where: 'id=' + r.id });
+        const per = document.createElement('div'); per.className = 'mc-period'; per.textContent = r.period + ' · ' + r.source;
+        card.append(head, val, per);
+        const c = chg.find((x) => x.id === r.id);
+        if (c) {
+          const line = document.createElement('div'); line.className = 'mc-chg';
+          const s = document.createElement('span'); s.className = 'mc-num';
+          s.dataset.source = 'changes'; s.dataset.field = 'change'; s.dataset.where = 'id=' + r.id;
+          s.textContent = (c.change > 0 ? '+' : '') + String(c.change);
+          const good = r.better === 'up' ? c.change > 0 : r.better === 'down' ? c.change < 0 : null;
+          if (good !== null && c.change !== 0) s.className += good ? ' mc-good' : ' mc-bad';
+          line.append(s, document.createTextNode(M.chgUnit(r.unit) + ' vs ' + r.prior_label));
+          card.appendChild(line);
+        }
+        el.appendChild(card);
+      }
+      if (extra) extra(el);
+    });
+  }
+  tiles('growth'); tiles('inflation'); tiles('consumer'); tiles('housing');
+  tiles('rates', (el) => {
+    const sp = dash.data('spread');
+    const card = document.createElement('div'); card.className = 'mc-tile'; card.id = 'tile-spread';
+    const lab = document.createElement('div'); lab.className = 'mc-label'; lab.textContent = '2s10s spread';
+    const lt = (dash.data('msignals').data || []).find((x) => x.id === 'spread');
+    if (lt) card.className += ' lt-' + lt.light;
+    const head = document.createElement('div'); head.className = 'mc-head'; head.append(lab, M.lightBadge('spread', lt && lt.light));
+    const val = document.createElement('div'); val.className = 'mc-val'; val.dataset.source = 'spread';
+    val.textContent = sp.status === 'ok' && sp.data != null ? d3.format('+')(sp.data) + ' bp' : '—';
+    const per = document.createElement('div'); per.className = 'mc-period'; per.textContent = '10-year minus 2-year, Dec 16 2026 · US Treasury';
+    card.append(head, val, per); el.appendChild(card);
+  });
+
+  const NAMES = { growth: 'Growth & jobs', inflation: 'Inflation', rates: 'Rates & the Fed', consumer: 'Consumer', housing: 'Housing market' };
+  dash.draw('scorecard', (el) => {
+    el.replaceChildren();
+    if (!M.guard(el, ['scorecard'])) return;
+    for (const r of dash.data('scorecard').data) {
+      const card = document.createElement('a'); card.className = 'mc-tile'; card.href = '#' + r.section; card.style.textDecoration = 'none'; card.style.color = 'inherit';
+      const worst = r.red > r.green ? 'red' : r.green > r.red + r.yellow ? 'green' : 'yellow';
+      card.className += ' lt-' + worst;
+      const lab = document.createElement('div'); lab.className = 'mc-label'; lab.textContent = NAMES[r.section];
+      const counts = document.createElement('div'); counts.className = 'mc-counts';
+      for (const k of ['green', 'yellow', 'red']) {
+        const s = document.createElement('span'); const d = document.createElement('i'); d.className = 'mc-dot ' + k;
+        const n = document.createElement('b'); n.dataset.source = 'scorecard'; n.dataset.field = k; n.dataset.where = 'section=' + r.section; n.textContent = String(r[k]);
+        s.append(d, n); counts.appendChild(s);
+      }
+      card.append(lab, counts); el.appendChild(card);
+    }
+  });
+
+  dash.draw('eventrows', (tb) => {
+    tb.replaceChildren();
+    const d = dash.data('events');
+    if (d.status !== 'ok') {
+      const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 3;
+      td.textContent = d.status === 'error' || d.status === 'missing' ? 'Could not load this data.' : '—';
+      tr.appendChild(td); tb.appendChild(tr); return;
+    }
+    const f = d3.utcFormat('%a, %b %-d');
+    for (const r of d.data) {
+      const tr = document.createElement('tr');
+      const a = document.createElement('td'); a.textContent = f(d3.utcParse('%Y-%m-%d')(r.date)); a.style.whiteSpace = 'nowrap';
+      const b = document.createElement('td'); b.textContent = r.event;
+      const c = document.createElement('td'); c.textContent = r.note || ''; c.style.color = 'var(--color-fg-muted)';
+      tr.append(a, b, c); tb.appendChild(tr);
+    }
+  });
+})();
+
+})();</script>
+
+<script>(function(){
+
+(function () {
+  const M = window.MC;
+
+  dash.draw('gdpchart', (el) => {
+    el.replaceChildren();
+    if (!M.guard(el, ['gdp'])) return;
+    const data = dash.data('gdp').data.map((d) => ({ q: d.quarter, v: +d.growth }));
+    const W = el.clientWidth || 600, H = 220, m = { t: 18, r: 8, b: 26, l: 36 };
+    const x = d3.scaleBand().domain(data.map((d) => d.q)).range([m.l, W - m.r]).padding(0.3);
+    const y = d3.scaleLinear().domain([Math.min(0, d3.min(data, (d) => d.v)), d3.max(data, (d) => d.v)]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Real GDP growth by quarter, Q2 2025 to Q3 2026');
+    svg.append('g').attr('class', 'mc-gridl').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat((v) => v + '%'));
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickSizeOuter(0).tickFormat((q) => W < 420 ? q.slice(2) : q)).call((g) => g.select('.domain').remove());
+    const t = M.tip(el);
+    svg.append('g').selectAll('rect').data(data).join('rect')
+      .attr('x', (d) => x(d.q)).attr('width', x.bandwidth()).attr('y', (d) => y(Math.max(0, d.v))).attr('height', (d) => Math.abs(y(d.v) - y(0)))
+      .style('fill', dash.colors[0])
+      .on('pointermove', (ev, d) => t.show(ev, [d.q, 'Real GDP: ' + d.v + '% annualized'])).on('pointerleave', () => t.hide());
+    svg.append('g').selectAll('text').data(data).join('text').attr('x', (d) => x(d.q) + x.bandwidth() / 2).attr('y', (d) => y(d.v) - 4)
+      .attr('text-anchor', 'middle').text((d) => d.v + '%');
+  });
+
+  dash.draw('cpichart', (el) => {
+    el.replaceChildren();
+    if (!M.guard(el, ['cpi'])) return;
+    const data = dash.data('cpi').data.map((d) => ({ m: d.month, h: d.headline == null || d.headline === '' ? null : +d.headline, c: d.core == null || d.core === '' ? null : +d.core }));
+    const W = el.clientWidth || 600, H = 230, m = { t: 12, r: 12, b: 26, l: 36 };
+    const x = d3.scalePoint().domain(data.map((d) => d.m)).range([m.l, W - m.r]).padding(0.3);
+    const y = d3.scaleLinear().domain([0, d3.max(data, (d) => Math.max(d.h || 0, d.c || 0)) + 0.5]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Headline and core CPI inflation, February to November 2026, with the 2% target');
+    svg.append('g').attr('class', 'mc-gridl').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat((v) => v + '%'));
+    const step = W < 420 ? 2 : 1;
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(x.domain().filter((_, i) => i % step === 0)).tickFormat(M.monthLabel).tickSizeOuter(0));
+    const TARGET = 2;
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(TARGET)).attr('y2', y(TARGET)).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
+    [['h', 0], ['c', 1]].forEach(([k, i]) => {
+      const pts = data.filter((d) => d[k] != null);
+      svg.append('path').datum(pts).attr('fill', 'none').style('stroke', dash.colors[i]).attr('stroke-width', 2).attr('d', d3.line().x((d) => x(d.m)).y((d) => y(d[k])));
+      svg.append('g').selectAll('circle').data(pts).join('circle').attr('cx', (d) => x(d.m)).attr('cy', (d) => y(d[k])).attr('r', 3).style('fill', dash.colors[i]);
+    });
+    const t = M.tip(el);
+    svg.append('g').selectAll('rect').data(data).join('rect')
+      .attr('x', (d) => x(d.m) - x.step() / 2).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+      .on('pointermove', (ev, d) => t.show(ev, [M.monthLabel(d.m), 'Headline: ' + (d.h == null ? 'n/a' : d.h + '%'), 'Core: ' + (d.c == null ? 'n/a' : d.c + '%')]))
+      .on('pointerleave', () => t.hide());
+  });
+
+  dash.draw('htrends', (el) => {
+    el.replaceChildren();
+    if (!M.guard(el, ['housing', 'htrend'])) return;
+    const rows = dash.data('housing').data;
+    const trends = dash.data('htrend').data || [];
+    const pd = (s) => (s.length === 7 ? d3.utcParse('%Y-%m')(s) : d3.utcParse('%Y-%m-%d')(s));
+    const fmt = (v, u) => u === 'M' ? v + 'M' : u === 'K' ? d3.format(',')(v) + 'K' : u === '$K' ? '$' + v + 'K' : u === '%' ? v + '%' : u === 'months' ? v + ' mo' : String(v);
+    const domains = []; const jobs = [];
+    for (const t of trends) if (!domains.includes(t.domain)) domains.push(t.domain);
+    for (const dom of domains) {
+      const box = document.createElement('div'); box.className = 'mc-dom'; box.id = 'trend-' + dom.toLowerCase();
+      const h = document.createElement('h3'); h.textContent = dom; box.appendChild(h);
+      const grid = document.createElement('div'); grid.className = 'mc-mgrid'; box.appendChild(grid);
+      el.appendChild(box);
+      for (const t of trends.filter((x) => x.domain === dom)) {
+        const card = document.createElement('div'); card.className = 'mc-tile'; card.id = 'trend-' + t.series;
+        const lab = document.createElement('div'); lab.className = 'mc-label'; lab.textContent = t.label;
+        const line = document.createElement('div'); line.className = 'mc-trendline';
+        const v = document.createElement('b'); v.className = 'mc-num'; v.style.fontSize = 'var(--cds-font-size-heading)';
+        const lp = t.unit === 'M' ? ['', 'M'] : t.unit === 'K' ? ['', 'K'] : t.unit === '$K' ? ['$', 'K'] : t.unit === '%' ? ['', '%'] : t.unit === 'months' ? ['', ' mo'] : ['', ''];
+        const vn = document.createElement('span'); vn.dataset.source = 'htrend'; vn.dataset.field = 'last'; vn.dataset.where = 'series=' + t.series;
+        vn.textContent = t.unit === 'K' ? d3.format(',')(t.last) : String(t.last);
+        v.append(document.createTextNode(lp[0]), vn, document.createTextNode(lp[1]));
+        const c = document.createElement('span'); c.className = 'mc-num mc-tone-' + t.tone;
+        const arrow = t.direction === 'up' ? '▲ ' : t.direction === 'down' ? '▼ ' : '► ';
+        const cv = document.createElement('span'); cv.dataset.source = 'htrend'; cv.dataset.field = 'change'; cv.dataset.where = 'series=' + t.series;
+        cv.textContent = (t.change > 0 ? '+' : '') + t.change;
+        c.append(document.createTextNode(arrow), cv, document.createTextNode((t.change_unit === 'pp' ? ' pp' : '%') + ' since ' + d3.utcFormat('%b %Y')(pd(t.first_date))));
+        line.append(v, c);
+        const mini = document.createElement('div'); mini.className = 'mc-mini';
+        card.append(lab, line, mini); grid.appendChild(card);
+        jobs.push(() => {
+        const pts = rows.filter((r) => r.series === t.series).map((r) => ({ d: pd(r.date), v: +r.value, raw: r.date })).sort((a, b) => a.d - b.d);
+        const W = mini.clientWidth || 240, H = 110, m = { t: 8, r: 8, b: 18, l: 34 };
+        const x = d3.scaleUtc().domain(d3.extent(pts, (p) => p.d)).range([m.l, W - m.r]);
+        const ext = d3.extent(pts, (p) => p.v); const pad = (ext[1] - ext[0]) * 0.15 || Math.abs(ext[0]) * 0.05 || 1;
+        const y = d3.scaleLinear().domain([ext[0] - pad, ext[1] + pad]).nice().range([H - m.b, m.t]);
+        const svg = d3.select(mini).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', t.label + ' over 2026');
+        svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(3).tickSize(0).tickFormat((d) => t.unit === 'K' ? d3.format('~s')(d * 1000) : d)).call((g) => g.select('.domain').remove());
+        svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(3).tickSize(0).tickFormat(d3.utcFormat('%b %y'))).call((g) => g.select('.domain').remove());
+        const color = t.tone === 'good' ? 'var(--color-ok)' : t.tone === 'bad' ? 'var(--color-bad)' : dash.colors[0];
+        svg.append('path').datum(pts).attr('fill', 'none').style('stroke', color).attr('stroke-width', 2).attr('d', d3.line().x((p) => x(p.d)).y((p) => y(p.v)));
+        const tp = M.tip(mini);
+        svg.append('g').selectAll('circle').data(pts).join('circle').attr('cx', (p) => x(p.d)).attr('cy', (p) => y(p.v)).attr('r', 3.5).style('fill', color)
+          .on('pointermove', (ev, p) => tp.show(ev, [p.raw.length === 7 ? d3.utcFormat('%b %Y')(p.d) : d3.utcFormat('%b %-d, %Y')(p.d), fmt(p.v, t.unit)])).on('pointerleave', () => tp.hide());
+        });
+      }
+    }
+    jobs.forEach((f) => f());
+  });
+
+  dash.draw('fedchart', (el) => {
+    el.replaceChildren();
+    if (!M.guard(el, ['fed'])) return;
+    const data = dash.data('fed').data.map((d) => ({ m: d.month, v: +d.upper }));
+    const W = el.clientWidth || 600, H = 200, m = { t: 12, r: 12, b: 26, l: 44 };
+    const x = d3.scalePoint().domain(data.map((d) => d.m)).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([3.5, 4.25]).range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Fed funds target upper bound, December 2025 to December 2026');
+    svg.append('g').attr('class', 'mc-gridl').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues([3.5, 3.75, 4, 4.25]).tickSize(-(W - m.l - m.r)).tickFormat((v) => v.toFixed(2) + '%'));
+    const step = W < 480 ? 3 : 2;
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(x.domain().filter((_, i) => i % step === 0)).tickFormat(M.monthLabel).tickSizeOuter(0));
+    svg.append('path').datum(data).attr('fill', 'none').style('stroke', dash.colors[0]).attr('stroke-width', 2.5)
+      .attr('d', d3.line().curve(d3.curveStepAfter).x((d) => x(d.m)).y((d) => y(d.v)));
+    const t = M.tip(el);
+    svg.append('g').selectAll('circle').data(data).join('circle').attr('cx', (d) => x(d.m)).attr('cy', (d) => y(d.v)).attr('r', 3).style('fill', dash.colors[0]);
+    svg.append('g').selectAll('rect').data(data).join('rect')
+      .attr('x', (d) => x(d.m) - x.step() / 2).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+      .on('pointermove', (ev, d) => t.show(ev, [M.monthLabel(d.m), 'Upper bound: ' + d.v.toFixed(2) + '%'])).on('pointerleave', () => t.hide());
+  });
+})();
+
+})();</script>
+
+<script>(function(){
+
+dash.calc('tstats', {
+  title: 'Tel Aviv index returns and distance from the 2026 high',
+  description: 'Year-to-date price returns of the TA-35, TA-125 and TA-90 from the December 31, 2025 close, the latest TA-35 close and date, and the TA-35\'s distance from its highest 2026 close.',
+  inputs: ['tase_daily'],
+  fn: (rows) => {
+    const r = rows.slice().sort((a, b) => (a.date < b.date ? -1 : 1));
+    const f = r[0], l = r[r.length - 1];
+    const r2 = (x) => Math.round(x * 100) / 100;
+    const ytd = (k) => r2((+l[k] / +f[k] - 1) * 100);
+    let hi = r[1], hi90 = r[1];
+    for (const x of r.slice(1)) { if (+x.ta35 > +hi.ta35) hi = x; if (+x.ta90 > +hi90.ta90) hi90 = x; }
+    return [
+      { metric: 'ytd35', value: ytd('ta35') }, { metric: 'ytd125', value: ytd('ta125') }, { metric: 'ytd90', value: ytd('ta90') },
+      { metric: 'last35', value: +l.ta35 }, { metric: 'asof', value: l.date },
+      { metric: 'high35', value: +hi.ta35 }, { metric: 'high35_date', value: hi.date },
+      { metric: 'from_high35', value: r2((+l.ta35 / +hi.ta35 - 1) * 100) },
+      { metric: 'high90', value: +hi90.ta90 }, { metric: 'high90_date', value: hi90.date },
+      { metric: 'from_high90', value: r2((+l.ta90 / +hi90.ta90 - 1) * 100) }
+    ];
+  }
+});
+
+})();</script>
+
+<script>(function(){
+
+(function () {
+  const S = window.SM;
+  const ts = (m) => { const x = dash.data('tstats').data.find((r) => r.metric === m); return x ? x.value : null; };
+  const ix = (code) => dash.data('tase_idx').data.find((r) => String(r.code) === code) || {};
+  const im = (id) => dash.data('il_macro').data.find((r) => r.id === id) || {};
+  const fd = (s) => d3.utcFormat('%B %-d')(S.pd(s));
+  const pc2 = (v) => S.sgn(+v, 1) + '%';
+  const tone = (el, v) => { el.classList.toggle('sm-good', v > 0); el.classList.toggle('sm-bad', v < 0); };
+  const stat = (name, m, f) => dash.draw(name, (el) => { if (!S.guard(el, ['tstats'])) return; const v = ts(m); el.textContent = v == null ? '—' : f(v); });
+  [['ta_t35', 'ytd35'], ['ta_t90', 'ytd90'], ['ta_k35', 'ytd35'], ['ta_k125', 'ytd125'], ['ta_k90', 'ytd90'], ['ta_khigh', 'from_high35'], ['ta_khigh90', 'from_high90']].forEach(([n, m]) =>
+    dash.draw(n, (el) => { if (!S.guard(el, ['tstats'])) return; const v = ts(m); el.textContent = v == null ? '—' : pc2(v); if (n.startsWith('ta_k')) tone(el, +v); }));
+  stat('ta_k35c', 'last35', (v) => d3.format(',.2f')(v));
+  stat('ta_khv', 'high35', (v) => d3.format(',.2f')(v));
+  stat('ta_khd', 'high35_date', fd);
+  stat('ta_khv90', 'high90', (v) => d3.format(',.2f')(v));
+  stat('ta_khd90', 'high90_date', fd);
+  stat('ta_kdate', 'asof', fd);
+  stat('ta_tlast', 'asof', (v) => d3.utcFormat('%B %-d, %Y')(S.pd(v)));
+  [['ta_kmtd', '142', 'mtd'], ['ta_kew', '189', 'ytd']].forEach(([n, c, f]) =>
+    dash.draw(n, (el) => { if (!S.guard(el, ['tase_idx'])) return; const v = ix(c)[f]; el.textContent = v == null || v === '' ? '—' : pc2(v); tone(el, +v); }));
+
+  const series = [['ta35', 'TA-35', 0], ['ta125', 'TA-125', 1], ['ta90', 'TA-90', 2]];
+  let taPer = 'ytd';
+  const PER = {
+    ytd: ['TA-35, TA-125 and TA-90 in 2026 (start of year = 100)', 'Daily closes from December 31, 2025.'],
+    '1y': ['TA-35, TA-125 and TA-90 over the last year (one year ago = 100)', 'Daily closes over the last 12 months.'],
+    '3y': ['TA-35, TA-125 and TA-90 over the last 3 years (three years ago = 100)', 'Weekly closes until December 2025, daily since.']
+  };
+  const pgrp = document.getElementById('ta-period');
+  pgrp.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-p]'); if (!b) return;
+    taPer = b.dataset.p;
+    pgrp.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    dash.draw('ta_chart'); dash.draw('ta_ptitle'); dash.draw('ta_pnote');
+  });
+  dash.draw('ta_ptitle', (el) => { el.textContent = PER[taPer][0]; });
+  dash.draw('ta_pnote', (el) => { el.textContent = PER[taPer][1]; });
+  dash.draw('ta_chart', (el) => {
+    el.replaceChildren();
+    if (!S.guard(el, ['tase_daily', 'tase_hist'])) return;
+    const daily = dash.data('tase_daily').data;
+    const first = daily.reduce((a, r) => (r.date < a ? r.date : a), '9999');
+    const all0 = dash.data('tase_hist').data.filter((r) => r.date < first).concat(daily).sort((a, b) => (a.date < b.date ? -1 : 1));
+    const lastD = S.pd(all0[all0.length - 1].date);
+    const start = taPer === 'ytd' ? first : d3.utcFormat('%Y-%m-%d')(d3.utcYear.offset(lastD, taPer === '1y' ? -1 : -3));
+    let i0 = 0; all0.forEach((r, i) => { if (r.date <= start) i0 = i; });
+    const rows = all0.slice(i0);
+    const base = rows[0];
+    const data = rows.map((r) => ({ d: S.pd(r.date), raw: r, v: Object.fromEntries(series.map(([k]) => [k, +r[k] / +base[k] * 100])) }));
+    const W = el.clientWidth || 600, H = 260, m = { t: 12, r: W < 480 ? 46 : 64, b: 24, l: 40 };
+    const all = data.flatMap((p) => series.map(([k]) => p.v[k]));
+    const x = d3.scaleUtc().domain(d3.extent(data, (p) => p.d)).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain(d3.extent(all)).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', PER[taPer][0]);
+    svg.append('g').attr('class', 'sm-gridl').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)));
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 420 ? 4 : 7).tickFormat(d3.utcFormat(taPer === 'ytd' ? '%b' : "%b '%y")).tickSizeOuter(0));
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(100)).attr('y2', y(100)).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
+    const last = data[data.length - 1];
+    const labs = series.map(([k, lab, c]) => ({ k, lab, c, y: y(last.v[k]) })).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < 13) labs[i].y = labs[i - 1].y + 13;
+    series.forEach(([k, lab, c]) => {
+      svg.append('path').datum(data).attr('fill', 'none').style('stroke', dash.colors[c]).attr('stroke-width', k === 'ta35' ? 2.2 : 1.6).attr('d', d3.line().x((p) => x(p.d)).y((p) => y(p.v[k])));
+    });
+    labs.forEach((l) => svg.append('text').attr('x', W - m.r + 6).attr('y', l.y + 4).style('fill', dash.colors[l.c]).text(S.sgn(last.v[l.k] - 100, 1) + '%'));
+    const t = S.tip(el);
+    const guide = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)').attr('visibility', 'hidden');
+    const bis = d3.bisector((p) => p.d).center;
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const p = data[bis(data, x.invert(d3.pointer(ev)[0]))];
+        guide.attr('x1', x(p.d)).attr('x2', x(p.d)).attr('visibility', 'visible');
+        t.show(ev, [d3.utcFormat('%b %-d, %Y')(p.d)].concat(series.map(([k, lab]) => lab + ': ' + d3.format(',.2f')(+p.raw[k]) + ' (' + S.sgn(p.v[k] - 100, 1) + '%)')));
+      })
+      .on('pointerleave', () => { t.hide(); guide.attr('visibility', 'hidden'); });
+  });
+  dash.draw('ta_leg', (el) => {
+    el.replaceChildren();
+    if (dash.data('tase_daily').status !== 'ok') return;
+    series.forEach(([, lab, c]) => { const s = document.createElement('span'); const i = document.createElement('i'); i.style.background = dash.colors[c]; s.append(i, lab); el.appendChild(s); });
+  });
+
+  dash.draw('ta_secchart', (el) => {
+    el.replaceChildren();
+    if (!S.guard(el, ['tase_idx'])) return;
+    const data = dash.data('tase_idx').data.filter((d) => d.group === 'sector').map((d) => ({ name: d.index, v: +d.ytd, extra: 'month to date ' + pc2(d.mtd) })).sort((a, b) => b.v - a.v);
+    const W = el.clientWidth || 500, bh = 22, gap = 8, lw = Math.min(170, W * 0.42), H = data.length * (bh + gap) + 10;
+    const ext = d3.extent(data, (d) => d.v);
+    const x = d3.scaleLinear().domain([Math.min(0, ext[0]), Math.max(0, ext[1])]).nice().range([lw + 6, W - 52]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Year-to-date returns of Tel Aviv sector indices');
+    const t = S.tip(el);
+    const g = svg.selectAll('g.r').data(data).join('g').attr('class', 'r').attr('transform', (_, i) => `translate(0,${i * (bh + gap)})`);
+    g.append('text').attr('x', lw).attr('y', bh / 2 + 4).attr('text-anchor', 'end').text((d) => d.name);
+    g.append('rect').attr('x', (d) => x(Math.min(0, d.v))).attr('width', (d) => Math.abs(x(d.v) - x(0))).attr('y', 0).attr('height', bh)
+      .style('fill', (d) => d.v >= 0 ? 'var(--color-ok)' : 'var(--color-bad)')
+      .on('pointermove', (ev, d) => t.show(ev, [d.name, pc2(d.v) + ' this year · ' + d.extra])).on('pointerleave', () => t.hide());
+    g.append('text').attr('x', (d) => d.v >= 0 ? x(d.v) + 4 : x(0) + 4).attr('y', bh / 2 + 4).text((d) => pc2(d.v));
+    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 0).attr('y2', H - 10).style('stroke', 'var(--cds-chart-axis)');
+  });
+
+  const errRow = (tb, n, st) => { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = n; td.textContent = st === 'error' || st === 'missing' ? 'Could not load this data.' : '—'; tr.appendChild(td); tb.appendChild(tr); };
+  dash.draw('ta_rows', (tb) => {
+    tb.replaceChildren();
+    const d = dash.data('tase_idx');
+    if (d.status !== 'ok') { errRow(tb, 6, d.status); return; }
+    const broad = d.data.filter((r) => r.group === 'broad'), sec = d.data.filter((r) => r.group === 'sector').sort((a, b) => +b.ytd - +a.ytd);
+    for (const r of broad.concat(sec)) {
+      const tr = document.createElement('tr');
+      const pe = r.pe != null && r.pe !== '' ? (+r.pe).toFixed(1) + 'x' : (r.pe_note ? r.pe_note + '*' : '—');
+      [r.index, d3.format(',.2f')(+r.close), pc2(r.mtd), pc2(r.ytd), pe, pc2(r.d1)].forEach((c, i) => {
+        const td = document.createElement('td'); td.textContent = c;
+        if (i === 4 && r.pe_asof && r.pe_asof !== r.asof) td.title = 'P/E as of ' + r.pe_asof;
+        if (i >= 2 && i !== 4) { const n = +[r.mtd, r.ytd, 0, r.d1][i - 2]; td.className = n > 0 ? 'sm-good' : n < 0 ? 'sm-bad' : ''; }
+        if (i === 0 && r.group === 'broad') td.style.fontWeight = 'var(--cds-font-weight-medium)';
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    }
+  });
+  dash.draw('ta_wrows', (tb) => {
+    tb.replaceChildren();
+    const d = dash.data('tase_w');
+    if (d.status !== 'ok') { errRow(tb, 4, d.status); return; }
+    for (const r of d.data.slice().sort((a, b) => +a.rank - +b.rank)) {
+      const tr = document.createElement('tr');
+      [r.company, r.group, (+r.weight).toFixed(2) + '%', d3.format(',')(+r.mcap_m)].forEach((c) => { const td = document.createElement('td'); td.textContent = c; tr.appendChild(td); });
+      tb.appendChild(tr);
+    }
+  });
+
+  const mix = [['hitech_w', 'High-tech', 0], ['fin_w', 'Financials', 1], ['real_w', 'Rest of the economy', 2]];
+  dash.draw('ta_mix', (el) => {
+    el.replaceChildren();
+    if (dash.data('il_macro').status !== 'ok') return;
+    mix.forEach(([id, lab, c]) => { const v = +im(id).value; const s = document.createElement('span'); s.style.width = v + '%'; s.style.background = dash.colors[c]; s.title = lab + ' ' + v.toFixed(1) + '%'; el.appendChild(s); });
+  });
+  dash.draw('ta_mixleg', (el) => {
+    el.replaceChildren();
+    if (dash.data('il_macro').status !== 'ok') return;
+    mix.forEach(([id, lab, c]) => { const s = document.createElement('span'); const i = document.createElement('i'); i.style.background = dash.colors[c]; s.append(i, lab + ' ' + (+im(id).value).toFixed(1) + '%'); el.appendChild(s); });
+  });
+
+  const xv = (code) => { const v = ix(code).pe; return v == null || v === '' ? '—' : (+v).toFixed(1) + 'x'; };
+  dash.draw('ta_v90', (el) => { if (!S.guard(el, ['tase_idx'])) return; el.textContent = xv('143'); });
+  dash.draw('ta_vbank', (el) => { if (!S.guard(el, ['tase_idx'])) return; el.textContent = xv('164'); });
+  const mval = (name, id, f) => dash.draw(name, (el) => { if (!S.guard(el, ['il_macro'])) return; const r = im(id); el.textContent = r.value == null || r.value === '' ? '—' : f(r); });
+  mval('ta_mboi', 'boi_rate', (r) => (+r.value).toFixed(2) + '%');
+  mval('ta_mcpi', 'cpi_yoy', (r) => (+r.value).toFixed(1) + '%');
+  mval('ta_m10', 'gov10', (r) => (+r.value).toFixed(2) + '%');
+  mval('ta_mboif', 'boi_rate', (r) => r.period);
+  mval('ta_mcpif', 'cpi_yoy', (r) => r.period + ' · ' + (+r.prior).toFixed(1) + '% in ' + r.prior_label);
+  mval('ta_m10f', 'gov10', (r) => r.period);
+  mval('ta_vpe', 'eis_pe', (r) => (+r.value).toFixed(2) + 'x');
+  mval('ta_vpb', 'eis_pb', (r) => (+r.value).toFixed(2) + 'x');
+  mval('ta_vpef', 'eis_pe', (r) => r.period + ' · ' + (+r.prior).toFixed(2) + 'x on ' + r.prior_label);
+  mval('ta_vpbf', 'eis_pb', (r) => r.period + ' · ' + (+r.prior).toFixed(2) + 'x on ' + r.prior_label);
+  dash.draw('ta_mreal', (el) => { if (!S.guard(el, ['il_macro'])) return; const v = +im('boi_rate').value - +im('cpi_yoy').value; el.textContent = isFinite(v) ? v.toFixed(2) + '%' : '—'; });
+  const fxl = () => dash.data('fx').data.slice().sort((a, b) => (a.date < b.date ? -1 : 1));
+  dash.draw('ta_mils', (el) => { if (!S.guard(el, ['fx'])) return; const r = fxl(); el.textContent = '₪' + (+r[r.length - 1].usd).toFixed(3); });
+  dash.draw('ta_milsf', (el) => {
+    if (!S.guard(el, ['fx'])) return;
+    const r = fxl(), f = r[0], l = r[r.length - 1];
+    el.textContent = fd(l.date) + ' · ' + S.sgn((+l.usd / +f.usd - 1) * 100, 1) + '% this year';
+  });
+})();
+
+})();</script>
+
+<script>(function(){
+
+dash.calc('fscore', {
+  title: 'Israeli equity fund ranking',
+  description: 'Per fund: annualized 3- and 5-year returns, excess returns over the TA-125 tracker, and a 0-100 score (return vs tracker 50%, risk 25%, fees 15%, size 10%) among funds with a 3-year record.',
+  inputs: ['ilfunds'],
+  fn: (rows) => {
+    const n = (v) => (v == null || v === '' ? null : +v);
+    const ann = (r, y) => (r == null ? null : (Math.pow(1 + r / 100, 1 / y) - 1) * 100);
+    const all = rows.map((r) => ({ id: String(r.id), name: r.name, cat: r.cat, mgr: r.mgr, bench: r.type === 'benchmark', ytd: n(r.ytd), r1: n(r.r1), a3: ann(n(r.r3), 3), a5: ann(n(r.r5), 5), vol3: n(r.vol3), mdd3: n(r.mdd3), fee: n(r.fee), size: n(r.size), asof: r.asof }));
+    const B = all.find((x) => x.bench) || {};
+    const F = all.filter((x) => !x.bench);
+    const rated = F.filter((x) => x.a3 != null && x.r1 != null);
+    const pct = (vals) => { const s = vals.filter((v) => v != null).slice().sort((a, b) => a - b); return (v) => (v == null || s.length < 2 ? null : s.filter((x) => x < v).length / (s.length - 1) + (s.filter((x) => x === v).length - 1) / (2 * (s.length - 1))); };
+    const ex = (x) => ({ e1: x.r1 - B.r1, e3: x.a3 - B.a3, e5: x.a5 == null ? null : x.a5 - B.a5 });
+    rated.forEach((x) => Object.assign(x, ex(x)));
+    const P = { e1: pct(rated.map((x) => x.e1)), e3: pct(rated.map((x) => x.e3)), e5: pct(rated.map((x) => x.e5)), vol: pct(rated.map((x) => -x.vol3)), mdd: pct(rated.map((x) => x.mdd3)), fee: pct(rated.map((x) => -x.fee)), size: pct(rated.map((x) => Math.log(Math.max(x.size, 0.1)))) };
+    rated.forEach((x) => {
+      const parts = [[P.e5(x.e5), 0.4], [P.e3(x.e3), 0.4], [P.e1(x.e1), 0.2]].filter((p) => p[0] != null);
+      const w = parts.reduce((a, p) => a + p[1], 0);
+      const ret = parts.reduce((a, p) => a + p[0] * p[1], 0) / w;
+      const risk = (P.vol(-x.vol3) + P.mdd(x.mdd3)) / 2;
+      x.score = Math.round(100 * (0.5 * ret + 0.25 * risk + 0.15 * P.fee(-x.fee) + 0.1 * P.size(Math.log(Math.max(x.size, 0.1)))));
+    });
+    rated.sort((a, b) => b.score - a.score).forEach((x, i) => { x.rank = i + 1; });
+    const young = F.filter((x) => !(x.a3 != null && x.r1 != null)).sort((a, b) => (b.ytd == null ? -99 : b.ytd) - (a.ytd == null ? -99 : a.ytd));
+    const r2 = (v) => (v == null ? null : Math.round(v * 100) / 100);
+    return [Object.assign({}, B, { rank: null, score: null })].concat(rated, young).map((x) => ({ id: x.id, rank: x.rank || null, name: x.name, cat: x.cat, mgr: x.mgr, bench: x.bench, ytd: r2(x.ytd), r1: r2(x.r1), a3: r2(x.a3), a5: r2(x.a5), vol3: r2(x.vol3), mdd3: r2(x.mdd3), fee: x.fee, size: x.size, score: x.score == null ? null : x.score, beat3: x.bench || x.a3 == null ? null : x.a3 > B.a3, beatytd: !x.bench && x.ytd != null && x.a3 != null && x.ytd > B.ytd && x.a3 > B.a3, beatall: !x.bench && x.r1 != null && x.a3 != null && x.a5 != null && x.r1 > B.r1 && x.a3 > B.a3 && x.a5 > B.a5 }));
+  }
+});
+dash.calc('fstats', {
+  title: 'How many Israeli equity funds beat the TA-125 tracker',
+  description: 'Counts and shares of funds whose return beat the MTF TA-125 tracker over 1, 3 and 5 years, the tracker and median fund returns, and fee statistics.',
+  inputs: ['ilfunds'],
+  fn: (rows) => {
+    const n = (v) => (v == null || v === '' ? null : +v);
+    const B = rows.find((r) => r.type === 'benchmark') || {};
+    const F = rows.filter((r) => r.type !== 'benchmark');
+    const med = (a) => { const s = a.slice().sort((x, y) => x - y); const m = s.length / 2; return s.length ? (s.length % 2 ? s[Math.floor(m)] : (s[m - 1] + s[m]) / 2) : null; };
+    const out = [{ metric: 'n', value: F.length }, { metric: 'n3', value: F.filter((r) => n(r.r3) != null).length }, { metric: 'aum_bn', value: Math.round(F.reduce((a, r) => a + (n(r.size) || 0), 0) / 100) / 10 }];
+    for (const k of ['1', '3', '5']) {
+      const v = F.map((r) => n(r['r' + k])).filter((x) => x != null); const b = n(B['r' + k]);
+      const c = v.filter((x) => x > b).length;
+      out.push({ metric: 'beat' + k, value: c + ' of ' + v.length }, { metric: 'beat' + k + '_pct', value: Math.round(100 * c / v.length) + '%' }, { metric: 'bench' + k, value: (b > 0 ? '+' : '') + b.toFixed(1) + '%' }, { metric: 'med' + k, value: (med(v) > 0 ? '+' : '') + med(v).toFixed(1) + '%' });
+    }
+    const fees = F.map((r) => n(r.fee)).filter((x) => x != null);
+    out.push({ metric: 'fee_med', value: med(fees).toFixed(2) + '%' }, { metric: 'fee_range', value: Math.min(...fees).toFixed(2) + '–' + Math.max(...fees).toFixed(2) + '%' });
+    return out;
+  }
+});
+
+})();</script>
+
+<script>(function(){
+
+(function () {
+  const S = window.SM;
+  const st = (m) => { const x = dash.data('fstats').data.find((r) => r.metric === m); return x ? x.value : null; };
+  ['fd_t3:beat3_pct', 'fd_t5:beat5_pct', 'fd_tfee:fee_med', 'fd_kn:n', 'fd_kn3:n3', 'fd_kaum:aum_bn', 'fd_kb1:beat1', 'fd_kbm1:bench1', 'fd_kmd1:med1', 'fd_kb3:beat3', 'fd_kbm3:bench3', 'fd_kmd3:med3', 'fd_kb5:beat5', 'fd_kbm5:bench5', 'fd_kmd5:med5', 'fd_kfee:fee_med', 'fd_kfr:fee_range'].forEach((p) => {
+    const [name, m] = p.split(':');
+    dash.draw(name, (el) => { if (!S.guard(el, ['fstats'])) return; const v = st(m); el.textContent = v == null ? '—' : String(v); });
+  });
+  const sg = (v, d) => (v == null ? '—' : S.sgn(v, d) + '%');
+  const MIN_SIZE = 30; // ₪ millions: smaller funds are left out (user's choice)
+
+  dash.draw('fd_scatter', (el) => {
+    el.replaceChildren();
+    if (!S.guard(el, ['fscore'])) return;
+    const rows = dash.data('fscore').data.filter((r) => r.a3 != null && r.vol3 != null && (r.bench || (r.beatytd && r.size >= MIN_SIZE)));
+    const B = rows.find((r) => r.bench);
+    const W = el.clientWidth || 600, H = 320, m = { t: 12, r: 16, b: 36, l: 44 };
+    const x = d3.scaleLinear().domain(d3.extent(rows, (r) => r.vol3)).nice().range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain(d3.extent(rows, (r) => r.a3)).nice().range([H - m.b, m.t]);
+    const rad = d3.scaleSqrt().domain([0, d3.max(rows, (r) => r.size)]).range([2.5, 14]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Israeli equity funds: 3-year annual return against volatility, with the TA-125 tracker');
+    svg.append('g').attr('class', 'sm-gridl').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat((v) => v + '%'));
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(6).tickFormat((v) => v + '%').tickSizeOuter(0));
+    svg.append('text').attr('x', W - m.r).attr('y', H - 4).attr('text-anchor', 'end').text('Volatility (annualized, 3 yr)');
+    svg.append('text').attr('x', m.l).attr('y', m.t - 2).text('Return per year, 3 yr');
+    if (B) {
+      svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(B.a3)).attr('y2', y(B.a3)).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
+    }
+    const t = S.tip(el);
+    svg.append('g').selectAll('circle').data(rows.filter((r) => !r.bench).sort((a, b) => b.size - a.size)).join('circle')
+      .attr('cx', (r) => x(r.vol3)).attr('cy', (r) => y(r.a3)).attr('r', (r) => rad(r.size))
+      .style('fill', (r) => r.beat3 ? 'var(--color-ok)' : 'var(--color-bad)').style('fill-opacity', 0.55).style('stroke', (r) => r.beat3 ? 'var(--color-ok)' : 'var(--color-bad)')
+      .on('pointermove', (ev, r) => t.show(ev, [r.name, r.mgr + ' · ' + r.cat, '3 yr: ' + sg(r.a3, 1) + ' a year · volatility ' + r.vol3.toFixed(1) + '%', 'Fee ' + r.fee.toFixed(2) + '% · ₪' + d3.format(',.0f')(r.size) + 'm' + (r.rank ? ' · rank ' + r.rank : '')]))
+      .on('pointerleave', () => t.hide());
+    if (B) {
+      svg.append('rect').attr('x', x(B.vol3) - 6).attr('y', y(B.a3) - 6).attr('width', 12).attr('height', 12).style('fill', 'var(--color-fg)')
+        .on('pointermove', (ev) => t.show(ev, ['TA-125 tracker (MTF)', '3 yr: ' + sg(B.a3, 1) + ' a year · volatility ' + B.vol3.toFixed(1) + '%', 'Fee 0.10%'])).on('pointerleave', () => t.hide());
+      svg.append('text').attr('x', x(B.vol3) + 9).attr('y', y(B.a3) - 8).style('fill', 'var(--color-fg)').text('TA-125 tracker');
+    }
+  });
+
+  let filt = 'all', sortKey = 'ytd', sortDir = 'desc';
+  const textKeys = ['name', 'mgr', 'cat'], ascKeys = ['rank', 'vol3', 'fee'];
+  for (const th of document.querySelectorAll('#fd-rank thead th')) {
+    th.addEventListener('click', () => {
+      const b = th.querySelector('.fd-sort'); if (!b) return;
+      const k = b.dataset.key;
+      if (k === sortKey) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+      else { sortKey = k; sortDir = textKeys.includes(k) || ascKeys.includes(k) ? 'asc' : 'desc'; }
+      for (const o of document.querySelectorAll('#fd-rank thead th')) o.setAttribute('aria-sort', o === th ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none');
+      dash.draw('fd_rows');
+    });
+  }
+  const apply = (tb) => {
+    for (const tr of tb.querySelectorAll('tr[data-cat]')) {
+      const show = filt === 'all' || tr.dataset.bench === '1' || (filt === 'beat' ? tr.dataset.beat === '1' : filt === 'beatall' ? tr.dataset.beatall === '1' : tr.dataset.cat === filt);
+      tr.hidden = !show;
+    }
+  };
+  dash.draw('fd_rows', (tb) => {
+    tb.replaceChildren();
+    const d = dash.data('fscore');
+    if (d.status !== 'ok') { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 13; td.textContent = d.status === 'error' || d.status === 'missing' ? 'Could not load this data.' : '—'; tr.appendChild(td); tb.appendChild(tr); return; }
+    const B = d.data.find((r) => r.bench) || {};
+    let youngHead = false;
+    const cmp = (a, b) => {
+      const x = a[sortKey], y = b[sortKey];
+      if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+      const c = typeof x === 'string' ? x.localeCompare(y, 'he') : x - y;
+      return sortDir === 'asc' ? c : -c;
+    };
+    const shown = d.data.filter((x) => x.bench || (x.beatytd && x.size >= MIN_SIZE)).sort((a, b) => (b.bench - a.bench) || cmp(a, b));
+    for (const r of shown) {
+      if (!r.bench && r.rank == null && !youngHead) {
+        youngHead = true;
+        const h = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 13; td.className = 'fd-sub'; td.textContent = 'Under 3 years: not ranked'; h.appendChild(td); tb.appendChild(h);
+      }
+      const tr = document.createElement('tr');
+      tr.dataset.cat = r.cat; tr.dataset.beat = r.beat3 ? '1' : '0'; tr.dataset.beatall = r.beatall ? '1' : '0'; tr.dataset.bench = r.bench ? '1' : '0';
+      if (r.bench) tr.className = 'fd-bench';
+      const cells = [r.bench ? '—' : (r.rank || ''), r.name, r.mgr, r.cat, sg(r.ytd, 1), sg(r.r1, 1), sg(r.a3, 1), sg(r.a5, 1), r.vol3 == null ? '—' : r.vol3.toFixed(1) + '%', r.mdd3 == null ? '—' : r.mdd3.toFixed(1) + '%', r.fee == null ? '—' : r.fee.toFixed(2) + '%', r.size == null ? '—' : d3.format(',.0f')(r.size), r.score == null ? '—' : r.score];
+      cells.forEach((c, i) => {
+        const td = document.createElement('td'); td.textContent = c;
+        if (i === 1) { td.dir = 'auto'; td.title = 'Fund ' + r.id; td.className = 'fd-name'; }
+        if (i === 2) td.dir = 'auto';
+        if (!r.bench && i >= 4 && i <= 7) { const k = ['ytd', 'r1', 'a3', 'a5'][i - 4]; if (r[k] != null && B[k] != null) td.className = r[k] > B[k] ? 'sm-good' : 'sm-bad'; }
+        if (i === 12 && r.score != null) td.style.fontWeight = 'var(--cds-font-weight-medium)';
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    }
+    apply(tb);
+  });
+  const grp = document.querySelector('#fd-rank .fd-filter');
+  if (grp) grp.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-cat]'); if (!b) return;
+    filt = b.dataset.cat;
+    for (const x of grp.querySelectorAll('button')) x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+    const tb = document.querySelector('#fd-rank tbody'); if (tb) apply(tb);
+  });
+})();
+
+})();</script>
+
+<script>(function(){
+
+(function () {
+  const S = window.SM;
+  const pc = (v) => v === '' || v == null ? '—' : (+v > 0 ? '+' : +v < 0 ? '−' : '') + Math.abs(+v).toFixed(1) + '%';
+  const isFI = (r) => /bond|credit/i.test((r.focus || '') + ' ' + (r.name || ''));
+  let f2Key = null, f2Dir = 'desc';
+  const f2Text = ['name', 'focus'], f2Asc = ['ter'];
+  ['f2-table', 'f2-fi-table'].forEach((id) => document.getElementById(id).querySelector('thead').addEventListener('click', (ev) => {
+    const b = ev.target.closest('.fd-sort'); if (!b) return;
+    const k = b.dataset.key;
+    if (k === f2Key) f2Dir = f2Dir === 'desc' ? 'asc' : 'desc'; else { f2Key = k; f2Dir = f2Text.includes(k) || f2Asc.includes(k) ? 'asc' : 'desc'; }
+    document.querySelectorAll('#f2-table thead th, #f2-fi-table thead th').forEach((th) => { const bb = th.querySelector('.fd-sort'); if (bb && bb.dataset.key === f2Key) th.setAttribute('aria-sort', f2Dir === 'asc' ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort'); });
+    dash.draw('f2rows'); dash.draw('f2rows_fi');
+  }));
+  const f2Sort = (rows) => {
+    if (!f2Key) return rows;
+    const v = (r) => f2Text.includes(f2Key) ? String(r[f2Key] || '') : (r[f2Key] == null || r[f2Key] === '' ? null : +r[f2Key]);
+    return rows.slice().sort((a, b) => {
+      const x = v(a), y = v(b);
+      if (x === null && y === null) return 0; if (x === null) return 1; if (y === null) return -1;
+      const c = typeof x === 'string' ? x.localeCompare(y) : x - y;
+      return f2Dir === 'asc' ? c : -c;
+    });
+  };
+  const rowsFor = (name, keep) => dash.draw(name, (tb) => {
+    tb.replaceChildren();
+    const d0 = dash.data('flist');
+    const d = d0.status === 'ok' ? { status: 'ok', data: f2Sort(d0.data.filter((r) => r.ticker !== 'XERS').filter(keep)) } : d0;
+    if (d.status !== 'ok') { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 7; td.textContent = d.status === 'error' || d.status === 'missing' ? 'Could not load this data.' : '—'; tr.appendChild(td); tb.appendChild(tr); return; }
+    for (const r of d.data) {
+      const tr = document.createElement('tr');
+      const td0 = document.createElement('td'); td0.style.textAlign = 'left'; td0.style.whiteSpace = 'normal'; td0.style.minWidth = '180px';
+      const nm = document.createElement('div'); nm.textContent = r.name; nm.style.fontWeight = 'var(--cds-font-weight-medium)';
+      const sub = document.createElement('div'); sub.className = 'sm-foot'; sub.textContent = [r.ticker, r.type].filter(Boolean).join(' · ') + (r.note ? ' — ' + r.note : '');
+      td0.append(nm); tr.appendChild(td0);
+      const no = (v) => v == null || v === '';
+      const cells = [no(r.ter) ? '—' : (+r.ter).toFixed(2) + '%', pc(r.ytd), pc(r.r1), pc(r.r3), pc(r.worst_ytd), r.focus || '—'];
+      cells.forEach((c, i) => {
+        const td = document.createElement('td'); td.textContent = c;
+        if (i === 5) { td.style.textAlign = 'left'; td.style.whiteSpace = 'normal'; td.style.minWidth = '160px'; td.classList.add('sm-foot'); }
+        if ((i === 1 || i === 2 || i === 3) && c !== '—') td.className = c.startsWith('+') ? 'sm-good' : c.startsWith('−') ? 'sm-bad' : '';
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    }
+  });
+  rowsFor('f2rows', (r) => !isFI(r));
+  rowsFor('f2rows_fi', isFI);
+})();
+
+})();</script>
+
+
+</div>
+<footer class="ss-foot"><details class="ss-sources" id="site-sources"><summary>Sources and data files</summary><ul><li><b>Bank of Israel exchange rates</b> — Bank of Israel daily representative rates in shekels for the US dollar, euro, 100 yen, pound, Canadian dollar, Swedish krona and Swiss franc: month-ends of 2026 and the latest day (Dec 17). The page calculates the US Dollar Index (DXY) from them. <span class="ss-upd">Updated Dec 17, 2026 22:53 UTC</span> <a href="data/fxrates.csv">CSV</a></li><li><b>Corporate bond spreads and 5-year Treasury yield</b> — ICE BofA US High Yield (hy) and US Corporate investment-grade (ig) option-adjusted spreads over Treasuries, and the 5-year Treasury yield (ust5), in percent: month-ends since December 2024 and the latest day, Dec 16 2026 (FRED BAMLH0A0HYM2, BAMLC0A0CM, DGS5). <span class="ss-upd">Updated Dec 17, 2026 22:53 UTC</span> <a href="data/credit.csv">CSV</a></li><li><b>CPI inflation, 12-month change</b> — Headline and core CPI year-over-year by month, from BLS releases; BLS published no 12-month figure for October 2026. <span class="ss-upd">Updated Dec 10, 2026 23:05 UTC</span> <a href="data/cpi.csv">CSV</a></li><li><b>Earnings season, estimate revisions and ratings</b> — Q3 2026 surprise rates, Q4 2026 estimate revisions, guidance and growth estimates with 5- and 10-year averages, and analyst ratings, from FactSet Earnings Insight of December 11, 2026 (Q3 surprise rates from the December 4 edition). <span class="ss-upd">Updated Dec 12, 2026 08:45 UTC</span> <a href="data/earnings.csv">CSV</a></li><li><b>Equity exposure model, monthly history</b> — The eight-signal equity exposure model sampled at each month-end from December 31, 2025: each signal&#x27;s score (+1, 0, -1), total score, exposure (Sell 50% / Hold 75% / Buy 100%), verdict, the SPY total-return level at that month-end (dividends included, from the global model page) and the 3-month T-bill rate (FRED DTB3, average of the following month) used for the uninvested part. December 2025 to November 2026 were reconstructed on December 12, 2026 from FactSet (forward P/E, quarterly estimate revisions), FRED (S&amp;P 500, VIX, 10-year TIPS, ICE BofA high-yield spread, 5-year Treasury) and dated equal-weight vs cap-weight comparisons; the note column says where a reading was not published. The 10-year P/E average is interpolated from 18.8 (Jan) to 19.1 (Dec). One row is added after each month-end close. <span class="ss-upd">Updated Dec 12, 2026 16:05 UTC</span> <a href="data/expo_hist.csv">CSV</a></li><li><b>Fed funds target upper bound</b> — Month-end upper bound of the federal funds target range, from FOMC decisions; December 2026 reflects the Dec 9 hike. <span class="ss-upd">Updated Dec 9, 2026 22:58 UTC</span> <a href="data/fed.csv">CSV</a></li><li><b>Forward P/E path, last 2 years</b> — S&amp;P 500 forward 12-month P/E from FactSet&#x27;s weekly Earnings Insight reports since December 2024, about one point a month (dated by the data date, the day before publication), with estimated 2026 earnings growth where noted. The page derives the expected stock return (100 ÷ P/E) from it. <span class="ss-upd">Updated Dec 12, 2026 08:45 UTC</span> <a href="data/fpe.csv">CSV</a></li><li><b>Funds list: fees and returns</b> — Rubi&#x27;s list of 12 funds with fee and USD returns (year to date, 1 year, 3 years cumulative) as of the December 16, 2026 close (Algebris and UBAM Dec 15, Janus Henderson Nov 30), from ChartRow, Total Real Returns, StockAnalysis, justETF, quefondos, finanzen.net and Janus Henderson. <span class="ss-upd">Updated Dec 17, 2026 20:10 UTC</span> <a href="data/funds_list.csv">CSV</a></li><li><b>Israeli equity mutual funds</b> — 109 actively managed Israeli equity mutual funds (funder.co.il categories Large &amp; Mid Cap, All Cap, Small Cap) plus the MTF TA-125 tracker (fund 5109889) as benchmark (type &#x27;benchmark&#x27;). Columns: ytd, r1, r3, r5 = cumulative returns (%) over the year to date, 1, 3 and 5 years; vol3 = annualized volatility of daily returns over 3 years (or since launch); mdd3, mdd5 = largest peak-to-trough drop (%) over 3 and 5 years; fee and load = management and loading fee (%); size = assets in ₪ millions; years = fund age. Returns, volatility and drops calculated from each fund&#x27;s daily prices on funder.co.il to Dec 16, 2026 (some funds Dec 15); fees, size and YTD from funder&#x27;s fund list. <span class="ss-upd">Updated Dec 17, 2026 22:50 UTC</span> <a href="data/il_equity_funds.csv">CSV</a></li><li><b>Israeli rates, inflation and TA-35 mix</b> — Bank of Israel policy rate (Nov 23, 2026 decision), November CPI (Central Bureau of Statistics, Dec 15), the 10-year shekel government bond yield (Dec 11, weekly market review; single source), TASE&#x27;s split of the TA-35 into high-tech, financials and the rest (Dec 16), and the Israeli market P/E and P/B from BlackRock&#x27;s iShares MSCI Israel ETF (Dec 16, 2026; prior = Dec 19, 2025). <span class="ss-upd">Updated Dec 17, 2026 22:53 UTC</span> <a href="data/il_macro.csv">CSV</a></li><li><b>Latest US macro indicators</b> — Latest readings and prior values from official releases (BEA, BLS, Census, ISM, Fed, Freddie Mac, UMich, NAR, NAHB, S&amp;P Case-Shiller); November housing starts and permits (Census Dec 17), November retail sales (Census Dec 16), November CPI (Dec 10), November existing-home sales (NAR Dec 9), December NAHB (Dec 16), Fed decision of Dec 9, Treasury yields as of Dec 16 (FRED) and mortgage rates of Dec 17, 2026. <span class="ss-upd">Updated Dec 17, 2026 22:53 UTC</span> <a href="data/indicators.csv">CSV</a></li><li><b>Major index returns, YTD</b> — Year-to-date price returns at the Dec 17, 2026 close: S&amp;P 500, Dow, Nasdaq Composite and Russell 2000 from closing levels in a market report against 2025 year-end closes (AP report not reachable); Nasdaq-100 by its ETF QQQ (StatMuse close 667.54; single source, ChartRow not yet updated); equal-weight S&amp;P 500 by its ETF RSP (StatMuse close 212.60 vs 191.56 at 2025 year-end; single source). <span class="ss-upd">Updated Dec 17, 2026 22:53 UTC</span> <a href="data/indices.csv">CSV</a></li><li><b>Oil, shekel and real yield</b> — wti: EIA WTI spot price at month-ends and the latest day, Dec 15 (FRED DCOILWTICO). wti_fut: NYMEX front-month (January 2027) WTI settlement at end-2025 and the latest day, Dec 17, from closing market reports. ils: Bank of Israel representative USD/ILS rate (Dec 17). real10: 10-year TIPS yield, end-2025 and Dec 16 (FRED DFII10). <span class="ss-upd">Updated Dec 17, 2026 22:53 UTC</span> <a href="data/markets.csv">CSV</a></li><li><b>Real GDP growth by quarter</b> — Quarterly real GDP growth (SAAR), latest BEA vintage as published on FRED (series A191RL1Q225SBEA), Nov 25, 2026. <span class="ss-upd">Updated Dec 6, 2026 20:40 UTC</span> <a href="data/gdp.csv">CSV</a></li><li><b>S&amp;P 500 daily closes, 2026</b> — Daily S&amp;P 500 closes from the December 31, 2025 close to the latest US trading day, from FRED (series SP500); the Dec 17, 2026 close is from a closing market report until FRED posts it. <span class="ss-upd">Updated Dec 17, 2026 22:53 UTC</span> <a href="data/spx_daily.csv">CSV</a></li><li><b>S&amp;P 500 month-end closes</b> — S&amp;P 500 closes at the end of 2025, each month of 2026, and December 17, 2026 (closing market report; AP report not reachable, FRED not yet posted). <span class="ss-upd">Updated Dec 17, 2026 22:53 UTC</span> <a href="data/spx.csv">CSV</a></li><li><b>S&amp;P 500 sector returns</b> — Price returns of the 11 S&amp;P 500 sectors at the Dec 17, 2026 close (Quantisnow): last 3 months (63 trading sessions, column qtd), YTD and 1 year; checked against the index: sector YTD returns weighted by start-of-year weight come to about +5.8% vs +5.1% for the S&amp;P 500. Forward P/E for all sectors from MacroMicro (early Dec 2026), and each sector&#x27;s weight in the S&amp;P 500 (% of index market value) as of Nov 30, 2026 from Schwab Center for Financial Research, cross-checked with the S&amp;P Dow Jones Indices U.S. Sector Dashboard of Nov 30, 2026 (all within 0.4 points). <span class="ss-upd">Updated Dec 17, 2026 22:53 UTC</span> <a href="data/sectors.csv">CSV</a></li><li><b>Tel Aviv headline and sector indices</b> — Closing level, daily, month-to-date and year-to-date price change (%) of TASE headline indices (TA-35, TA-125, TA-90, TA-SME60, TA-125 equal weight) and sector indices, as published by the Tel Aviv Stock Exchange for Dec 16, 2026. &#x27;code&#x27; is TASE&#x27;s index number; base_2025 is the Dec 31, 2025 close and base_month the previous month-end close. pe = trailing P/E from TheMarker Finance (pe_asof its date); pe_note &#x27;n/m&#x27; where Palo Alto Networks makes the P/E meaningless (TA-35, TA-125, Technology). <span class="ss-upd">Updated Dec 17, 2026 22:45 UTC</span> <a href="data/tase_indices.csv">CSV</a></li><li><b>Tel Aviv index closes, Dec 2023 – Dec 2025</b> — TA-35, TA-125 and TA-90 closes from Dec 17, 2023 to Dec 30, 2025 (last trading day of each week, daily from Dec 16, 2025), from the Tel Aviv Stock Exchange&#x27;s end-of-day history. Joined to tase_daily for the 1-year and 3-year views of the trend chart. <span class="ss-upd">Updated Dec 16, 2026 19:10 UTC</span> <a href="data/tase_hist.csv">CSV</a></li><li><b>Tel Aviv index daily closes</b> — Daily closing levels of the TA-35, TA-125 and TA-90 from the December 31, 2025 close to the latest Tel Aviv trading day (Dec 17, 2026), from the Tel Aviv Stock Exchange&#x27;s end-of-day history. <span class="ss-upd">Updated Dec 17, 2026 22:45 UTC</span> <a href="data/tase_daily.csv">CSV</a></li><li><b>Ten largest TA-35 stocks</b> — Weight in the TA-35 (%) and market value (millions of shekels; full company value for dual-listed stocks) of the index&#x27;s ten largest members, from TASE&#x27;s index composition page for Dec 16, 2026. <span class="ss-upd">Updated Dec 16, 2026 17:40 UTC</span> <a href="data/ta35_weights.csv">CSV</a></li><li><b>Top 10 stocks in each S&amp;P 500 sector</b> — The ten largest holdings of each Select Sector SPDR ETF (XLK, XLF, XLV, ...) and their weight in that ETF, from StockAnalysis, holdings last updated Dec 15, 2026. <span class="ss-upd">Updated Dec 17, 2026 19:05 UTC</span> <a href="data/sector_top10.csv">CSV</a></li><li><b>Upcoming US data releases</b> — Scheduled US data releases for the rest of December 2026 and early January 2027 (BEA, BLS, ISM, UMich calendars). <span class="ss-upd">Updated Dec 17, 2026 22:53 UTC</span> <a href="data/events.csv">CSV</a></li><li><b>US housing trends, 2026</b> — 2026 housing series from FRED (Census starts and new-home sales, NAR existing-home sales, Freddie Mac weekly mortgage rates), plus NAR/Census median prices, S&amp;P Case-Shiller and NAHB. <span class="ss-upd">Updated Dec 17, 2026 22:53 UTC</span> <a href="data/housing_trends.csv">CSV</a></li><li><b>Valuation, earnings and volatility</b> — Forward and trailing P/E with averages, CAPE, earnings growth estimates, target price, VIX and the record close. <span class="ss-upd">Updated Dec 17, 2026 22:53 UTC</span> <a href="data/valuation.csv">CSV</a></li></ul></details><p>For information only, not investment advice. Figures are end-of-day and may be revised.</p></footer>
+<script>dash.__start();</script>
+</body>
+</html>

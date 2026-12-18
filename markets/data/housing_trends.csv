@@ -1,0 +1,113 @@
+series,domain,label,unit,better,date,value
+existing_sales,Sales,Existing-home sales (M SAAR),M,up,2026-01,4.02
+existing_sales,Sales,Existing-home sales (M SAAR),M,up,2026-02,4.13
+existing_sales,Sales,Existing-home sales (M SAAR),M,up,2026-03,4.01
+existing_sales,Sales,Existing-home sales (M SAAR),M,up,2026-04,4.04
+existing_sales,Sales,Existing-home sales (M SAAR),M,up,2026-05,4.19
+existing_sales,Sales,Existing-home sales (M SAAR),M,up,2026-06,4.13
+existing_sales,Sales,Existing-home sales (M SAAR),M,up,2026-07,4.06
+existing_sales,Sales,Existing-home sales (M SAAR),M,up,2026-08,3.93
+existing_sales,Sales,Existing-home sales (M SAAR),M,up,2026-09,3.97
+existing_sales,Sales,Existing-home sales (M SAAR),M,up,2026-10,3.72
+existing_sales,Sales,Existing-home sales (M SAAR),M,up,2026-11,3.49
+new_sales,Sales,New-home sales (K SAAR),K,up,2026-01,576
+new_sales,Sales,New-home sales (K SAAR),K,up,2026-02,630
+new_sales,Sales,New-home sales (K SAAR),K,up,2026-03,659
+new_sales,Sales,New-home sales (K SAAR),K,up,2026-04,641
+new_sales,Sales,New-home sales (K SAAR),K,up,2026-05,636
+new_sales,Sales,New-home sales (K SAAR),K,up,2026-06,680
+new_sales,Sales,New-home sales (K SAAR),K,up,2026-07,644
+new_sales,Sales,New-home sales (K SAAR),K,up,2026-08,680
+new_sales,Sales,New-home sales (K SAAR),K,up,2026-09,614
+new_sales,Sales,New-home sales (K SAAR),K,up,2026-10,701
+existing_price,Prices,Median existing-home price ($K),$K,neutral,2026-01,395.0
+existing_price,Prices,Median existing-home price ($K),$K,neutral,2026-02,398.0
+existing_price,Prices,Median existing-home price ($K),$K,neutral,2026-07,434.1
+existing_price,Prices,Median existing-home price ($K),$K,neutral,2026-09,417.5
+existing_price,Prices,Median existing-home price ($K),$K,neutral,2026-10,416.7
+existing_price,Prices,Median existing-home price ($K),$K,neutral,2026-11,409.4
+new_price,Prices,Median new-home price ($K),$K,neutral,2026-07,393.8
+new_price,Prices,Median new-home price ($K),$K,neutral,2026-08,393.7
+new_price,Prices,Median new-home price ($K),$K,neutral,2026-09,392.6
+new_price,Prices,Median new-home price ($K),$K,neutral,2026-10,391.3
+cs_yoy,Prices,Case-Shiller national prices (% y/y),%,neutral,2026-06,1.6
+cs_yoy,Prices,Case-Shiller national prices (% y/y),%,neutral,2026-07,1.9
+cs_yoy,Prices,Case-Shiller national prices (% y/y),%,neutral,2026-08,2.1
+cs_yoy,Prices,Case-Shiller national prices (% y/y),%,neutral,2026-09,2.1
+starts,Construction,Housing starts (K SAAR),K,up,2026-01,1385
+starts,Construction,Housing starts (K SAAR),K,up,2026-02,1346
+starts,Construction,Housing starts (K SAAR),K,up,2026-03,1522
+starts,Construction,Housing starts (K SAAR),K,up,2026-04,1414
+starts,Construction,Housing starts (K SAAR),K,up,2026-05,1182
+starts,Construction,Housing starts (K SAAR),K,up,2026-06,1439
+starts,Construction,Housing starts (K SAAR),K,up,2026-07,1369
+starts,Construction,Housing starts (K SAAR),K,up,2026-08,1280
+starts,Construction,Housing starts (K SAAR),K,up,2026-09,1191
+starts,Construction,Housing starts (K SAAR),K,up,2026-10,1282
+starts,Construction,Housing starts (K SAAR),K,up,2026-11,1191
+nahb,Builders,NAHB builder sentiment (50 = neutral),index,up,2026-01,37
+nahb,Builders,NAHB builder sentiment (50 = neutral),index,up,2026-02,36
+nahb,Builders,NAHB builder sentiment (50 = neutral),index,up,2026-03,38
+nahb,Builders,NAHB builder sentiment (50 = neutral),index,up,2026-04,34
+nahb,Builders,NAHB builder sentiment (50 = neutral),index,up,2026-05,37
+nahb,Builders,NAHB builder sentiment (50 = neutral),index,up,2026-06,35
+nahb,Builders,NAHB builder sentiment (50 = neutral),index,up,2026-07,34
+nahb,Builders,NAHB builder sentiment (50 = neutral),index,up,2026-08,35
+nahb,Builders,NAHB builder sentiment (50 = neutral),index,up,2026-09,32
+nahb,Builders,NAHB builder sentiment (50 = neutral),index,up,2026-10,29
+nahb,Builders,NAHB builder sentiment (50 = neutral),index,up,2026-11,25
+nahb,Builders,NAHB builder sentiment (50 = neutral),index,up,2026-12,24
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-01-08,6.16
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-01-15,6.06
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-01-22,6.09
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-01-29,6.10
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-02-05,6.11
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-02-12,6.09
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-02-19,6.01
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-02-26,5.98
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-03-05,6.00
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-03-12,6.11
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-03-19,6.22
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-03-26,6.38
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-04-02,6.46
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-04-09,6.37
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-04-16,6.30
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-04-23,6.23
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-04-30,6.30
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-05-07,6.37
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-05-14,6.36
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-05-21,6.51
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-05-28,6.53
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-06-04,6.48
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-06-11,6.52
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-06-18,6.47
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-06-25,6.49
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-07-02,6.43
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-07-09,6.49
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-07-16,6.55
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-07-23,6.58
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-07-30,6.66
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-08-06,6.69
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-08-13,6.67
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-08-20,6.65
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-08-27,6.66
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-09-03,6.71
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-09-10,6.76
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-09-17,6.95
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-09-24,7.03
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-10-01,7.28
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-10-08,7.40
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-10-15,7.40
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-10-22,7.32
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-10-29,7.24
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-11-05,7.18
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-11-12,7.11
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-11-19,7.28
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-11-25,7.21
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-12-03,7.21
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-12-10,7.23
+mort30,Financing,30-yr mortgage rate (%),%,down,2026-12-17,7.15
+supply,Inventory,Months' supply of existing homes,months,neutral,2025-10,4.4
+supply,Inventory,Months' supply of existing homes,months,neutral,2026-09,4.7
+supply,Inventory,Months' supply of existing homes,months,neutral,2026-10,5.0
+supply,Inventory,Months' supply of existing homes,months,neutral,2026-11,5.2
