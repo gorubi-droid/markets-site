@@ -11,12 +11,12 @@ cpi_mom,inflation,CPI (m/m),-0.1,%,Nov 2026,0.4,Oct,down,BLS Dec 10
 pce,inflation,PCE prices (y/y),3.8,%,Oct 2026,3.7,Sep (revised),down,BEA Nov 25
 core_pce,inflation,Core PCE (y/y),3.3,%,Oct 2026,3.1,Sep,down,BEA Nov 25
 fed,rates,Fed funds (upper bound),4.25,%,Since Dec 9 2026,4.00,Before Dec hike,neutral,Federal Reserve Dec 9
-ust2,rates,2-year Treasury,4.71,%,Dec 16 2026,4.74,Nov 30,neutral,FRED DGS2 (US Treasury)
-ust10,rates,10-year Treasury,4.90,%,Dec 16 2026,4.93,Nov 30,neutral,FRED DGS10 (US Treasury)
+ust2,rates,2-year Treasury,4.81,%,Dec 17 2026,4.74,Nov 30,neutral,US Treasury daily par yield curve (FRED DGS2 not yet posted)
+ust10,rates,10-year Treasury,4.99,%,Dec 17 2026,4.93,Nov 30,neutral,US Treasury daily par yield curve (FRED DGS10 not yet posted)
 mort30,rates,30-yr mortgage rate,7.15,%,Week of Dec 17 2026,6.21,Year ago,down,Freddie Mac Dec 17
 retail,consumer,Retail sales (m/m),0.0,%,Nov 2026,0.3,Oct (revised),up,Census Dec 16
 retail_yoy,consumer,Retail sales (y/y),6.2,%,Nov 2026,6.8,Oct,up,Census Dec 16
-sentiment,consumer,UMich sentiment,55.7,index,Dec 2026 (prelim.),51.5,Nov,up,Univ. of Michigan Dec 4
+sentiment,consumer,UMich sentiment,56.4,index,Dec 2026 (final),51.5,Nov,up,Univ. of Michigan Dec 18
 existing_sales,housing,Existing-home sales,3.49,M SAAR,Nov 2026,3.72,Oct (revised),up,NAR Dec 9
 new_sales,housing,New-home sales,701,K SAAR,Oct 2026,614,Sep (revised),up,Census Nov 25
 median_existing,housing,Median existing-home price,409.4,$K,Nov 2026,410.0,Nov 2025,neutral,NAR Dec 9

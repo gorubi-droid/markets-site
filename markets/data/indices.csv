@@ -1,7 +1,7 @@
 index,ytd,asof,source
-S&P 500 Equal Weight,11.0,Dec 17,RSP ETF price return (StatMuse close 212.60 vs 191.56 at 2025 year-end; ChartRow stale; single source)
-Russell 2000,7.5,Dec 17,Close 2667.86 (Company Chronicle closing report) vs 2025 year-end 2481.91; AP report not reachable
-S&P 500,5.1,Dec 17,Close 7196.60 (Company Chronicle closing report) vs 2025 year-end 6845.50; AP report not reachable
-Dow Jones,1.9,Dec 17,Close 48973.79 (Company Chronicle closing report) vs 2025 year-end 48063.29; AP report not reachable
-Nasdaq Composite,5.1,Dec 17,Close 24420.18 (Company Chronicle closing report) vs 2025 year-end 23241.99; AP report not reachable
-Nasdaq-100 (QQQ),8.7,Dec 17,QQQ ETF price return (StatMuse close 667.54; base 614.31 from ChartRow; ChartRow stale; single source)
+S&P 500 Equal Weight,12.2,Dec 18,RSP ETF price return (StatMuse close 214.99 vs 191.56 at 2025 year-end; ChartRow not yet updated; single source)
+Russell 2000,8.3,Dec 18,Close 2687.17 (Company Chronicle and Around Prague closing reports) vs 2025 year-end 2481.91; AP report not reachable
+S&P 500,6.7,Dec 18,Close 7301.33 (Company Chronicle and Around Prague closing reports) vs 2025 year-end 6845.50; AP report not reachable
+Dow Jones,3.1,Dec 18,Close 49574.63 (Company Chronicle and Around Prague closing reports) vs 2025 year-end 48063.29; AP report not reachable
+Nasdaq Composite,7.1,Dec 18,Close 24888.18 (Company Chronicle and Around Prague closing reports) vs 2025 year-end 23241.99; AP report not reachable
+Nasdaq-100 (QQQ),10.3,Dec 18,QQQ ETF price return (StatMuse close 677.83; base 614.31 from ChartRow; ChartRow not yet updated; single source)
