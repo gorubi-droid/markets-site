@@ -8,7 +8,7 @@ il,ta125,sector,Technology,,13.80
 il,ta125,sector,Telecom & IT,,4.48
 il,ta125,sector,Real estate,,10.59
 il,ta125,sector,Oil & gas,,4.05
-il,ta125,sector,Other,,8.23
+il,ta125,sector,Other,,7.18
 il,ta125,sector,Consumer,,2.67
 il,ta125,stock,Elbit Systems,ESLT,6.10
 il,ta125,stock,Teva,TEVA,5.11
@@ -28,7 +28,7 @@ il,ta125,stock,Clal Insurance,CLIS,2.05
 il,ta90,sector,Telecom & IT,,11.53
 il,ta90,sector,Energy infrastructure,,14.98
 il,ta90,sector,Defense,,2.94
-il,ta90,sector,Other,,22.53
+il,ta90,sector,Other,,20.51
 il,ta90,sector,Consumer,,8.95
 il,ta90,sector,Real estate,,25.61
 il,ta90,sector,Oil & gas,,6.06
@@ -59,7 +59,7 @@ il,ta35,sector,Energy infrastructure,,10.65
 il,ta35,sector,Telecom & IT,,2.62
 il,ta35,sector,Real estate,,6.08
 il,ta35,sector,Oil & gas,,3.62
-il,ta35,sector,Other,,4.64
+il,ta35,sector,Other,,3.82
 il,ta35,sector,Consumer,,0.88
 il,ta35,stock,Elbit Systems,ESLT,8.56
 il,ta35,stock,Teva,TEVA,7.17
@@ -119,3 +119,74 @@ us,acwi,stock,Broadcom,AVGO,1.51
 us,acwi,stock,Meta Platforms,META,1.43
 us,acwi,stock,Alphabet C,GOOG,1.40
 us,acwi,stock,Tesla,TSLA,1.22
+il,ta125,sector,Construction,,1.05
+il,ta90,sector,Construction,,2.02
+il,ta35,sector,Construction,,0.82
+il,sme60,sector,Defense,,10.11
+il,sme60,sector,Real estate,,31.74
+il,sme60,sector,Technology,,10.46
+il,sme60,sector,Energy infrastructure,,8.25
+il,sme60,sector,Biomed,,4.94
+il,sme60,sector,Telecom & IT,,7.07
+il,sme60,sector,Consumer,,11.13
+il,sme60,sector,Insurance,,2.43
+il,sme60,sector,Other,,13.02
+il,sme60,sector,Oil & gas,,0.85
+il,banks,sector,Banks,,100.00
+il,defense,sector,Defense,,100.00
+il,infra,sector,Energy infrastructure,,25.51
+il,infra,sector,Oil & gas,,11.48
+il,infra,sector,Real estate,,28.29
+il,infra,sector,Telecom & IT,,8.56
+il,infra,sector,Construction,,11.20
+il,infra,sector,Other,,14.94
+il,sme60,stock,TAT Technologies,TATT,4.33
+il,sme60,stock,Menivim REIT,MNRT,3.40
+il,sme60,stock,Sella Real Estate,SLARL,3.17
+il,sme60,stock,Qualitau,QLTU,3.14
+il,sme60,stock,Solaer,SOLR,3.14
+il,sme60,stock,BrainsWay,BWAY,3.00
+il,sme60,stock,Aryt Industries,ARYT,2.89
+il,sme60,stock,Ari Real Estate,ARIN,2.71
+il,sme60,stock,Isras Holdings,ISHO,2.65
+il,sme60,stock,Malam-Team,MLTT,2.64
+il,sme60,stock,Delek Automotive,DLEA,2.63
+il,sme60,stock,Perion Network,PERI,2.59
+il,sme60,stock,Libra,LBRA,2.43
+il,sme60,stock,Mediterranean Towers,MDTR,2.31
+il,sme60,stock,Ashdod Refinery,ARF,2.27
+il,banks,stock,Bank Leumi,LUMI,34.69
+il,banks,stock,Bank Hapoalim,POLI,33.16
+il,banks,stock,Discount Bank,DSCT,14.91
+il,banks,stock,Mizrahi Tefahot,MZTF,12.92
+il,banks,stock,First International Bank,FIBI,4.33
+il,defense,stock,TAT Technologies,TATT,14.26
+il,defense,stock,Elbit Systems,ESLT,11.97
+il,defense,stock,Next Vision,NXSN,11.19
+il,defense,stock,Bet Shemesh Engines,BSEN,11.11
+il,defense,stock,RP Optical,RPOL,10.54
+il,defense,stock,Aryt Industries,ARYT,9.53
+il,defense,stock,PCB Technologies,PCBT,7.33
+il,defense,stock,Ashot Ashkelon,ASHO,4.81
+il,defense,stock,Smart Shooter,SMSH,4.49
+il,defense,stock,FMS Enterprises,FBRT,4.30
+il,defense,stock,Mer Group,CMER,1.95
+il,defense,stock,Aerodrome Group,ARDM,1.59
+il,defense,stock,TSG,TSG,1.43
+il,defense,stock,ThirdEye Systems,THES,1.40
+il,defense,stock,Bagira Systems,BGRA,1.00
+il,infra,stock,Shapir Engineering,SPEN,7.01
+il,infra,stock,Bezeq,BEZQ,4.86
+il,infra,stock,ICL,ICL,4.85
+il,infra,stock,Shikun & Binui,SKBN,4.82
+il,infra,stock,OPC Energy,OPCE,4.73
+il,infra,stock,NewMed Energy,NWMD,4.50
+il,infra,stock,Enlight Energy,ENLT,4.44
+il,infra,stock,Electra,ELTR,4.19
+il,infra,stock,Delek Group,DLEKG,3.65
+il,infra,stock,Ashtrom Group,ASHG,2.99
+il,infra,stock,Doral Energy,DORL,2.88
+il,infra,stock,Energix,ENRG,2.70
+il,infra,stock,Generation Capital,GNRS,2.59
+il,infra,stock,Paz Energy,PAZ,2.25
+il,infra,stock,Keystone Infra,KSTN,2.05
