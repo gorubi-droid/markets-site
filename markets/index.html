@@ -36,7 +36,7 @@ html,body{margin:0;background:#faf9f7;color:var(--color-fg);font-family:var(--fo
 .ss-upd{color:var(--color-fg-muted)}
 @media print{.ss-bar,.ss-foot{display:none}}
 </style>
-<script>window.DASH_SITE={build:"20261219181249",files:{"cpi": "cpi.csv", "credit": "credit.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilfunds": "il_equity_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv", "tase_sectop": "tase_sector_top10.csv", "fhold": "fund_holdings.csv", "alloc_lt": "alloc_lt.csv", "alloc_il": "alloc_il.csv", "alloc_comm": "alloc_comm.csv"}};</script>
+<script>window.DASH_SITE={build:"20261219191411",files:{"cpi": "cpi.csv", "credit": "credit.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilfunds": "il_equity_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv", "tase_sectop": "tase_sector_top10.csv", "fhold": "fund_holdings.csv", "alloc_lt": "alloc_lt.csv", "alloc_il": "alloc_il.csv", "alloc_comm": "alloc_comm.csv"}};</script>
 <script>/* Stand-in for the Claude Data viewer's `dash` API, for the static site.
    Datasets are the CSV files in ./data, listed in window.DASH_SITE.files. */
 (function () {
@@ -815,7 +815,7 @@ tr.al-total td{font-weight:var(--cds-font-weight-medium);border-top:1px solid va
     </div>
   </section>
 
-  <p class="sm-note" style="margin-top:var(--cds-gap-md)">Fund prices from funder.co.il (mutual funds publish one price a day, a day after the market; the TA-125 benchmark is taken on the same dates). The book is treated as rebalanced back to the committee's weights every day (weekly before mid-December 2025), so its return each day is the weighted average of the funds' returns, using the weights in force that day. Holdings are tracked through: IBI TA-125 (5112628), Harel TA-35 (5130661), Harel TA-90 (5130638), MTF TA-SME60 (5118997), Tachlit TTF Index Banks Israel (5131925, INDX's banks index), Harel TA-Defense (5141775) and Tachlit TTF Index Israel essential infrastructure &amp; construction (5140975). Largest companies look through each fund to its index (TASE index composition as of December 18, 2026; the banks and infrastructure funds' September 30, 2026 holdings reports via funder.co.il), weighted by the book's weights. Updated every night. Not investment advice.</p>
+  <p class="sm-note" style="margin-top:var(--cds-gap-md)">Fund prices from funder.co.il (mutual funds publish one price a day, a day after the market; the TA-125 benchmark is taken on the same dates). The book is treated as rebalanced back to the committee's weights every day (weekly before mid-December 2025), so its return each day is the weighted average of the funds' returns, using the weights in force that day. Holdings are tracked through: IBI TA-125 (5112628), Harel TA-35 (5130661), Harel TA-90 (5130638), MTF TA-SME60 (5118997), Tachlit TTF Index Banks Israel (5131925, INDX's banks index), Harel TA-Defense (5141775) and Tachlit TTF Index Israel essential infrastructure &amp; construction (5140975). Alony Hetz and Energix are held as shares (TASE closing prices adjusted for dividends and splits; no fee). Largest companies look through each fund to its index (TASE index composition as of December 18, 2026; the banks and infrastructure funds' September 30, 2026 holdings reports via funder.co.il), weighted by the book's weights. Updated every night. Not investment advice.</p>
 </div>
 </section>
 
@@ -2472,7 +2472,9 @@ dash.calc('fstats', {
     ['sme60', 'MTF tracker TA-SME60', 10, 5118997, 0.50, 'TA-SME60'],
     ['banks', 'Tachlit TTF Index Banks Israel', 5, 5131925, 0.20, 'Banks (INDX Banks Israel)'],
     ['defense', 'Harel tracker TA-Defense', 5, 5141775, 0.35, 'TA-Defense'],
-    ['infra', 'Tachlit TTF Israel essential infrastructure & construction', 5, 5140975, 0.40, 'Infrastructure & construction']
+    ['infra', 'Tachlit TTF Israel essential infrastructure & construction', 5, 5140975, 0.40, 'Infrastructure & construction'],
+    ['alhe', 'Alony Hetz', 0, 'ALHE', null, 'Alony Hetz (stock)'],
+    ['enrg', 'Energix', 0, 'ENRG', null, 'Energix (stock)']
   ];
   const ok = () => IDS.every((id) => dash.data(id).status === 'ok');
   // investment committee decisions: each date's weights apply from the next price day on, never back in time
@@ -2523,7 +2525,7 @@ dash.calc('fstats', {
     const bench = { ytd: (g('bench', i0, L) - 1) * 100, y1: bp(ymd(d3.utcYear.offset(lastD, -1))), y3: bp(ymd(d3.utcYear.offset(lastD, -3))) };
     const path = R.slice(i0).map((r, n) => ({ d: S.pd(r.date), book: val(i0 + n) * 100, bench: g('bench', i0, i0 + n) * 100 }));
     let pk = -Infinity, dd = 0; path.forEach((p) => { pk = Math.max(pk, p.book); dd = Math.min(dd, p.book / pk - 1); });
-    const fee = comps.reduce((s, c) => s + c.act / 100 * c.fee, 0);
+    const fee = comps.reduce((s, c) => s + c.act / 100 * (c.fee || 0), 0);
     const eps = []; let pkI = 0, trI = -1;
     for (let n = 1; n < path.length; n++) {
       if (path[n].book >= path[pkI].book) { if (trI >= 0) eps.push({ pk: pkI, tr: trI, rec: n }); pkI = n; trI = -1; }
@@ -2576,7 +2578,7 @@ dash.calc('fstats', {
     };
     const rows = c.comps.map((r, n) => ({ r, w: r.w, ytd: y.comps[n].ytd, mtd: r.ytd })).filter((x) => x.r.w > 0);
     if (alKey) rows.sort((a, b) => (alDir === 'asc' ? a[alKey] - b[alKey] : b[alKey] - a[alKey]));
-    rows.forEach(({ r, ytd, mtd }) => add([[r.idx], [r.fee.toFixed(2) + '%'], [r.w + '%'], [pc(ytd), cls(ytd)], [pc(mtd), cls(mtd)]]));
+    rows.forEach(({ r, ytd, mtd }) => add([[r.idx], [r.fee == null ? '—' : r.fee.toFixed(2) + '%'], [r.w + '%'], [pc(ytd), cls(ytd)], [pc(mtd), cls(mtd)]]));
     add([['Book'], [c.fee.toFixed(2) + '%'], ['100%'], [pc(y.ytd), cls(y.ytd)], [pc(c.ytd), cls(c.ytd)]], true);
     add([['Benchmark: TA-125 index'], [''], [''], [pc(y.bench.ytd), cls(y.bench.ytd)], [pc(c.bench.ytd), cls(c.bench.ytd)]]);
   });

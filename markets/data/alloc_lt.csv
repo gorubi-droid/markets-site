@@ -148,3 +148,7 @@ il,banks,stock,Mizrahi Tefahot,MZTF,23.56
 il,banks,stock,Bank Leumi,LUMI,23.30
 il,banks,stock,Discount Bank,DSCT,17.99
 il,banks,stock,First International Bank,FIBI,11.50
+il,alhe,sector,Real estate,,100.00
+il,alhe,stock,Alony Hetz,ALHE,100.00
+il,enrg,sector,Energy infrastructure,,100.00
+il,enrg,stock,Energix,ENRG,100.00
