@@ -90,7 +90,6 @@ il,sme60,sector,Consumer,,11.13
 il,sme60,sector,Insurance,,2.43
 il,sme60,sector,Other,,13.02
 il,sme60,sector,Oil & gas,,0.85
-il,banks,sector,Banks,,100.00
 il,defense,sector,Defense,,100.00
 il,infra,sector,Energy infrastructure,,25.51
 il,infra,sector,Oil & gas,,11.48
@@ -143,8 +142,9 @@ il,infra,stock,Energix,ENRG,2.70
 il,infra,stock,Generation Capital,GNRS,2.59
 il,infra,stock,Paz Energy,PAZ,2.25
 il,infra,stock,Keystone Infra,KSTN,2.05
-il,banks,stock,Bank Leumi,LUMI,21.49
-il,banks,stock,Bank Hapoalim,POLI,20.54
-il,banks,stock,Mizrahi Tefahot,MZTF,19.57
-il,banks,stock,First International Bank,FIBI,19.22
-il,banks,stock,Discount Bank,DSCT,19.17
+il,banks,sector,Banks,,100.00
+il,banks,stock,Bank Hapoalim,POLI,23.64
+il,banks,stock,Mizrahi Tefahot,MZTF,23.56
+il,banks,stock,Bank Leumi,LUMI,23.30
+il,banks,stock,Discount Bank,DSCT,17.99
+il,banks,stock,First International Bank,FIBI,11.50
