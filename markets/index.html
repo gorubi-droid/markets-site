@@ -36,7 +36,7 @@ html,body{margin:0;background:#faf9f7;color:var(--color-fg);font-family:var(--fo
 .ss-upd{color:var(--color-fg-muted)}
 @media print{.ss-bar,.ss-foot{display:none}}
 </style>
-<script>window.DASH_SITE={build:"20261219081400",files:{"cpi": "cpi.csv", "credit": "credit.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilfunds": "il_equity_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv", "tase_sectop": "tase_sector_top10.csv"}};</script>
+<script>window.DASH_SITE={build:"20261219081547",files:{"cpi": "cpi.csv", "credit": "credit.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilfunds": "il_equity_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv", "tase_sectop": "tase_sector_top10.csv"}};</script>
 <script>/* Stand-in for the Claude Data viewer's `dash` API, for the static site.
    Datasets are the CSV files in ./data, listed in window.DASH_SITE.files. */
 (function () {
@@ -625,8 +625,8 @@ table.ta-top td.ta-listed{color:var(--color-fg-muted);font-size:var(--cds-font-s
     <p class="sm-note">Price returns as of the December 18 close. Insurers gained about two and a half times as much as the TA-35; defense stocks gave back part of their earlier rally (+13.4% this month).</p>
     <div class="sm-chart" id="ta-sec-chart" data-draw="ta_secchart" data-source="tase_idx" style="min-height:300px"></div>
     <div class="sm-tablewrap" style="margin-top:var(--cds-gap-lg)">
-      <table class="sm-table" id="ta-sec-table" data-source="tase_idx tase_sectop" data-row-key="code">
-        <thead><tr><th data-field="index">Index</th><th data-field="close">Close</th><th data-field="mtd">Month to date</th><th data-field="ytd">YTD</th><th data-field="pe">P/E</th><th data-field="d1">Day</th><th>Stocks</th></tr></thead>
+      <table class="sm-table fd-table" id="ta-sec-table" data-source="tase_idx tase_sectop" data-row-key="code">
+        <thead><tr><th data-field="index"><button type="button" class="fd-sort" data-key="index">Index</button></th><th data-field="mtd"><button type="button" class="fd-sort" data-key="mtd">Month to date</button></th><th data-field="ytd" aria-sort="descending"><button type="button" class="fd-sort" data-key="ytd">YTD</button></th><th data-field="pe"><button type="button" class="fd-sort" data-key="pe">P/E</button></th><th data-field="d1"><button type="button" class="fd-sort" data-key="d1">Day</button></th><th>Stocks</th></tr></thead>
         <tbody data-draw="ta_rows"></tbody>
       </table>
     </div>
@@ -2010,20 +2010,34 @@ dash.calc('tstats', {
 
   const errRow = (tb, n, st) => { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = n; td.textContent = st === 'error' || st === 'missing' ? 'Could not load this data.' : '—'; tr.appendChild(td); tb.appendChild(tr); };
   const taOpen = new Set();
+  let taKey = 'ytd', taDir = 'desc';
+  document.querySelectorAll('#ta-sec-table thead').forEach((th0) => th0.addEventListener('click', (ev) => {
+    const b = ev.target.closest('.fd-sort'); if (!b) return;
+    const k = b.dataset.key;
+    if (k === taKey) taDir = taDir === 'desc' ? 'asc' : 'desc'; else { taKey = k; taDir = k === 'index' || k === 'pe' ? 'asc' : 'desc'; }
+    th0.querySelectorAll('th').forEach((th) => { const bb = th.querySelector('.fd-sort'); if (bb && bb.dataset.key === taKey) th.setAttribute('aria-sort', taDir === 'asc' ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort'); });
+    dash.draw('ta_rows');
+  }));
+  const taSort = (rows) => rows.slice().sort((a, b) => {
+    if (taKey === 'index') return taDir === 'asc' ? a.index.localeCompare(b.index) : b.index.localeCompare(a.index);
+    const va = a[taKey] == null || a[taKey] === '' ? null : +a[taKey], vb = b[taKey] == null || b[taKey] === '' ? null : +b[taKey];
+    if (va == null && vb == null) return 0; if (va == null) return 1; if (vb == null) return -1;
+    return taDir === 'asc' ? va - vb : vb - va;
+  });
   dash.draw('ta_rows', (tb) => {
     tb.replaceChildren();
     const d = dash.data('tase_idx');
-    if (d.status !== 'ok') { errRow(tb, 7, d.status); return; }
+    if (d.status !== 'ok') { errRow(tb, 6, d.status); return; }
     const tt = dash.data('tase_sectop');
     const top = tt.status === 'ok' ? d3.group(tt.data, (r) => r.code) : new Map();
-    const broad = d.data.filter((r) => r.group === 'broad'), sec = d.data.filter((r) => r.group === 'sector').sort((a, b) => +b.ytd - +a.ytd);
+    const broad = taSort(d.data.filter((r) => r.group === 'broad')), sec = taSort(d.data.filter((r) => r.group === 'sector'));
     for (const r of broad.concat(sec)) {
       const tr = document.createElement('tr');
       const pe = r.pe != null && r.pe !== '' ? (+r.pe).toFixed(1) + 'x' : (r.pe_note ? r.pe_note + '*' : '—');
-      [r.index, d3.format(',.2f')(+r.close), pc2(r.mtd), pc2(r.ytd), pe, pc2(r.d1)].forEach((c, i) => {
+      [r.index, pc2(r.mtd), pc2(r.ytd), pe, pc2(r.d1)].forEach((c, i) => {
         const td = document.createElement('td'); td.textContent = c;
-        if (i === 4 && r.pe_asof && r.pe_asof !== r.asof) td.title = 'P/E as of ' + r.pe_asof;
-        if (i >= 2 && i !== 4) { const n = +[r.mtd, r.ytd, 0, r.d1][i - 2]; td.className = n > 0 ? 'sm-good' : n < 0 ? 'sm-bad' : ''; }
+        if (i === 3 && r.pe_asof && r.pe_asof !== r.asof) td.title = 'P/E as of ' + r.pe_asof;
+        if (i >= 1 && i !== 3) { const n = +[r.mtd, r.ytd, 0, r.d1][i - 1]; td.className = n > 0 ? 'sm-good' : n < 0 ? 'sm-bad' : ''; }
         if (i === 0 && r.group === 'broad') td.style.fontWeight = 'var(--cds-font-weight-medium)';
         tr.appendChild(td);
       });
@@ -2041,7 +2055,7 @@ dash.calc('tstats', {
       tb.appendChild(tr);
       if (r.group === 'sector' && list && taOpen.has(r.code)) {
         const dr = document.createElement('tr'); dr.className = 'sec-detail';
-        const dc = document.createElement('td'); dc.colSpan = 7;
+        const dc = document.createElement('td'); dc.colSpan = 6;
         const box = document.createElement('div'); box.className = 'sec-box';
         const ti = document.createElement('div'); ti.className = 'sec-box-title';
         ti.textContent = 'Largest stocks in ' + r.index + ' · weight in the index · return this year';
