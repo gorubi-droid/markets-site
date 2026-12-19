@@ -36,7 +36,7 @@ html,body{margin:0;background:#faf9f7;color:var(--color-fg);font-family:var(--fo
 .ss-upd{color:var(--color-fg-muted)}
 @media print{.ss-bar,.ss-foot{display:none}}
 </style>
-<script>window.DASH_SITE={build:"20261219191411",files:{"cpi": "cpi.csv", "credit": "credit.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilfunds": "il_equity_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv", "tase_sectop": "tase_sector_top10.csv", "fhold": "fund_holdings.csv", "alloc_lt": "alloc_lt.csv", "alloc_il": "alloc_il.csv", "alloc_comm": "alloc_comm.csv"}};</script>
+<script>window.DASH_SITE={build:"20261219191654",files:{"cpi": "cpi.csv", "credit": "credit.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilfunds": "il_equity_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv", "tase_sectop": "tase_sector_top10.csv", "fhold": "fund_holdings.csv", "alloc_lt": "alloc_lt.csv", "alloc_il": "alloc_il.csv", "alloc_comm": "alloc_comm.csv"}};</script>
 <script>/* Stand-in for the Claude Data viewer's `dash` API, for the static site.
    Datasets are the CSV files in ./data, listed in window.DASH_SITE.files. */
 (function () {
@@ -316,6 +316,7 @@ table.ta-top td.ta-listed{color:var(--color-fg-muted);font-size:var(--cds-font-s
 .al-h3{margin-top:var(--cds-gap-md);font-size:0.95em;font-weight:var(--cds-font-weight-medium)}
 .al-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--cds-gap-lg);margin-top:var(--cds-gap-md)}
 tr.al-total td{font-weight:var(--cds-font-weight-medium);border-top:1px solid var(--color-border-line)}
+table.al-cm td,table.al-cm th{font-size:var(--cds-font-size-caption, 12px)}
 </style>
 
 <nav class="dtabs" role="tablist" aria-label="Dashboard sections">
@@ -790,7 +791,7 @@ tr.al-total td{font-weight:var(--cds-font-weight-medium);border-top:1px solid va
     </div>
     <h3 class="al-h3">Investment committee decisions</h3>
     <div class="sm-tablewrap">
-      <table class="sm-table">
+      <table class="sm-table al-cm">
         <thead><tr><th style="text-align:left">Committee date</th><th style="text-align:left">Change</th></tr></thead>
         <tbody data-draw="al_il_cm" data-source="alloc_comm"></tbody>
       </table>
