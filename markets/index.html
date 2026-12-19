@@ -36,7 +36,7 @@ html,body{margin:0;background:#faf9f7;color:var(--color-fg);font-family:var(--fo
 .ss-upd{color:var(--color-fg-muted)}
 @media print{.ss-bar,.ss-foot{display:none}}
 </style>
-<script>window.DASH_SITE={build:"20261219175325",files:{"cpi": "cpi.csv", "credit": "credit.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilfunds": "il_equity_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv", "tase_sectop": "tase_sector_top10.csv", "fhold": "fund_holdings.csv", "alloc_lt": "alloc_lt.csv", "alloc_il": "alloc_il.csv", "alloc_comm": "alloc_comm.csv"}};</script>
+<script>window.DASH_SITE={build:"20261219181054",files:{"cpi": "cpi.csv", "credit": "credit.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilfunds": "il_equity_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv", "tase_sectop": "tase_sector_top10.csv", "fhold": "fund_holdings.csv", "alloc_lt": "alloc_lt.csv", "alloc_il": "alloc_il.csv", "alloc_comm": "alloc_comm.csv"}};</script>
 <script>/* Stand-in for the Claude Data viewer's `dash` API, for the static site.
    Datasets are the CSV files in ./data, listed in window.DASH_SITE.files. */
 (function () {
@@ -791,7 +791,7 @@ tr.al-total td{font-weight:var(--cds-font-weight-medium);border-top:1px solid va
     <h3 class="al-h3">Investment committee decisions</h3>
     <div class="sm-tablewrap">
       <table class="sm-table">
-        <thead><tr><th style="text-align:left">Committee date</th><th style="text-align:left">Weights decided</th><th style="text-align:left">Change</th></tr></thead>
+        <thead><tr><th style="text-align:left">Committee date</th><th style="text-align:left">Change</th></tr></thead>
         <tbody data-draw="al_il_cm" data-source="alloc_comm"></tbody>
       </table>
     </div>
@@ -2610,16 +2610,16 @@ dash.calc('fstats', {
   });
   dash.draw('al_il_cm', (tb) => {
     tb.replaceChildren();
-    if (dash.data('alloc_comm').status !== 'ok') { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 3; td.textContent = '—'; tr.appendChild(td); tb.appendChild(tr); return; }
+    if (dash.data('alloc_comm').status !== 'ok') { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 2; td.textContent = '—'; tr.appendChild(td); tb.appendChild(tr); return; }
     const LAB = Object.fromEntries(COMPS.map((c) => [c[0], c[5]]));
     const cm = committees();
     cm.slice().reverse().forEach((c) => {
       const i = cm.indexOf(c), prev = i > 0 ? cm[i - 1].w : null;
       const keys = Array.from(new Set(Object.keys(c.w).concat(prev ? Object.keys(prev) : [])));
       const wTxt = keys.filter((k) => c.w[k] > 0).map((k) => LAB[k] + ' ' + c.w[k] + '%').join(' · ');
-      const ch = prev ? keys.filter((k) => (c.w[k] || 0) !== (prev[k] || 0)).map((k) => LAB[k] + ' ' + (prev[k] || 0) + '% → ' + (c.w[k] || 0) + '%').join(' · ') : (c.note || 'Starting weights');
+      const ch = prev ? keys.filter((k) => (c.w[k] || 0) !== (prev[k] || 0)).map((k) => LAB[k] + ' ' + (prev[k] || 0) + '% → ' + (c.w[k] || 0) + '%').join(' · ') : 'Starting weights: ' + wTxt;
       const tr = document.createElement('tr');
-      [d3.utcFormat('%b %-d, %Y')(S.pd(c.date)), wTxt, ch + (prev && c.note ? ' (' + c.note + ')' : '')].forEach((t) => { const td = document.createElement('td'); td.textContent = t; td.style.textAlign = 'left'; td.style.whiteSpace = 'normal'; tr.appendChild(td); });
+      [d3.utcFormat('%b %-d, %Y')(S.pd(c.date)), ch].forEach((t) => { const td = document.createElement('td'); td.textContent = t; td.style.textAlign = 'left'; td.style.whiteSpace = 'normal'; tr.appendChild(td); });
       tb.appendChild(tr);
     });
   });
