@@ -36,7 +36,7 @@ html,body{margin:0;background:#faf9f7;color:var(--color-fg);font-family:var(--fo
 .ss-upd{color:var(--color-fg-muted)}
 @media print{.ss-bar,.ss-foot{display:none}}
 </style>
-<script>window.DASH_SITE={build:"20261219090034",files:{"cpi": "cpi.csv", "credit": "credit.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilfunds": "il_equity_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv", "tase_sectop": "tase_sector_top10.csv", "fhold": "fund_holdings.csv"}};</script>
+<script>window.DASH_SITE={build:"20261219090553",files:{"cpi": "cpi.csv", "credit": "credit.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilfunds": "il_equity_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv", "tase_sectop": "tase_sector_top10.csv", "fhold": "fund_holdings.csv"}};</script>
 <script>/* Stand-in for the Claude Data viewer's `dash` API, for the static site.
    Datasets are the CSV files in ./data, listed in window.DASH_SITE.files. */
 (function () {
@@ -764,7 +764,7 @@ table.ta-top td.ta-listed{color:var(--color-fg-muted);font-size:var(--cds-font-s
         <tbody data-draw="f2rows_fi"></tbody>
       </table>
     </div>
-    <p class="sm-note" style="margin-top:var(--cds-gap-xs)">Equity exposure: every fund that holds stocks; fixed income is split into high yield (bonds rated below investment grade: UBAM, Barings senior secured, Nomura US, Storm Nordic, and the iShares iBonds 2027–2030 term high-yield ETFs, which hold bonds to a set maturity year) and investment grade (Algebris: subordinated bank and insurance bonds, which sit near the investment-grade line). Fee = yearly expense ratio (TER). Returns in US dollars, from each fund's own US-dollar prices (US ETFs: Yahoo Finance adjusted closes; London-listed UCITS ETFs: justETF; mutual funds: their published prices via Yahoo Finance and Morningstar), so no currency conversion. Worst drop = largest fall from a closing high during 2026. 3 years = cumulative total return over the last three years. Updated every night after the US close. Not investment advice.</p>
+    <p class="sm-note" style="margin-top:var(--cds-gap-xs)">Equity exposure: every fund that holds stocks; fixed income is split into high yield (Algebris subordinated bank and insurance bonds, UBAM, Barings senior secured, Nomura US, Storm Nordic, and the iShares iBonds 2027–2030 term high-yield ETFs, which hold bonds to a set maturity year) and investment grade (shown once the list has such a fund). Fee = yearly expense ratio (TER). Returns in US dollars, from each fund's own US-dollar prices (US ETFs: Yahoo Finance adjusted closes; London-listed UCITS ETFs: justETF; mutual funds: their published prices via Yahoo Finance and Morningstar), so no currency conversion. Worst drop = largest fall from a closing high during 2026. 3 years = cumulative total return over the last three years. Updated every night after the US close. Not investment advice.</p>
   </section>
 </div>
 </section>
@@ -2352,7 +2352,7 @@ dash.calc('fstats', {
   const S = window.SM;
   const pc = (v) => v === '' || v == null ? '—' : (+v > 0 ? '+' : +v < 0 ? '−' : '') + Math.abs(+v).toFixed(1) + '%';
   const isFI = (r) => /bond|credit/i.test((r.focus || '') + ' ' + (r.name || ''));
-  const isHY = (r) => isFI(r) && /high.yield/i.test((r.focus || '') + ' ' + (r.name || ''));
+  const isHY = (r) => isFI(r) && /high.yield|subordinated/i.test((r.focus || '') + ' ' + (r.name || ''));
   let f2Key = null, f2Dir = 'desc';
   const f2Text = ['name', 'focus'], f2Asc = ['ter'];
   ['f2-table', 'f2-hy-table', 'f2-fi-table'].forEach((id) => document.getElementById(id).querySelector('thead').addEventListener('click', (ev) => {
@@ -2376,6 +2376,7 @@ dash.calc('fstats', {
     tb.replaceChildren();
     const d0 = dash.data('flist');
     const d = d0.status === 'ok' ? { status: 'ok', data: f2Sort(d0.data.filter((r) => r.ticker !== 'XERS').filter(keep)) } : d0;
+    if (name === 'f2rows_fi') { const hide = d.status === 'ok' && d.data.length === 0; document.getElementById('f2-ig-title').hidden = hide; tb.closest('.sm-tablewrap').hidden = hide; }
     if (d.status !== 'ok') { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 7; td.textContent = d.status === 'error' || d.status === 'missing' ? 'Could not load this data.' : '—'; tr.appendChild(td); tb.appendChild(tr); return; }
     for (const r of d.data) {
       const tr = document.createElement('tr');
