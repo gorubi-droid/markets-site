@@ -77,48 +77,6 @@ il,ta35,stock,Bezeq,BEZQ,2.62
 il,ta35,stock,OPC Energy,OPCE,2.54
 il,ta35,stock,Clal Insurance,CLIS,2.51
 il,ta90,sector,Banks,,1.81
-us,spy,sector,Real estate,,1.87
-us,spy,sector,Consumer discretionary,,9.95
-us,spy,sector,Materials,,1.62
-us,spy,sector,Consumer staples,,5.13
-us,spy,sector,Technology,,35.79
-us,spy,sector,Communication services,,9.21
-us,spy,sector,Financials,,12.45
-us,spy,sector,Utilities,,2.15
-us,spy,sector,Industrials,,7.79
-us,spy,sector,Energy,,3.56
-us,spy,sector,Health care,,10.47
-us,spy,stock,Apple,AAPL,8.15
-us,spy,stock,NVIDIA,NVDA,5.82
-us,spy,stock,Microsoft,MSFT,5.71
-us,spy,stock,Amazon,AMZN,4.01
-us,spy,stock,Alphabet A,GOOGL,2.73
-us,spy,stock,Broadcom,AVGO,2.43
-us,spy,stock,Meta Platforms,META,2.20
-us,spy,stock,Alphabet C,GOOG,2.19
-us,spy,stock,Tesla,TSLA,1.84
-us,spy,stock,Eli Lilly,LLY,1.76
-us,acwi,sector,Real estate,,1.54
-us,acwi,sector,Consumer discretionary,,9.09
-us,acwi,sector,Materials,,3.30
-us,acwi,sector,Consumer staples,,5.22
-us,acwi,sector,Technology,,29.99
-us,acwi,sector,Communication services,,7.62
-us,acwi,sector,Financials,,16.87
-us,acwi,sector,Utilities,,2.50
-us,acwi,sector,Industrials,,10.01
-us,acwi,sector,Energy,,4.15
-us,acwi,sector,Health care,,9.70
-us,acwi,stock,Apple,AAPL,5.29
-us,acwi,stock,NVIDIA,NVDA,3.58
-us,acwi,stock,Microsoft,MSFT,3.52
-us,acwi,stock,Amazon,AMZN,2.57
-us,acwi,stock,Alphabet A,GOOGL,1.78
-us,acwi,stock,TSMC,2330.TW,1.75
-us,acwi,stock,Broadcom,AVGO,1.51
-us,acwi,stock,Meta Platforms,META,1.43
-us,acwi,stock,Alphabet C,GOOG,1.40
-us,acwi,stock,Tesla,TSLA,1.22
 il,ta125,sector,Construction,,1.05
 il,ta90,sector,Construction,,2.02
 il,ta35,sector,Construction,,0.82
@@ -155,11 +113,6 @@ il,sme60,stock,Perion Network,PERI,2.59
 il,sme60,stock,Libra,LBRA,2.43
 il,sme60,stock,Mediterranean Towers,MDTR,2.31
 il,sme60,stock,Ashdod Refinery,ARF,2.27
-il,banks,stock,Bank Leumi,LUMI,34.69
-il,banks,stock,Bank Hapoalim,POLI,33.16
-il,banks,stock,Discount Bank,DSCT,14.91
-il,banks,stock,Mizrahi Tefahot,MZTF,12.92
-il,banks,stock,First International Bank,FIBI,4.33
 il,defense,stock,TAT Technologies,TATT,14.26
 il,defense,stock,Elbit Systems,ESLT,11.97
 il,defense,stock,Next Vision,NXSN,11.19
@@ -190,3 +143,8 @@ il,infra,stock,Energix,ENRG,2.70
 il,infra,stock,Generation Capital,GNRS,2.59
 il,infra,stock,Paz Energy,PAZ,2.25
 il,infra,stock,Keystone Infra,KSTN,2.05
+il,banks,stock,Bank Leumi,LUMI,21.49
+il,banks,stock,Bank Hapoalim,POLI,20.54
+il,banks,stock,Mizrahi Tefahot,MZTF,19.57
+il,banks,stock,First International Bank,FIBI,19.22
+il,banks,stock,Discount Bank,DSCT,19.17
