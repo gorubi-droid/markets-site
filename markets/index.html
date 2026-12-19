@@ -30,15 +30,15 @@ html,body{margin:0;background:#faf9f7;color:var(--color-fg);font-family:var(--fo
 .ss-bar a{color:var(--color-fg-muted);text-decoration:none}
 .ss-bar a:hover{color:var(--color-fg)}
 .ss-home{font-weight:600;color:var(--color-fg)!important}
-.ss-brand{display:flex;align-items:center;margin-right:12px}.ss-brand img{height:34px;width:auto;display:block}
 .ss-foot{max-width:1180px;margin:0 auto;padding:0 var(--dash-gutter) 40px;color:var(--color-fg-muted);font-size:12.5px}
 .ss-sources summary{cursor:pointer;font-weight:600;color:var(--color-fg)}
 .ss-sources ul{padding-left:18px}
 .ss-sources li{margin:4px 0}
 .ss-upd{color:var(--color-fg-muted)}
 @media print{.ss-bar,.ss-foot{display:none}}
+.ss-brand{display:flex;align-items:center;margin-right:12px}.ss-brand img{height:34px;width:auto;display:block}
 </style>
-<script>window.DASH_SITE={build:"20261219192214",files:{"cpi": "cpi.csv", "credit": "credit.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilfunds": "il_equity_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv", "tase_sectop": "tase_sector_top10.csv", "fhold": "fund_holdings.csv", "alloc_lt": "alloc_lt.csv", "alloc_il": "alloc_il.csv", "alloc_comm": "alloc_comm.csv"}};</script>
+<script>window.DASH_SITE={build:"20261219193605",files:{"cpi": "cpi.csv", "credit": "credit.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilfunds": "il_equity_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv", "tase_sectop": "tase_sector_top10.csv", "fhold": "fund_holdings.csv", "alloc_lt": "alloc_lt.csv", "alloc_il": "alloc_il.csv", "alloc_comm": "alloc_comm.csv"}};</script>
 <script>/* Stand-in for the Claude Data viewer's `dash` API, for the static site.
    Datasets are the CSV files in ./data, listed in window.DASH_SITE.files. */
 (function () {
@@ -2552,8 +2552,8 @@ dash.calc('fstats', {
     const c = calc(), y = calc(YSTART), asof = d3.utcFormat('%b %-d, %Y')(c.lastD), ex = c.ytd - c.bench.ytd, ey = y.ytd - y.bench.ytd;
     const P = y.path, n1 = P.length - 1, dB = (P[n1].book / P[n1 - 1].book - 1) * 100, dT = (P[n1].bench / P[n1 - 1].bench - 1) * 100;
     tile(el, 'Book, daily change', pc(dB, 2), cls(dB), 'TA-125 ' + pc(dT, 2) + ' · ' + d3.utcFormat('%b %-d')(P[n1].d) + ' vs ' + d3.utcFormat('%b %-d')(P[n1 - 1].d));
-    tile(el, 'Book, year to date', pc(y.ytd), cls(y.ytd), 'TA-125 ' + pc(y.bench.ytd) + ' · book ' + (ey >= 0 ? 'ahead by ' : 'behind by ') + Math.abs(ey).toFixed(1) + ' pts');
     tile(el, 'Book, month to date', pc(c.ytd), cls(c.ytd), 'TA-125 ' + pc(c.bench.ytd) + ' · fund prices as of ' + asof);
+    tile(el, 'Book, year to date', pc(y.ytd), cls(y.ytd), 'TA-125 ' + pc(y.bench.ytd) + ' · book ' + (ey >= 0 ? 'ahead by ' : 'behind by ') + Math.abs(ey).toFixed(1) + ' pts');
     tile(el, 'Worst drop this year', pc(y.dd), y.dd < 0 ? 'sm-bad' : '', 'From a high, book value');
     tile(el, 'Book fee', c.fee.toFixed(2) + '%', '', 'Weighted yearly management fee of the funds');
     const lc = c.CM[c.CM.length - 1];
