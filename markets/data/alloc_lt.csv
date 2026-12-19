@@ -1,0 +1,121 @@
+book,sleeve,kind,name,symbol,weight
+il,ta125,sector,Defense,,8.53
+il,ta125,sector,Biomed,,5.20
+il,ta125,sector,Banks,,18.52
+il,ta125,sector,Insurance,,11.53
+il,ta125,sector,Energy infrastructure,,12.40
+il,ta125,sector,Technology,,13.80
+il,ta125,sector,Telecom & IT,,4.48
+il,ta125,sector,Real estate,,10.59
+il,ta125,sector,Oil & gas,,4.05
+il,ta125,sector,Other,,8.23
+il,ta125,sector,Consumer,,2.67
+il,ta125,stock,Elbit Systems,ESLT,6.10
+il,ta125,stock,Teva,TEVA,5.11
+il,ta125,stock,Bank Leumi,LUMI,5.02
+il,ta125,stock,Bank Hapoalim,POLI,4.80
+il,ta125,stock,Phoenix,PHOE,4.27
+il,ta125,stock,Enlight Energy,ENLT,3.95
+il,ta125,stock,Tower Semiconductor,TSEM,3.91
+il,ta125,stock,Discount Bank,DSCT,3.86
+il,ta125,stock,Nova,NVMI,3.38
+il,ta125,stock,Palo Alto Networks,CYBR,3.35
+il,ta125,stock,Mizrahi Tefahot,MZTF,3.34
+il,ta125,stock,Harel,HARL,2.26
+il,ta125,stock,Bezeq,BEZQ,2.13
+il,ta125,stock,OPC Energy,OPCE,2.08
+il,ta125,stock,Clal Insurance,CLIS,2.05
+il,ta90,sector,Telecom & IT,,11.53
+il,ta90,sector,Energy infrastructure,,14.98
+il,ta90,sector,Defense,,2.94
+il,ta90,sector,Other,,22.53
+il,ta90,sector,Consumer,,8.95
+il,ta90,sector,Real estate,,25.61
+il,ta90,sector,Oil & gas,,6.06
+il,ta90,sector,Technology,,2.70
+il,ta90,sector,Insurance,,2.38
+il,ta90,sector,Biomed,,0.51
+il,ta90,stock,Matrix,MTRX,2.29
+il,ta90,stock,Energix,ENRG,2.25
+il,ta90,stock,Bet Shemesh Engines,BSEN,2.21
+il,ta90,stock,Fattal Holdings,FTAL,2.15
+il,ta90,stock,Max Stock,MAXO,2.12
+il,ta90,stock,Shikun & Binui,SKBN,2.11
+il,ta90,stock,Mivne,MVNE,2.10
+il,ta90,stock,Generation Capital,GNRS,2.10
+il,ta90,stock,Ratio,RATI,2.08
+il,ta90,stock,Nofar Energy,NOFR,2.08
+il,ta90,stock,Electra,ELTR,2.02
+il,ta90,stock,Reit 1,RIT1,1.99
+il,ta90,stock,Kenon,KEN,1.99
+il,ta90,stock,Partner,PTNR,1.98
+il,ta90,stock,Paz Energy,PAZ,1.98
+il,ta35,sector,Defense,,10.45
+il,ta35,sector,Biomed,,7.17
+il,ta35,sector,Banks,,24.00
+il,ta35,sector,Technology,,16.27
+il,ta35,sector,Insurance,,13.62
+il,ta35,sector,Energy infrastructure,,10.65
+il,ta35,sector,Telecom & IT,,2.62
+il,ta35,sector,Real estate,,6.08
+il,ta35,sector,Oil & gas,,3.62
+il,ta35,sector,Other,,4.64
+il,ta35,sector,Consumer,,0.88
+il,ta35,stock,Elbit Systems,ESLT,8.56
+il,ta35,stock,Teva,TEVA,7.17
+il,ta35,stock,Bank Leumi,LUMI,7.05
+il,ta35,stock,Bank Hapoalim,POLI,6.74
+il,ta35,stock,Tower Semiconductor,TSEM,5.49
+il,ta35,stock,Phoenix,PHOE,5.24
+il,ta35,stock,Enlight Energy,ENLT,4.84
+il,ta35,stock,Discount Bank,DSCT,4.74
+il,ta35,stock,Nova,NVMI,4.14
+il,ta35,stock,Mizrahi Tefahot,MZTF,4.10
+il,ta35,stock,Palo Alto Networks,CYBR,3.36
+il,ta35,stock,Harel,HARL,2.78
+il,ta35,stock,Bezeq,BEZQ,2.62
+il,ta35,stock,OPC Energy,OPCE,2.54
+il,ta35,stock,Clal Insurance,CLIS,2.51
+il,ta90,sector,Banks,,1.81
+us,spy,sector,Real estate,,1.87
+us,spy,sector,Consumer discretionary,,9.95
+us,spy,sector,Materials,,1.62
+us,spy,sector,Consumer staples,,5.13
+us,spy,sector,Technology,,35.79
+us,spy,sector,Communication services,,9.21
+us,spy,sector,Financials,,12.45
+us,spy,sector,Utilities,,2.15
+us,spy,sector,Industrials,,7.79
+us,spy,sector,Energy,,3.56
+us,spy,sector,Health care,,10.47
+us,spy,stock,Apple,AAPL,8.15
+us,spy,stock,NVIDIA,NVDA,5.82
+us,spy,stock,Microsoft,MSFT,5.71
+us,spy,stock,Amazon,AMZN,4.01
+us,spy,stock,Alphabet A,GOOGL,2.73
+us,spy,stock,Broadcom,AVGO,2.43
+us,spy,stock,Meta Platforms,META,2.20
+us,spy,stock,Alphabet C,GOOG,2.19
+us,spy,stock,Tesla,TSLA,1.84
+us,spy,stock,Eli Lilly,LLY,1.76
+us,acwi,sector,Real estate,,1.54
+us,acwi,sector,Consumer discretionary,,9.09
+us,acwi,sector,Materials,,3.30
+us,acwi,sector,Consumer staples,,5.22
+us,acwi,sector,Technology,,29.99
+us,acwi,sector,Communication services,,7.62
+us,acwi,sector,Financials,,16.87
+us,acwi,sector,Utilities,,2.50
+us,acwi,sector,Industrials,,10.01
+us,acwi,sector,Energy,,4.15
+us,acwi,sector,Health care,,9.70
+us,acwi,stock,Apple,AAPL,5.29
+us,acwi,stock,NVIDIA,NVDA,3.58
+us,acwi,stock,Microsoft,MSFT,3.52
+us,acwi,stock,Amazon,AMZN,2.57
+us,acwi,stock,Alphabet A,GOOGL,1.78
+us,acwi,stock,TSMC,2330.TW,1.75
+us,acwi,stock,Broadcom,AVGO,1.51
+us,acwi,stock,Meta Platforms,META,1.43
+us,acwi,stock,Alphabet C,GOOG,1.40
+us,acwi,stock,Tesla,TSLA,1.22

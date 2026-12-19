@@ -36,7 +36,7 @@ html,body{margin:0;background:#faf9f7;color:var(--color-fg);font-family:var(--fo
 .ss-upd{color:var(--color-fg-muted)}
 @media print{.ss-bar,.ss-foot{display:none}}
 </style>
-<script>window.DASH_SITE={build:"20261219090905",files:{"cpi": "cpi.csv", "credit": "credit.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilfunds": "il_equity_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv", "tase_sectop": "tase_sector_top10.csv", "fhold": "fund_holdings.csv"}};</script>
+<script>window.DASH_SITE={build:"20261219171120",files:{"cpi": "cpi.csv", "credit": "credit.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilfunds": "il_equity_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv", "tase_sectop": "tase_sector_top10.csv", "fhold": "fund_holdings.csv", "alloc_us": "alloc_us.csv", "alloc_lt": "alloc_lt.csv"}};</script>
 <script>/* Stand-in for the Claude Data viewer's `dash` API, for the static site.
    Datasets are the CSV files in ./data, listed in window.DASH_SITE.files. */
 (function () {
@@ -313,6 +313,9 @@ table.ta-top td.ta-listed{color:var(--color-fg-muted);font-size:var(--cds-font-s
 .mc-bottom p{margin:0}
 .mc details{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
 .mc details li{margin-bottom:var(--cds-gap-xs)}
+.al-h3{margin-top:var(--cds-gap-md);font-size:0.95em;font-weight:var(--cds-font-weight-medium)}
+.al-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--cds-gap-lg);margin-top:var(--cds-gap-md)}
+tr.al-total td{font-weight:var(--cds-font-weight-medium);border-top:1px solid var(--color-border-line)}
 </style>
 
 <nav class="dtabs" role="tablist" aria-label="Dashboard sections">
@@ -321,6 +324,7 @@ table.ta-top td.ta-listed{color:var(--color-fg-muted);font-size:var(--cds-font-s
   <button type="button" role="tab" id="tabbtn-funds" aria-controls="tab-funds" aria-selected="false" tabindex="-1">Israeli funds</button>
   <button type="button" role="tab" id="tabbtn-macro" aria-controls="tab-macro" aria-selected="false" tabindex="-1">US economy</button>
   <button type="button" role="tab" id="tabbtn-funds2" aria-controls="tab-funds2" aria-selected="false" tabindex="-1">Funds</button>
+  <button type="button" role="tab" id="tabbtn-alloc" aria-controls="tab-alloc" aria-selected="false" tabindex="-1">Asset allocation</button>
 </nav>
 
 <section id="tab-stocks" class="dash-tabpanel" role="tabpanel" aria-labelledby="tabbtn-stocks">
@@ -768,6 +772,69 @@ table.ta-top td.ta-listed{color:var(--color-fg-muted);font-size:var(--cds-font-s
   </section>
 </div>
 </section>
+<section id="tab-alloc" class="dash-tabpanel" role="tabpanel" aria-labelledby="tabbtn-alloc" hidden>
+<div class="sm" lang="en" data-read>
+  <header id="al-top">
+    <h1 class="sm-title">Asset allocation — the two equity books</h1>
+    <p class="sm-sub">The equity sleeves of Rubi's dollar and shekel models, held as two books: foreign equities (60% SPY · 40% ACWI) and Tel Aviv equities (50% TA-125 · 25% TA-90 · 25% TA-35). Each book starts the year at its target weights on December 31, 2025 and is held without rebalancing, so the weights drift with the market. Returns before management fees.</p>
+  </header>
+
+  <section class="sm-sec" id="al-us">
+    <h2>Foreign equity book</h2>
+    <p class="sm-note">Target 60% SPY (S&amp;P 500) · 40% ACWI (MSCI All Country World). Benchmark: ACWI. US dollars, total return with dividends.</p>
+    <div class="sm-grid" data-draw="al_us_tiles" data-source="alloc_us"></div>
+    <h3 class="al-h3">Holdings, weights and drift</h3>
+    <div class="sm-tablewrap">
+      <table class="sm-table fd-table al-table">
+        <thead><tr><th style="text-align:left">Holding</th><th>Target</th><th>Actual</th><th>Drift</th><th>Year to date</th><th>1 year</th><th>3 years</th><th>Contribution this year</th></tr></thead>
+        <tbody data-draw="al_us_rows" data-source="alloc_us"></tbody>
+      </table>
+    </div>
+    <p class="sm-ctitle">Book vs benchmark this year (Dec 31, 2025 = 100)</p>
+    <div class="sm-chart" data-draw="al_us_chart" data-source="alloc_us" style="min-height:240px"></div>
+    <div class="sm-rleg" data-draw="al_us_leg" data-source="alloc_us"></div>
+    <div class="al-two">
+      <div>
+        <p class="sm-ctitle">Sectors: book (bars) vs ACWI (black tick)</p>
+        <div class="sm-chart" data-draw="al_us_sec" data-source="alloc_us alloc_lt" style="min-height:300px"></div>
+      </div>
+      <div>
+        <p class="sm-ctitle">Largest companies in the book</p>
+        <div class="sm-tablewrap"><table class="sm-table al-top"><thead><tr><th style="text-align:left">Company</th><th>Weight in book</th></tr></thead><tbody data-draw="al_us_top" data-source="alloc_us alloc_lt"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sm-sec" id="al-il">
+    <h2>Tel Aviv equity book</h2>
+    <p class="sm-note">Target 50% TA-125 · 25% TA-90 · 25% TA-35. Benchmark: TA-125. Shekels, index price returns (dividends not included).</p>
+    <div class="sm-grid" data-draw="al_il_tiles" data-source="tase_daily tase_hist"></div>
+    <h3 class="al-h3">Holdings, weights and drift</h3>
+    <div class="sm-tablewrap">
+      <table class="sm-table fd-table al-table">
+        <thead><tr><th style="text-align:left">Holding</th><th>Target</th><th>Actual</th><th>Drift</th><th>Year to date</th><th>1 year</th><th>3 years</th><th>Contribution this year</th></tr></thead>
+        <tbody data-draw="al_il_rows" data-source="tase_daily tase_hist"></tbody>
+      </table>
+    </div>
+    <p class="sm-ctitle">Book vs benchmark this year (Dec 31, 2025 = 100)</p>
+    <div class="sm-chart" data-draw="al_il_chart" data-source="tase_daily tase_hist" style="min-height:240px"></div>
+    <div class="sm-rleg" data-draw="al_il_leg" data-source="tase_daily"></div>
+    <div class="al-two">
+      <div>
+        <p class="sm-ctitle">Sectors: book (bars) vs TA-125 (black tick)</p>
+        <div class="sm-chart" data-draw="al_il_sec" data-source="tase_daily tase_hist alloc_lt" style="min-height:300px"></div>
+      </div>
+      <div>
+        <p class="sm-ctitle">Largest companies in the book</p>
+        <div class="sm-tablewrap"><table class="sm-table al-top"><thead><tr><th style="text-align:left">Company</th><th>Weight in book</th></tr></thead><tbody data-draw="al_il_top" data-source="tase_daily tase_hist alloc_lt"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <p class="sm-note" style="margin-top:var(--cds-gap-md)">Actual weight = each holding's target weight grown by its own return since December 31, 2025, divided by the book's value. Drift = actual minus target, in percentage points; a holding more than 5 points away from target is flagged for rebalancing. Contribution = target weight × the holding's return this year; the contributions add up to the book's return. 1 year and 3 years assume the book was at target weights at the start of each period (cumulative). Sectors and largest companies look through each index to its holdings, using the current index weights (TASE index composition as of December 18, 2026, sectors from TASE sector-index membership; SPY and ACWI fund profiles from Yahoo Finance), weighted by the book's actual weights; for Tel Aviv, "Other" is stocks in no TASE sector index (non-bank financials, ICL, El Al and others). Updated every night. Not investment advice.</p>
+</div>
+</section>
+
 
 
 
@@ -2402,9 +2469,158 @@ dash.calc('fstats', {
 
 })();</script>
 
+<script>(function(){
+
+(function () {
+  const S = window.SM;
+  const BAND = 5;
+  const pc = (v, d) => v == null || isNaN(v) ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d == null ? 1 : d) + '%';
+  const pp = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + ' pts';
+  const cls = (v) => v > 0 ? 'sm-good' : v < 0 ? 'sm-bad' : '';
+  const ymd = d3.utcFormat('%Y-%m-%d');
+  const BOOKS = {
+    us: { ids: ['alloc_us'], comps: [['spy', 'SPY · S&P 500', 60], ['acwi', 'ACWI · world stocks', 40]], bench: 'acwi', benchLab: 'ACWI', ccy: 'USD',
+      rows: () => dash.data('alloc_us').data.slice().sort((a, b) => (a.date < b.date ? -1 : 1)) },
+    il: { ids: ['tase_daily', 'tase_hist'], comps: [['ta125', 'TA-125', 50], ['ta90', 'TA-90 · mid caps', 25], ['ta35', 'TA-35', 25]], bench: 'ta125', benchLab: 'TA-125', ccy: 'ILS',
+      rows: () => {
+        const daily = dash.data('tase_daily').data;
+        const first = daily.reduce((a, r) => (r.date < a ? r.date : a), '9999');
+        return dash.data('tase_hist').data.filter((r) => r.date < first).concat(daily).sort((a, b) => (a.date < b.date ? -1 : 1));
+      } }
+  };
+  const ok = (ids) => ids.every((id) => dash.data(id).status === 'ok');
+  function calc(b) {
+    const B = BOOKS[b], R = B.rows();
+    const at = (d) => { let k = -1; R.forEach((r, i) => { if (r.date <= d) k = i; }); return k; };
+    const L = R.length - 1, last = R[L].date, lastD = S.pd(last);
+    const i0 = at('2025-12-31');
+    const i1 = at(ymd(d3.utcYear.offset(lastD, -1))), i3 = at(ymd(d3.utcYear.offset(lastD, -3)));
+    const g = (k, from, to) => +R[to][k] / +R[from][k];
+    const val = (t) => B.comps.reduce((s, [k, , w]) => s + w / 100 * g(k, i0, t), 0);
+    const per = (from) => from < 0 ? null : (B.comps.reduce((s, [k, , w]) => s + w / 100 * g(k, from, L), 0) - 1) * 100;
+    const V = val(L);
+    const comps = B.comps.map(([k, lab, w]) => {
+      const act = w * g(k, i0, L) / V;
+      return { k, lab, w, act, drift: act - w, ytd: (g(k, i0, L) - 1) * 100, y1: i1 < 0 ? null : (g(k, i1, L) - 1) * 100, y3: i3 < 0 ? null : (g(k, i3, L) - 1) * 100, contrib: w * (g(k, i0, L) - 1) };
+    });
+    const bench = { ytd: (g(B.bench, i0, L) - 1) * 100, y1: i1 < 0 ? null : (g(B.bench, i1, L) - 1) * 100, y3: i3 < 0 ? null : (g(B.bench, i3, L) - 1) * 100 };
+    const path = R.slice(i0).map((r, j) => ({ d: S.pd(r.date), book: val(i0 + j) * 100, bench: g(B.bench, i0, i0 + j) * 100 }));
+    let pk = -Infinity, dd = 0; path.forEach((p) => { pk = Math.max(pk, p.book); dd = Math.min(dd, p.book / pk - 1); });
+    return { B, last, lastD, comps, ytd: (V - 1) * 100, y1: per(i1), y3: per(i3), bench, path, dd: dd * 100 };
+  }
+  function tile(el, label, value, valCls, foot) {
+    const d = document.createElement('div'); d.className = 'sm-tile';
+    const a = document.createElement('span'); a.className = 'sm-label'; a.textContent = label;
+    const v = document.createElement('span'); v.className = 'sm-val ' + (valCls || ''); v.textContent = value;
+    const f = document.createElement('span'); f.className = 'sm-foot'; f.textContent = foot || '';
+    d.append(a, v, f); el.appendChild(d);
+  }
+  ['us', 'il'].forEach((b) => {
+    const B = BOOKS[b];
+    dash.draw('al_' + b + '_tiles', (el) => {
+      el.replaceChildren();
+      if (!S.guard(el, B.ids)) return;
+      const c = calc(b), asof = d3.utcFormat('%b %-d, %Y')(c.lastD);
+      const ex = c.ytd - c.bench.ytd;
+      tile(el, 'Book, year to date', pc(c.ytd), cls(c.ytd), 'As of ' + asof);
+      tile(el, B.benchLab + ' (benchmark), year to date', pc(c.bench.ytd), cls(c.bench.ytd), 'Book ' + (ex >= 0 ? 'ahead by ' : 'behind by ') + Math.abs(ex).toFixed(1) + ' pts');
+      tile(el, 'Book, 1 year', pc(c.y1), cls(c.y1), B.benchLab + ' ' + pc(c.bench.y1));
+      tile(el, 'Book, 3 years', pc(c.y3), cls(c.y3), B.benchLab + ' ' + pc(c.bench.y3) + ' (cumulative)');
+      tile(el, 'Worst drop this year', pc(c.dd), 'sm-bad', 'From a closing high, book value');
+      const worst = c.comps.slice().sort((a, z) => Math.abs(z.drift) - Math.abs(a.drift))[0];
+      const off = Math.abs(worst.drift) > BAND;
+      tile(el, 'Largest drift from target', pp(worst.drift), off ? 'sm-bad' : '', worst.lab.split(' · ')[0] + ' ' + worst.act.toFixed(1) + '% vs ' + worst.w + '% target · ' + (off ? 'outside ±' + BAND + ' pts: rebalance' : 'within ±' + BAND + ' pts'));
+    });
+    dash.draw('al_' + b + '_rows', (tb) => {
+      tb.replaceChildren();
+      if (!ok(B.ids)) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 8; td.textContent = B.ids.some((id) => ['error', 'missing'].includes(dash.data(id).status)) ? 'Could not load this data.' : '—'; tr.appendChild(td); tb.appendChild(tr); return; }
+      const c = calc(b);
+      const add = (cells, total) => {
+        const tr = document.createElement('tr'); if (total) tr.className = 'al-total';
+        cells.forEach(([t, k], i) => { const td = document.createElement('td'); td.textContent = t; if (i === 0) td.style.textAlign = 'left'; if (k) td.className = k; tr.appendChild(td); });
+        tb.appendChild(tr);
+      };
+      c.comps.forEach((r) => add([[r.lab], [r.w.toFixed(0) + '%'], [r.act.toFixed(1) + '%'], [pp(r.drift), Math.abs(r.drift) > BAND ? 'sm-bad' : ''], [pc(r.ytd), cls(r.ytd)], [pc(r.y1), cls(r.y1)], [pc(r.y3), cls(r.y3)], [pp(r.contrib), cls(r.contrib)]]));
+      add([['Book'], ['100%'], ['100%'], [''], [pc(c.ytd), cls(c.ytd)], [pc(c.y1), cls(c.y1)], [pc(c.y3), cls(c.y3)], [pp(c.ytd), cls(c.ytd)]], true);
+      add([['Benchmark: ' + B.benchLab], [''], [''], [''], [pc(c.bench.ytd), cls(c.bench.ytd)], [pc(c.bench.y1), cls(c.bench.y1)], [pc(c.bench.y3), cls(c.bench.y3)], ['']]);
+    });
+    dash.draw('al_' + b + '_chart', (el) => {
+      el.replaceChildren();
+      if (!S.guard(el, B.ids)) return;
+      const c = calc(b), data = c.path;
+      const W = el.clientWidth || 600, H = 240, m = { t: 12, r: W < 480 ? 46 : 64, b: 24, l: 40 };
+      const x = d3.scaleUtc().domain(d3.extent(data, (p) => p.d)).range([m.l, W - m.r]);
+      const y = d3.scaleLinear().domain(d3.extent(data.flatMap((p) => [p.book, p.bench]))).nice().range([H - m.b, m.t]);
+      const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Book value vs ' + B.benchLab + ' since December 31, 2025');
+      svg.append('g').attr('class', 'sm-gridl').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)));
+      svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 420 ? 4 : 7).tickFormat(d3.utcFormat('%b')).tickSizeOuter(0));
+      svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(100)).attr('y2', y(100)).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
+      const ser = [['book', 'Book', 0, 2.2], ['bench', B.benchLab, 1, 1.6]];
+      const last = data[data.length - 1];
+      const labs = ser.map(([k, , c2]) => ({ k, c2, y: y(last[k]) })).sort((a, z) => a.y - z.y);
+      if (labs[1].y - labs[0].y < 13) labs[1].y = labs[0].y + 13;
+      ser.forEach(([k, , c2, sw]) => svg.append('path').datum(data).attr('fill', 'none').style('stroke', dash.colors[c2]).attr('stroke-width', sw).attr('d', d3.line().x((p) => x(p.d)).y((p) => y(p[k]))));
+      labs.forEach((l) => svg.append('text').attr('x', W - m.r + 6).attr('y', l.y + 4).style('fill', dash.colors[l.c2]).text(S.sgn(last[l.k] - 100, 1) + '%'));
+      const t = S.tip(el);
+      const guide = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)').attr('visibility', 'hidden');
+      const bis = d3.bisector((p) => p.d).center;
+      svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+        .on('pointermove', (ev) => {
+          const p = data[bis(data, x.invert(d3.pointer(ev)[0]))];
+          guide.attr('x1', x(p.d)).attr('x2', x(p.d)).attr('visibility', 'visible');
+          t.show(ev, [d3.utcFormat('%b %-d, %Y')(p.d), 'Book: ' + S.sgn(p.book - 100, 1) + '%', B.benchLab + ': ' + S.sgn(p.bench - 100, 1) + '%']);
+        })
+        .on('pointerleave', () => { t.hide(); guide.attr('visibility', 'hidden'); });
+    });
+    dash.draw('al_' + b + '_leg', (el) => {
+      el.replaceChildren();
+      if (!ok(B.ids)) return;
+      [['Book', 0], [B.benchLab + ' (benchmark)', 1]].forEach(([lab, c2]) => { const s = document.createElement('span'); const i = document.createElement('i'); i.style.background = dash.colors[c2]; s.append(i, lab); el.appendChild(s); });
+    });
+    const lt = (c, kind) => {
+      const rows = dash.data('alloc_lt').data.filter((r) => r.book === b && r.kind === kind);
+      const acc = new Map();
+      c.comps.forEach((cp) => rows.filter((r) => r.sleeve === cp.k).forEach((r) => {
+        const key = kind === 'stock' ? (r.symbol === 'GOOG' ? 'GOOGL' : r.symbol) : r.name;
+        const o = acc.get(key) || { name: kind === 'stock' && (r.symbol === 'GOOG' || r.symbol === 'GOOGL') ? 'Alphabet (A and C)' : r.name, w: 0, bw: 0 };
+        o.w += cp.act / 100 * +r.weight; acc.set(key, o);
+      }));
+      rows.filter((r) => r.sleeve === B.bench).forEach((r) => { const key = kind === 'stock' ? (r.symbol === 'GOOG' ? 'GOOGL' : r.symbol) : r.name; const o = acc.get(key); if (o) o.bw += +r.weight; });
+      return Array.from(acc.values()).sort((a, z) => z.w - a.w);
+    };
+    dash.draw('al_' + b + '_sec', (el) => {
+      el.replaceChildren();
+      if (!S.guard(el, B.ids.concat(['alloc_lt']))) return;
+      const data = lt(calc(b), 'sector');
+      const W = el.clientWidth || 420, bh = 18, gap = 8, lw = Math.min(170, W * 0.42), H = data.length * (bh + gap) + 10;
+      const x = d3.scaleLinear().domain([0, d3.max(data, (d) => Math.max(d.w, d.bw))]).nice().range([lw + 6, W - 52]);
+      const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Sector weights of the book vs ' + B.benchLab);
+      const t = S.tip(el);
+      const gg = svg.selectAll('g.r').data(data).join('g').attr('class', 'r').attr('transform', (_, i) => `translate(0,${i * (bh + gap)})`);
+      gg.append('text').attr('x', lw).attr('y', bh / 2 + 4).attr('text-anchor', 'end').text((d) => d.name);
+      gg.append('rect').attr('x', x(0)).attr('width', (d) => x(d.w) - x(0)).attr('y', 0).attr('height', bh).style('fill', dash.colors[0])
+        .on('pointermove', (ev, d) => t.show(ev, [d.name, 'Book ' + d.w.toFixed(1) + '% · ' + B.benchLab + ' ' + d.bw.toFixed(1) + '%', 'Difference ' + pp(d.w - d.bw)])).on('pointerleave', () => t.hide());
+      gg.append('line').attr('x1', (d) => x(d.bw)).attr('x2', (d) => x(d.bw)).attr('y1', -3).attr('y2', bh + 3).style('stroke', 'var(--color-fg)').attr('stroke-width', 2);
+      gg.append('text').attr('x', (d) => Math.max(x(d.w), x(d.bw)) + 5).attr('y', bh / 2 + 4).text((d) => d.w.toFixed(1) + '%');
+    });
+    dash.draw('al_' + b + '_top', (tb) => {
+      tb.replaceChildren();
+      if (!ok(B.ids.concat(['alloc_lt']))) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 2; td.textContent = '—'; tr.appendChild(td); tb.appendChild(tr); return; }
+      lt(calc(b), 'stock').slice(0, 10).forEach((r) => {
+        const tr = document.createElement('tr');
+        const a = document.createElement('td'); a.style.textAlign = 'left'; a.textContent = r.name;
+        const v = document.createElement('td'); v.textContent = r.w.toFixed(1) + '%';
+        tr.append(a, v); tb.appendChild(tr);
+      });
+    });
+  });
+})();
+
+})();</script>
+
 
 </div>
-<footer class="ss-foot"><details class="ss-sources" id="site-sources"><summary>Sources and data files</summary><ul><li><b>Bank of Israel exchange rates</b> — Bank of Israel daily representative rates in shekels for the US dollar, euro, 100 yen, pound, Canadian dollar, Swedish krona and Swiss franc: month-ends of 2026 and the latest day (Dec 18). The page calculates the US Dollar Index (DXY) from them. <span class="ss-upd">Updated Dec 18, 2026 22:51 UTC</span> <a href="data/fxrates.csv">CSV</a></li><li><b>Corporate bond spreads and 5-year Treasury yield</b> — ICE BofA US High Yield (hy) and US Corporate investment-grade (ig) option-adjusted spreads over Treasuries, and the 5-year Treasury yield (ust5), in percent: month-ends since December 2024 and the latest day, Dec 17 2026 (FRED BAMLH0A0HYM2, BAMLC0A0CM; 5-year from the US Treasury daily par yield curve, FRED DGS5 not yet posted). <span class="ss-upd">Updated Dec 18, 2026 22:51 UTC</span> <a href="data/credit.csv">CSV</a></li><li><b>CPI inflation, 12-month change</b> — Headline and core CPI year-over-year by month, from BLS releases; BLS published no 12-month figure for October 2026. <span class="ss-upd">Updated Dec 10, 2026 23:05 UTC</span> <a href="data/cpi.csv">CSV</a></li><li><b>Earnings season, estimate revisions and ratings</b> — Q3 2026 surprise rates, Q4 2026 estimate revisions, guidance and growth estimates with 5- and 10-year averages, and analyst ratings, from FactSet Earnings Insight of December 11, 2026 (Q3 surprise rates from the December 4 edition). <span class="ss-upd">Updated Dec 12, 2026 08:45 UTC</span> <a href="data/earnings.csv">CSV</a></li><li><b>Equity exposure model, monthly history</b> — The eight-signal equity exposure model sampled at each month-end from December 31, 2025: each signal&#x27;s score (+1, 0, -1), total score, exposure (Sell 50% / Hold 75% / Buy 100%), verdict, the SPY total-return level at that month-end (dividends included, from the global model page) and the 3-month T-bill rate (FRED DTB3, average of the following month) used for the uninvested part. December 2025 to November 2026 were reconstructed on December 12, 2026 from FactSet (forward P/E, quarterly estimate revisions), FRED (S&amp;P 500, VIX, 10-year TIPS, ICE BofA high-yield spread, 5-year Treasury) and dated equal-weight vs cap-weight comparisons; the note column says where a reading was not published. The 10-year P/E average is interpolated from 18.8 (Jan) to 19.1 (Dec). One row is added after each month-end close. <span class="ss-upd">Updated Dec 12, 2026 16:05 UTC</span> <a href="data/expo_hist.csv">CSV</a></li><li><b>Fed funds target upper bound</b> — Month-end upper bound of the federal funds target range, from FOMC decisions; December 2026 reflects the Dec 9 hike. <span class="ss-upd">Updated Dec 9, 2026 22:58 UTC</span> <a href="data/fed.csv">CSV</a></li><li><b>Forward P/E path, last 2 years</b> — S&amp;P 500 forward 12-month P/E from FactSet&#x27;s weekly Earnings Insight reports since December 2024, about one point a month (dated by the data date, the day before publication), with estimated 2026 earnings growth where noted. The page derives the expected stock return (100 ÷ P/E) from it. <span class="ss-upd">Updated Dec 12, 2026 08:45 UTC</span> <a href="data/fpe.csv">CSV</a></li><li><b>Funds list: fees and returns</b> — Rubi&#x27;s list of 20 funds <span class="ss-upd">Updated Dec 19, 2026 09:00 UTC</span> <a href="data/funds_list.csv">CSV</a></li><li><b>Israeli equity mutual funds</b> — 109 actively managed Israeli equity mutual funds (funder.co.il categories Large &amp; Mid Cap, All Cap, Small Cap) plus the MTF TA-125 tracker (fund 5109889) as benchmark (type &#x27;benchmark&#x27;). Columns: ytd, r1, r3, r5 = cumulative returns (%) over the year to date, 1, 3 and 5 years; vol3 = annualized volatility of daily returns over 3 years (or since launch); mdd3, mdd5 = largest peak-to-trough drop (%) over 3 and 5 years; fee and load = management and loading fee (%); size = assets in ₪ millions; years = fund age. Returns, volatility and drops calculated from each fund&#x27;s daily prices on funder.co.il to Dec 16, 2026 (some funds Dec 15); fees, size and YTD from funder&#x27;s fund list. <span class="ss-upd">Updated Dec 17, 2026 22:50 UTC</span> <a href="data/il_equity_funds.csv">CSV</a></li><li><b>Israeli rates, inflation and TA-35 mix</b> — Bank of Israel policy rate (Nov 23, 2026 decision), November CPI (Central Bureau of Statistics, Dec 15), the 10-year shekel government bond yield (Dec 17, Trading Economics; single source), TASE&#x27;s split of the TA-35 into high-tech, financials and the rest (Dec 16), and the Israeli market P/E and P/B from BlackRock&#x27;s iShares MSCI Israel ETF (Dec 17, 2026; prior = Dec 19, 2025). <span class="ss-upd">Updated Dec 18, 2026 22:51 UTC</span> <a href="data/il_macro.csv">CSV</a></li><li><b>Largest holdings of each Israeli equity fund</b> — Each fund&#x27;s 10 largest holdings by % of the fund, from its holdings report for Sep 30, 2026, as published on funder.co.il. <span class="ss-upd">Updated Dec 19, 2026 08:40 UTC</span> <a href="data/fund_holdings.csv">CSV</a></li><li><b>Largest stocks in each Tel Aviv sector index</b> — Up to 10 largest holdings of each TASE sector index by index weight, with each stock&#x27;s 2026 return adjusted for dividends and splits. <span class="ss-upd">Updated Dec 19, 2026 08:15 UTC</span> <a href="data/tase_sector_top10.csv">CSV</a></li><li><b>Latest US macro indicators</b> — Latest readings and prior values from official releases (BEA, BLS, Census, ISM, Fed, Freddie Mac, UMich, NAR, NAHB, S&amp;P Case-Shiller); December final UMich sentiment (Dec 18), November housing starts and permits (Census Dec 17), November retail sales (Census Dec 16), November CPI (Dec 10), November existing-home sales (NAR Dec 9), December NAHB (Dec 16), Fed decision of Dec 9, Treasury yields as of Dec 17 (US Treasury) and mortgage rates of Dec 17, 2026. <span class="ss-upd">Updated Dec 18, 2026 22:51 UTC</span> <a href="data/indicators.csv">CSV</a></li><li><b>Major index returns, YTD</b> — Year-to-date price returns at the Dec 18, 2026 close: S&amp;P 500, Dow, Nasdaq Composite and Russell 2000 from closing levels in two market reports against 2025 year-end closes (AP report not reachable); Nasdaq-100 by its ETF QQQ (StatMuse close 677.83; single source, ChartRow not yet updated); equal-weight S&amp;P 500 by its ETF RSP (StatMuse close 214.99 vs 191.56 at 2025 year-end; single source). <span class="ss-upd">Updated Dec 18, 2026 22:51 UTC</span> <a href="data/indices.csv">CSV</a></li><li><b>Oil, shekel and real yield</b> — wti: EIA WTI spot price at month-ends and the latest day, Dec 15 (FRED DCOILWTICO). wti_fut: NYMEX front-month (January 2027) WTI settlement at end-2025 and the latest day, Dec 18, from closing market reports (Rigzone, EnergyNow). ils: Bank of Israel representative USD/ILS rate (Dec 18). real10: 10-year TIPS yield, end-2025 (FRED DFII10) and Dec 17 (US Treasury daily real yield curve; FRED not yet posted). <span class="ss-upd">Updated Dec 18, 2026 22:51 UTC</span> <a href="data/markets.csv">CSV</a></li><li><b>Real GDP growth by quarter</b> — Quarterly real GDP growth (SAAR), latest BEA vintage as published on FRED (series A191RL1Q225SBEA), Nov 25, 2026. <span class="ss-upd">Updated Dec 6, 2026 20:40 UTC</span> <a href="data/gdp.csv">CSV</a></li><li><b>S&amp;P 500 daily closes, 2026</b> — Daily S&amp;P 500 closes from the December 31, 2025 close to the latest US trading day, from FRED (series SP500); the Dec 17 and Dec 18, 2026 closes are from closing market reports until FRED posts them. <span class="ss-upd">Updated Dec 18, 2026 22:51 UTC</span> <a href="data/spx_daily.csv">CSV</a></li><li><b>S&amp;P 500 month-end closes</b> — S&amp;P 500 closes at the end of 2025, each month of 2026, and December 18, 2026 (closing market reports; AP report not reachable, FRED not yet posted). <span class="ss-upd">Updated Dec 18, 2026 22:51 UTC</span> <a href="data/spx.csv">CSV</a></li><li><b>S&amp;P 500 sector returns</b> — Price returns of the 11 S&amp;P 500 sectors at the Dec 18, 2026 close (Quantisnow): last 3 months (63 trading sessions, column qtd), YTD and 1 year; checked against the index: sector YTD returns weighted by start-of-year weight come to about +7.5% vs +6.7% for the S&amp;P 500. Forward P/E for all sectors from MacroMicro (early Dec 2026), and each sector&#x27;s weight in the S&amp;P 500 (% of index market value) as of Nov 30, 2026 from Schwab Center for Financial Research, cross-checked with the S&amp;P Dow Jones Indices U.S. Sector Dashboard of Nov 30, 2026 (all within 0.4 points). <span class="ss-upd">Updated Dec 18, 2026 22:51 UTC</span> <a href="data/sectors.csv">CSV</a></li><li><b>Tel Aviv headline and sector indices</b> — Closing level, daily, month-to-date and year-to-date price change (%) of TASE headline indices (TA-35, TA-125, TA-90, TA-SME60, TA-125 equal weight) and sector indices, as published by the Tel Aviv Stock Exchange for Dec 18, 2026. &#x27;code&#x27; is TASE&#x27;s index number; base_2025 is the Dec 31, 2025 close and base_month the previous month-end close. pe = trailing P/E from TheMarker Finance (pe_asof its date); pe_note &#x27;n/m&#x27; where Palo Alto Networks makes the P/E meaningless (TA-35, TA-125, Technology). <span class="ss-upd">Updated Dec 19, 2026 08:20 UTC</span> <a href="data/tase_indices.csv">CSV</a></li><li><b>Tel Aviv index closes, Dec 2023 – Dec 2025</b> — TA-35, TA-125 and TA-90 closes from Dec 17, 2023 to Dec 30, 2025 (last trading day of each week, daily from Dec 16, 2025), from the Tel Aviv Stock Exchange&#x27;s end-of-day history. Joined to tase_daily for the 1-year and 3-year views of the trend chart. <span class="ss-upd">Updated Dec 16, 2026 19:10 UTC</span> <a href="data/tase_hist.csv">CSV</a></li><li><b>Tel Aviv index daily closes</b> — Daily closing levels of the TA-35, TA-125 and TA-90 from the December 31, 2025 close to the latest Tel Aviv trading day (Dec 18, 2026), from the Tel Aviv Stock Exchange&#x27;s end-of-day history. <span class="ss-upd">Updated Dec 18, 2026 22:45 UTC</span> <a href="data/tase_daily.csv">CSV</a></li><li><b>Ten largest TA-35 stocks</b> — Weight in the TA-35 (%) and market value (millions of shekels; full company value for dual-listed stocks) of the index&#x27;s ten largest members, from TASE&#x27;s index composition page for Dec 16, 2026. <span class="ss-upd">Updated Dec 16, 2026 17:40 UTC</span> <a href="data/ta35_weights.csv">CSV</a></li><li><b>Top 10 stocks in each S&amp;P 500 sector</b> — The ten largest holdings of each Select Sector SPDR ETF (XLK, XLF, XLV, ...) and their weight in that ETF, from StockAnalysis, holdings last updated Dec 15, 2026. <span class="ss-upd">Updated Dec 17, 2026 19:05 UTC</span> <a href="data/sector_top10.csv">CSV</a></li><li><b>Upcoming US data releases</b> — Scheduled US data releases for the rest of December 2026 and early January 2027 (BEA, BLS, ISM, UMich calendars). <span class="ss-upd">Updated Dec 18, 2026 22:51 UTC</span> <a href="data/events.csv">CSV</a></li><li><b>US housing trends, 2026</b> — 2026 housing series from FRED (Census starts and new-home sales, NAR existing-home sales, Freddie Mac weekly mortgage rates), plus NAR/Census median prices, S&amp;P Case-Shiller and NAHB. <span class="ss-upd">Updated Dec 17, 2026 22:53 UTC</span> <a href="data/housing_trends.csv">CSV</a></li><li><b>Valuation, earnings and volatility</b> — Forward and trailing P/E with averages, CAPE, earnings growth estimates, target price, VIX and the record close. <span class="ss-upd">Updated Dec 18, 2026 22:51 UTC</span> <a href="data/valuation.csv">CSV</a></li></ul></details><p>For information only, not investment advice. Figures are end-of-day and may be revised.</p></footer>
+<footer class="ss-foot"><details class="ss-sources" id="site-sources"><summary>Sources and data files</summary><ul><li><b>Bank of Israel exchange rates</b> — Bank of Israel daily representative rates in shekels for the US dollar, euro, 100 yen, pound, Canadian dollar, Swedish krona and Swiss franc: month-ends of 2026 and the latest day (Dec 18). The page calculates the US Dollar Index (DXY) from them. <span class="ss-upd">Updated Dec 18, 2026 22:51 UTC</span> <a href="data/fxrates.csv">CSV</a></li><li><b>Corporate bond spreads and 5-year Treasury yield</b> — ICE BofA US High Yield (hy) and US Corporate investment-grade (ig) option-adjusted spreads over Treasuries, and the 5-year Treasury yield (ust5), in percent: month-ends since December 2024 and the latest day, Dec 17 2026 (FRED BAMLH0A0HYM2, BAMLC0A0CM; 5-year from the US Treasury daily par yield curve, FRED DGS5 not yet posted). <span class="ss-upd">Updated Dec 18, 2026 22:51 UTC</span> <a href="data/credit.csv">CSV</a></li><li><b>CPI inflation, 12-month change</b> — Headline and core CPI year-over-year by month, from BLS releases; BLS published no 12-month figure for October 2026. <span class="ss-upd">Updated Dec 10, 2026 23:05 UTC</span> <a href="data/cpi.csv">CSV</a></li><li><b>Earnings season, estimate revisions and ratings</b> — Q3 2026 surprise rates, Q4 2026 estimate revisions, guidance and growth estimates with 5- and 10-year averages, and analyst ratings, from FactSet Earnings Insight of December 11, 2026 (Q3 surprise rates from the December 4 edition). <span class="ss-upd">Updated Dec 12, 2026 08:45 UTC</span> <a href="data/earnings.csv">CSV</a></li><li><b>Equity exposure model, monthly history</b> — The eight-signal equity exposure model sampled at each month-end from December 31, 2025: each signal&#x27;s score (+1, 0, -1), total score, exposure (Sell 50% / Hold 75% / Buy 100%), verdict, the SPY total-return level at that month-end (dividends included, from the global model page) and the 3-month T-bill rate (FRED DTB3, average of the following month) used for the uninvested part. December 2025 to November 2026 were reconstructed on December 12, 2026 from FactSet (forward P/E, quarterly estimate revisions), FRED (S&amp;P 500, VIX, 10-year TIPS, ICE BofA high-yield spread, 5-year Treasury) and dated equal-weight vs cap-weight comparisons; the note column says where a reading was not published. The 10-year P/E average is interpolated from 18.8 (Jan) to 19.1 (Dec). One row is added after each month-end close. <span class="ss-upd">Updated Dec 12, 2026 16:05 UTC</span> <a href="data/expo_hist.csv">CSV</a></li><li><b>Fed funds target upper bound</b> — Month-end upper bound of the federal funds target range, from FOMC decisions; December 2026 reflects the Dec 9 hike. <span class="ss-upd">Updated Dec 9, 2026 22:58 UTC</span> <a href="data/fed.csv">CSV</a></li><li><b>Forward P/E path, last 2 years</b> — S&amp;P 500 forward 12-month P/E from FactSet&#x27;s weekly Earnings Insight reports since December 2024, about one point a month (dated by the data date, the day before publication), with estimated 2026 earnings growth where noted. The page derives the expected stock return (100 ÷ P/E) from it. <span class="ss-upd">Updated Dec 12, 2026 08:45 UTC</span> <a href="data/fpe.csv">CSV</a></li><li><b>Funds list: fees and returns</b> — Rubi&#x27;s list of 20 funds <span class="ss-upd">Updated Dec 19, 2026 09:00 UTC</span> <a href="data/funds_list.csv">CSV</a></li><li><b>Israeli equity mutual funds</b> — 109 actively managed Israeli equity mutual funds (funder.co.il categories Large &amp; Mid Cap, All Cap, Small Cap) plus the MTF TA-125 tracker (fund 5109889) as benchmark (type &#x27;benchmark&#x27;). Columns: ytd, r1, r3, r5 = cumulative returns (%) over the year to date, 1, 3 and 5 years; vol3 = annualized volatility of daily returns over 3 years (or since launch); mdd3, mdd5 = largest peak-to-trough drop (%) over 3 and 5 years; fee and load = management and loading fee (%); size = assets in ₪ millions; years = fund age. Returns, volatility and drops calculated from each fund&#x27;s daily prices on funder.co.il to Dec 16, 2026 (some funds Dec 15); fees, size and YTD from funder&#x27;s fund list. <span class="ss-upd">Updated Dec 17, 2026 22:50 UTC</span> <a href="data/il_equity_funds.csv">CSV</a></li><li><b>Israeli rates, inflation and TA-35 mix</b> — Bank of Israel policy rate (Nov 23, 2026 decision), November CPI (Central Bureau of Statistics, Dec 15), the 10-year shekel government bond yield (Dec 17, Trading Economics; single source), TASE&#x27;s split of the TA-35 into high-tech, financials and the rest (Dec 16), and the Israeli market P/E and P/B from BlackRock&#x27;s iShares MSCI Israel ETF (Dec 17, 2026; prior = Dec 19, 2025). <span class="ss-upd">Updated Dec 18, 2026 22:51 UTC</span> <a href="data/il_macro.csv">CSV</a></li><li><b>Largest holdings of each Israeli equity fund</b> — Each fund&#x27;s 10 largest holdings by % of the fund, from its holdings report for Sep 30, 2026, as published on funder.co.il. <span class="ss-upd">Updated Dec 19, 2026 08:40 UTC</span> <a href="data/fund_holdings.csv">CSV</a></li><li><b>Largest stocks in each Tel Aviv sector index</b> — Up to 10 largest holdings of each TASE sector index by index weight, with each stock&#x27;s 2026 return adjusted for dividends and splits. <span class="ss-upd">Updated Dec 19, 2026 08:15 UTC</span> <a href="data/tase_sector_top10.csv">CSV</a></li><li><b>Latest US macro indicators</b> — Latest readings and prior values from official releases (BEA, BLS, Census, ISM, Fed, Freddie Mac, UMich, NAR, NAHB, S&amp;P Case-Shiller); December final UMich sentiment (Dec 18), November housing starts and permits (Census Dec 17), November retail sales (Census Dec 16), November CPI (Dec 10), November existing-home sales (NAR Dec 9), December NAHB (Dec 16), Fed decision of Dec 9, Treasury yields as of Dec 17 (US Treasury) and mortgage rates of Dec 17, 2026. <span class="ss-upd">Updated Dec 18, 2026 22:51 UTC</span> <a href="data/indicators.csv">CSV</a></li><li><b>Look-through of the model equity sleeves</b> — Sector weights and largest holdings of each index in the two equity books. <span class="ss-upd">Updated Dec 19, 2026 17:30 UTC</span> <a href="data/alloc_lt.csv">CSV</a></li><li><b>Major index returns, YTD</b> — Year-to-date price returns at the Dec 18, 2026 close: S&amp;P 500, Dow, Nasdaq Composite and Russell 2000 from closing levels in two market reports against 2025 year-end closes (AP report not reachable); Nasdaq-100 by its ETF QQQ (StatMuse close 677.83; single source, ChartRow not yet updated); equal-weight S&amp;P 500 by its ETF RSP (StatMuse close 214.99 vs 191.56 at 2025 year-end; single source). <span class="ss-upd">Updated Dec 18, 2026 22:51 UTC</span> <a href="data/indices.csv">CSV</a></li><li><b>Oil, shekel and real yield</b> — wti: EIA WTI spot price at month-ends and the latest day, Dec 15 (FRED DCOILWTICO). wti_fut: NYMEX front-month (January 2027) WTI settlement at end-2025 and the latest day, Dec 18, from closing market reports (Rigzone, EnergyNow). ils: Bank of Israel representative USD/ILS rate (Dec 18). real10: 10-year TIPS yield, end-2025 (FRED DFII10) and Dec 17 (US Treasury daily real yield curve; FRED not yet posted). <span class="ss-upd">Updated Dec 18, 2026 22:51 UTC</span> <a href="data/markets.csv">CSV</a></li><li><b>Real GDP growth by quarter</b> — Quarterly real GDP growth (SAAR), latest BEA vintage as published on FRED (series A191RL1Q225SBEA), Nov 25, 2026. <span class="ss-upd">Updated Dec 6, 2026 20:40 UTC</span> <a href="data/gdp.csv">CSV</a></li><li><b>S&amp;P 500 daily closes, 2026</b> — Daily S&amp;P 500 closes from the December 31, 2025 close to the latest US trading day, from FRED (series SP500); the Dec 17 and Dec 18, 2026 closes are from closing market reports until FRED posts them. <span class="ss-upd">Updated Dec 18, 2026 22:51 UTC</span> <a href="data/spx_daily.csv">CSV</a></li><li><b>S&amp;P 500 month-end closes</b> — S&amp;P 500 closes at the end of 2025, each month of 2026, and December 18, 2026 (closing market reports; AP report not reachable, FRED not yet posted). <span class="ss-upd">Updated Dec 18, 2026 22:51 UTC</span> <a href="data/spx.csv">CSV</a></li><li><b>S&amp;P 500 sector returns</b> — Price returns of the 11 S&amp;P 500 sectors at the Dec 18, 2026 close (Quantisnow): last 3 months (63 trading sessions, column qtd), YTD and 1 year; checked against the index: sector YTD returns weighted by start-of-year weight come to about +7.5% vs +6.7% for the S&amp;P 500. Forward P/E for all sectors from MacroMicro (early Dec 2026), and each sector&#x27;s weight in the S&amp;P 500 (% of index market value) as of Nov 30, 2026 from Schwab Center for Financial Research, cross-checked with the S&amp;P Dow Jones Indices U.S. Sector Dashboard of Nov 30, 2026 (all within 0.4 points). <span class="ss-upd">Updated Dec 18, 2026 22:51 UTC</span> <a href="data/sectors.csv">CSV</a></li><li><b>SPY and ACWI daily total-return prices</b> — Dividend-adjusted daily closes of SPY and ACWI. <span class="ss-upd">Updated Dec 19, 2026 17:30 UTC</span> <a href="data/alloc_us.csv">CSV</a></li><li><b>Tel Aviv headline and sector indices</b> — Closing level, daily, month-to-date and year-to-date price change (%) of TASE headline indices (TA-35, TA-125, TA-90, TA-SME60, TA-125 equal weight) and sector indices, as published by the Tel Aviv Stock Exchange for Dec 18, 2026. &#x27;code&#x27; is TASE&#x27;s index number; base_2025 is the Dec 31, 2025 close and base_month the previous month-end close. pe = trailing P/E from TheMarker Finance (pe_asof its date); pe_note &#x27;n/m&#x27; where Palo Alto Networks makes the P/E meaningless (TA-35, TA-125, Technology). <span class="ss-upd">Updated Dec 19, 2026 08:20 UTC</span> <a href="data/tase_indices.csv">CSV</a></li><li><b>Tel Aviv index closes, Dec 2023 – Dec 2025</b> — TA-35, TA-125 and TA-90 closes from Dec 17, 2023 to Dec 30, 2025 (last trading day of each week, daily from Dec 16, 2025), from the Tel Aviv Stock Exchange&#x27;s end-of-day history. Joined to tase_daily for the 1-year and 3-year views of the trend chart. <span class="ss-upd">Updated Dec 16, 2026 19:10 UTC</span> <a href="data/tase_hist.csv">CSV</a></li><li><b>Tel Aviv index daily closes</b> — Daily closing levels of the TA-35, TA-125 and TA-90 from the December 31, 2025 close to the latest Tel Aviv trading day (Dec 18, 2026), from the Tel Aviv Stock Exchange&#x27;s end-of-day history. <span class="ss-upd">Updated Dec 18, 2026 22:45 UTC</span> <a href="data/tase_daily.csv">CSV</a></li><li><b>Ten largest TA-35 stocks</b> — Weight in the TA-35 (%) and market value (millions of shekels; full company value for dual-listed stocks) of the index&#x27;s ten largest members, from TASE&#x27;s index composition page for Dec 16, 2026. <span class="ss-upd">Updated Dec 16, 2026 17:40 UTC</span> <a href="data/ta35_weights.csv">CSV</a></li><li><b>Top 10 stocks in each S&amp;P 500 sector</b> — The ten largest holdings of each Select Sector SPDR ETF (XLK, XLF, XLV, ...) and their weight in that ETF, from StockAnalysis, holdings last updated Dec 15, 2026. <span class="ss-upd">Updated Dec 17, 2026 19:05 UTC</span> <a href="data/sector_top10.csv">CSV</a></li><li><b>Upcoming US data releases</b> — Scheduled US data releases for the rest of December 2026 and early January 2027 (BEA, BLS, ISM, UMich calendars). <span class="ss-upd">Updated Dec 18, 2026 22:51 UTC</span> <a href="data/events.csv">CSV</a></li><li><b>US housing trends, 2026</b> — 2026 housing series from FRED (Census starts and new-home sales, NAR existing-home sales, Freddie Mac weekly mortgage rates), plus NAR/Census median prices, S&amp;P Case-Shiller and NAHB. <span class="ss-upd">Updated Dec 17, 2026 22:53 UTC</span> <a href="data/housing_trends.csv">CSV</a></li><li><b>Valuation, earnings and volatility</b> — Forward and trailing P/E with averages, CAPE, earnings growth estimates, target price, VIX and the record close. <span class="ss-upd">Updated Dec 18, 2026 22:51 UTC</span> <a href="data/valuation.csv">CSV</a></li></ul></details><p>For information only, not investment advice. Figures are end-of-day and may be revised.</p></footer>
 <script>dash.__start();</script>
 </body>
 </html>
