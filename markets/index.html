@@ -36,7 +36,7 @@ html,body{margin:0;background:#faf9f7;color:var(--color-fg);font-family:var(--fo
 .ss-upd{color:var(--color-fg-muted)}
 @media print{.ss-bar,.ss-foot{display:none}}
 </style>
-<script>window.DASH_SITE={build:"20261219085922",files:{"cpi": "cpi.csv", "credit": "credit.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilfunds": "il_equity_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv", "tase_sectop": "tase_sector_top10.csv", "fhold": "fund_holdings.csv"}};</script>
+<script>window.DASH_SITE={build:"20261219090034",files:{"cpi": "cpi.csv", "credit": "credit.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilfunds": "il_equity_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv", "tase_sectop": "tase_sector_top10.csv", "fhold": "fund_holdings.csv"}};</script>
 <script>/* Stand-in for the Claude Data viewer's `dash` API, for the static site.
    Datasets are the CSV files in ./data, listed in window.DASH_SITE.files. */
 (function () {
@@ -750,13 +750,21 @@ table.ta-top td.ta-listed{color:var(--color-fg-muted);font-size:var(--cds-font-s
       </table>
     </div>
     <h2 id="f2-fi-title" style="margin-top:var(--cds-gap-lg)">Fixed income</h2>
+    <h3 id="f2-hy-title" style="margin-top:var(--cds-gap-md);font-size:0.95em;font-weight:var(--cds-font-weight-medium);color:var(--cds-text-secondary, inherit)">High yield</h3>
+    <div class="sm-tablewrap">
+      <table class="sm-table fd-table" id="f2-hy-table" data-source="flist" data-row-key="n">
+        <thead><tr><th data-field="name" style="text-align:left"><button type="button" class="fd-sort" data-key="name">Fund</button></th><th data-field="ter"><button type="button" class="fd-sort" data-key="ter">Fee</button></th><th data-field="ytd"><button type="button" class="fd-sort" data-key="ytd">Year to date</button></th><th data-field="r1"><button type="button" class="fd-sort" data-key="r1">1 year</button></th><th data-field="r3"><button type="button" class="fd-sort" data-key="r3">3 years</button></th><th data-field="worst_ytd"><button type="button" class="fd-sort" data-key="worst_ytd">Worst drop in 2026</button></th><th data-field="focus" style="text-align:left"><button type="button" class="fd-sort" data-key="focus">Invests in</button></th></tr></thead>
+        <tbody data-draw="f2rows_hy"></tbody>
+      </table>
+    </div>
+    <h3 id="f2-ig-title" style="margin-top:var(--cds-gap-md);font-size:0.95em;font-weight:var(--cds-font-weight-medium);color:var(--cds-text-secondary, inherit)">Investment grade</h3>
     <div class="sm-tablewrap">
       <table class="sm-table fd-table" id="f2-fi-table" data-source="flist" data-row-key="n">
         <thead><tr><th data-field="name" style="text-align:left"><button type="button" class="fd-sort" data-key="name">Fund</button></th><th data-field="ter"><button type="button" class="fd-sort" data-key="ter">Fee</button></th><th data-field="ytd"><button type="button" class="fd-sort" data-key="ytd">Year to date</button></th><th data-field="r1"><button type="button" class="fd-sort" data-key="r1">1 year</button></th><th data-field="r3"><button type="button" class="fd-sort" data-key="r3">3 years</button></th><th data-field="worst_ytd"><button type="button" class="fd-sort" data-key="worst_ytd">Worst drop in 2026</button></th><th data-field="focus" style="text-align:left"><button type="button" class="fd-sort" data-key="focus">Invests in</button></th></tr></thead>
         <tbody data-draw="f2rows_fi"></tbody>
       </table>
     </div>
-    <p class="sm-note" style="margin-top:var(--cds-gap-xs)">Equity exposure: every fund that holds stocks; fixed income: Algebris (bank and insurance bonds), and high-yield credit: UBAM, Barings (senior secured), Nomura (US), Storm (Nordic) and the iShares iBonds 2027–2030 term high-yield ETFs, which hold bonds to a set maturity year. Fee = yearly expense ratio (TER). Returns in US dollars, from each fund's own US-dollar prices (US ETFs: Yahoo Finance adjusted closes; London-listed UCITS ETFs: justETF; mutual funds: their published prices via Yahoo Finance and Morningstar), so no currency conversion. Worst drop = largest fall from a closing high during 2026. 3 years = cumulative total return over the last three years. Updated every night after the US close. Not investment advice.</p>
+    <p class="sm-note" style="margin-top:var(--cds-gap-xs)">Equity exposure: every fund that holds stocks; fixed income is split into high yield (bonds rated below investment grade: UBAM, Barings senior secured, Nomura US, Storm Nordic, and the iShares iBonds 2027–2030 term high-yield ETFs, which hold bonds to a set maturity year) and investment grade (Algebris: subordinated bank and insurance bonds, which sit near the investment-grade line). Fee = yearly expense ratio (TER). Returns in US dollars, from each fund's own US-dollar prices (US ETFs: Yahoo Finance adjusted closes; London-listed UCITS ETFs: justETF; mutual funds: their published prices via Yahoo Finance and Morningstar), so no currency conversion. Worst drop = largest fall from a closing high during 2026. 3 years = cumulative total return over the last three years. Updated every night after the US close. Not investment advice.</p>
   </section>
 </div>
 </section>
@@ -2344,14 +2352,15 @@ dash.calc('fstats', {
   const S = window.SM;
   const pc = (v) => v === '' || v == null ? '—' : (+v > 0 ? '+' : +v < 0 ? '−' : '') + Math.abs(+v).toFixed(1) + '%';
   const isFI = (r) => /bond|credit/i.test((r.focus || '') + ' ' + (r.name || ''));
+  const isHY = (r) => isFI(r) && /high.yield/i.test((r.focus || '') + ' ' + (r.name || ''));
   let f2Key = null, f2Dir = 'desc';
   const f2Text = ['name', 'focus'], f2Asc = ['ter'];
-  ['f2-table', 'f2-fi-table'].forEach((id) => document.getElementById(id).querySelector('thead').addEventListener('click', (ev) => {
+  ['f2-table', 'f2-hy-table', 'f2-fi-table'].forEach((id) => document.getElementById(id).querySelector('thead').addEventListener('click', (ev) => {
     const b = ev.target.closest('.fd-sort'); if (!b) return;
     const k = b.dataset.key;
     if (k === f2Key) f2Dir = f2Dir === 'desc' ? 'asc' : 'desc'; else { f2Key = k; f2Dir = f2Text.includes(k) || f2Asc.includes(k) ? 'asc' : 'desc'; }
-    document.querySelectorAll('#f2-table thead th, #f2-fi-table thead th').forEach((th) => { const bb = th.querySelector('.fd-sort'); if (bb && bb.dataset.key === f2Key) th.setAttribute('aria-sort', f2Dir === 'asc' ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort'); });
-    dash.draw('f2rows'); dash.draw('f2rows_fi');
+    document.querySelectorAll('#f2-table thead th, #f2-hy-table thead th, #f2-fi-table thead th').forEach((th) => { const bb = th.querySelector('.fd-sort'); if (bb && bb.dataset.key === f2Key) th.setAttribute('aria-sort', f2Dir === 'asc' ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort'); });
+    dash.draw('f2rows'); dash.draw('f2rows_hy'); dash.draw('f2rows_fi');
   }));
   const f2Sort = (rows) => {
     if (!f2Key) return rows;
@@ -2386,7 +2395,8 @@ dash.calc('fstats', {
     }
   });
   rowsFor('f2rows', (r) => !isFI(r));
-  rowsFor('f2rows_fi', isFI);
+  rowsFor('f2rows_hy', isHY);
+  rowsFor('f2rows_fi', (r) => isFI(r) && !isHY(r));
 })();
 
 })();</script>
