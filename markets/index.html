@@ -36,7 +36,7 @@ html,body{margin:0;background:#faf9f7;color:var(--color-fg);font-family:var(--fo
 .ss-upd{color:var(--color-fg-muted)}
 @media print{.ss-bar,.ss-foot{display:none}}
 </style>
-<script>window.DASH_SITE={build:"20261219090553",files:{"cpi": "cpi.csv", "credit": "credit.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilfunds": "il_equity_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv", "tase_sectop": "tase_sector_top10.csv", "fhold": "fund_holdings.csv"}};</script>
+<script>window.DASH_SITE={build:"20261219090905",files:{"cpi": "cpi.csv", "credit": "credit.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilfunds": "il_equity_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv", "tase_sectop": "tase_sector_top10.csv", "fhold": "fund_holdings.csv"}};</script>
 <script>/* Stand-in for the Claude Data viewer's `dash` API, for the static site.
    Datasets are the CSV files in ./data, listed in window.DASH_SITE.files. */
 (function () {
@@ -738,7 +738,7 @@ table.ta-top td.ta-listed{color:var(--color-fg-muted);font-size:var(--cds-font-s
 <div class="sm" lang="en" data-read>
   <header id="f2-top">
     <h1 class="sm-title">Funds</h1>
-    <p class="sm-sub">Your list of funds: what each one holds, its fee, its size and its return in US dollars. Returns as of the December 18, 2026 close (mutual funds: their latest published price, December 16–18), total return with dividends reinvested.</p>
+    <p class="sm-sub">Your list of funds: what each one holds, its fee, its size and its return in US dollars. Returns as of the December 18, 2026 close (mutual funds and London-listed bond ETFs: their latest published price, December 16–18), total return with dividends reinvested.</p>
   </header>
 
   <section class="sm-sec" id="f2-list">
@@ -764,7 +764,7 @@ table.ta-top td.ta-listed{color:var(--color-fg-muted);font-size:var(--cds-font-s
         <tbody data-draw="f2rows_fi"></tbody>
       </table>
     </div>
-    <p class="sm-note" style="margin-top:var(--cds-gap-xs)">Equity exposure: every fund that holds stocks; fixed income is split into high yield (Algebris subordinated bank and insurance bonds, UBAM, Barings senior secured, Nomura US, Storm Nordic, and the iShares iBonds 2027–2030 term high-yield ETFs, which hold bonds to a set maturity year) and investment grade (shown once the list has such a fund). Fee = yearly expense ratio (TER). Returns in US dollars, from each fund's own US-dollar prices (US ETFs: Yahoo Finance adjusted closes; London-listed UCITS ETFs: justETF; mutual funds: their published prices via Yahoo Finance and Morningstar), so no currency conversion. Worst drop = largest fall from a closing high during 2026. 3 years = cumulative total return over the last three years. Updated every night after the US close. Not investment advice.</p>
+    <p class="sm-note" style="margin-top:var(--cds-gap-xs)">Equity exposure: every fund that holds stocks; fixed income is split into high yield (Algebris subordinated bank and insurance bonds, UBAM, Barings senior secured, Nomura US, Storm Nordic, and the iShares iBonds 2027–2030 term high-yield ETFs, which hold bonds to a set maturity year) and investment grade (PIMCO low-duration US corporates, iShares $ Corp and $ Short Duration Corp, the iShares iBonds Dec 2027–2032 Term $ Corp ETFs, PIMCO GIS Global Investment Grade Credit and Man Global Investment Grade Opportunities). Fee = yearly expense ratio (TER). Returns in US dollars, from each fund's own US-dollar prices (US ETFs and the London-listed bond ETFs: Yahoo Finance adjusted closes; London-listed equity UCITS ETFs: justETF; mutual funds: their published prices via Yahoo Finance and Morningstar), so no currency conversion. Worst drop = largest fall from a closing high during 2026. 3 years = cumulative total return over the last three years. Updated every night after the US close. Not investment advice.</p>
   </section>
 </div>
 </section>
