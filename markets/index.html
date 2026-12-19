@@ -36,7 +36,7 @@ html,body{margin:0;background:#faf9f7;color:var(--color-fg);font-family:var(--fo
 .ss-upd{color:var(--color-fg-muted)}
 @media print{.ss-bar,.ss-foot{display:none}}
 </style>
-<script>window.DASH_SITE={build:"20261219173805",files:{"cpi": "cpi.csv", "credit": "credit.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilfunds": "il_equity_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv", "tase_sectop": "tase_sector_top10.csv", "fhold": "fund_holdings.csv", "alloc_lt": "alloc_lt.csv", "alloc_il": "alloc_il.csv"}};</script>
+<script>window.DASH_SITE={build:"20261219174053",files:{"cpi": "cpi.csv", "credit": "credit.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilfunds": "il_equity_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv", "tase_sectop": "tase_sector_top10.csv", "fhold": "fund_holdings.csv", "alloc_lt": "alloc_lt.csv", "alloc_il": "alloc_il.csv"}};</script>
 <script>/* Stand-in for the Claude Data viewer's `dash` API, for the static site.
    Datasets are the CSV files in ./data, listed in window.DASH_SITE.files. */
 (function () {
@@ -212,8 +212,8 @@ html,body{margin:0;background:#faf9f7;color:var(--color-fg);font-family:var(--fo
 .sm-rbar span{display:block;height:100%}
 .sm-rleg{display:flex;gap:var(--cds-gap-lg);flex-wrap:wrap;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:var(--cds-gap-xs)}
 .sm-rleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
-.dtabs{position:sticky;top:0;z-index:20;display:flex;gap:var(--cds-gap-xs);flex-wrap:wrap;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-xs);margin:calc(-1 * var(--dash-gutter, clamp(var(--cds-pad-md), 4%, var(--cds-pad-xl)))) 0 var(--cds-gap-md);box-shadow:var(--cds-shadow-popover)}
-.dtabs button{font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);flex:0 0 auto;background:none;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-xs) var(--cds-pad-md);color:var(--color-fg-muted);cursor:pointer;white-space:nowrap}
+.dtabs{position:sticky;top:0;z-index:20;display:flex;gap:4px;flex-wrap:wrap;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-xs);margin:calc(-1 * var(--dash-gutter, clamp(var(--cds-pad-md), 4%, var(--cds-pad-xl)))) 0 var(--cds-gap-md);box-shadow:var(--cds-shadow-popover)}
+.dtabs button{font-family:var(--font-anthropic-sans);font-size:11px;line-height:1.2;font-weight:var(--cds-font-weight-medium);flex:0 0 auto;background:none;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:3px 8px;color:var(--color-fg-muted);cursor:pointer;white-space:nowrap}
 .dtabs button:hover{color:var(--color-fg);border-color:var(--color-fg-muted)}
 .dtabs button[aria-selected="true"]{background:var(--color-fg);border-color:var(--color-fg);color:var(--color-panel)}
 @media print{.dtabs{display:none}#tab-macro,#tab-tase,#tab-funds,#tab-funds2{break-before:page}}
@@ -776,7 +776,7 @@ tr.al-total td{font-weight:var(--cds-font-weight-medium);border-top:1px solid va
 <div class="sm" lang="en" data-read>
   <header id="al-top">
     <h1 class="sm-title">Asset allocation — Tel Aviv equity book</h1>
-    <p class="sm-sub">Rubi's Tel Aviv equity book, held through index-tracking mutual funds (קרנות מחקות): 45% TA-125 · 20% TA-35 · 10% TA-90 · 10% TA-SME60 · 5% banks · 5% defense · 5% infrastructure, kept at these weights at all times. Measured from December 1, 2026 (base: the November 30 prices), and also shown for the whole year since December 31, 2025. Returns are the funds' published prices, after their fees. Benchmark: the TA-125 index.</p>
+    <p class="sm-sub">Rubi's Tel Aviv equity book, held through index-tracking mutual funds (קרנות מחקות): 45% TA-125 · 20% TA-35 · 10% TA-90 · 10% TA-SME60 · 5% banks · 5% defense · 5% infrastructure, kept at these weights at all times. Shown year to date (since December 31, 2025) and month to date. Returns are the funds' published prices, after their fees. Benchmark: the TA-125 index.</p>
   </header>
 
   <section class="sm-sec" id="al-il">
@@ -784,11 +784,11 @@ tr.al-total td{font-weight:var(--cds-font-weight-medium);border-top:1px solid va
     <h3 class="al-h3">Holdings</h3>
     <div class="sm-tablewrap">
       <table class="sm-table fd-table al-table">
-        <thead><tr><th style="text-align:left">Holding</th><th>Fee</th><th>Weight</th><th>Since Dec 1, 2026</th><th>Contribution since Dec 1</th><th>Year to date</th><th>Contribution this year</th></tr></thead>
+        <thead><tr><th style="text-align:left">Holding</th><th>Fee</th><th>Weight</th><th>Year to date</th><th>Month to date</th></tr></thead>
         <tbody data-draw="al_il_rows" data-source="alloc_il tase_daily tase_hist"></tbody>
       </table>
     </div>
-    <p class="sm-ctitle">Book vs TA-125 this year (Dec 31, 2025 = 100); dotted line: start of measurement, December 1</p>
+    <p class="sm-ctitle">Book vs TA-125 this year (Dec 31, 2025 = 100)</p>
     <div class="sm-chart" data-draw="al_il_chart" data-source="alloc_il tase_daily tase_hist" style="min-height:240px"></div>
     <div class="sm-rleg" data-draw="al_il_leg" data-source="alloc_il"></div>
     <p class="sm-ctitle" style="margin-top:var(--cds-gap-md)">The book's 3 biggest declines of 2026</p>
@@ -807,7 +807,7 @@ tr.al-total td{font-weight:var(--cds-font-weight-medium);border-top:1px solid va
     </div>
   </section>
 
-  <p class="sm-note" style="margin-top:var(--cds-gap-md)">Fund prices from funder.co.il (mutual funds publish one price a day, a day after the market; the TA-125 benchmark is taken on the same dates). The weights are held fixed (the book is treated as rebalanced back to them every day, weekly before mid-December 2025), so the book's return each day is the weighted average of the funds' returns. Contribution = each holding's share of the book's return over the period; the contributions add up to it. Holdings are tracked through: IBI TA-125 (5112628), Harel TA-35 (5130661), Harel TA-90 (5130638), MTF TA-SME60 (5118997), Tachlit TTF Index Banks Israel (5131925, INDX's banks index), Harel TA-Defense (5141775) and Tachlit TTF Index Israel essential infrastructure &amp; construction (5140975). Largest companies look through each fund to its index (TASE index composition as of December 18, 2026; the banks and infrastructure funds' September 30, 2026 holdings reports via funder.co.il), weighted by the book's weights. Updated every night. Not investment advice.</p>
+  <p class="sm-note" style="margin-top:var(--cds-gap-md)">Fund prices from funder.co.il (mutual funds publish one price a day, a day after the market; the TA-125 benchmark is taken on the same dates). The weights are held fixed (the book is treated as rebalanced back to them every day, weekly before mid-December 2025), so the book's return each day is the weighted average of the funds' returns. Holdings are tracked through: IBI TA-125 (5112628), Harel TA-35 (5130661), Harel TA-90 (5130638), MTF TA-SME60 (5118997), Tachlit TTF Index Banks Israel (5131925, INDX's banks index), Harel TA-Defense (5141775) and Tachlit TTF Index Israel essential infrastructure &amp; construction (5140975). Largest companies look through each fund to its index (TASE index composition as of December 18, 2026; the banks and infrastructure funds' September 30, 2026 holdings reports via funder.co.il), weighted by the book's weights. Updated every night. Not investment advice.</p>
 </div>
 </section>
 
@@ -2454,7 +2454,7 @@ dash.calc('fstats', {
   const cls = (v) => v > 0 ? 'sm-good' : v < 0 ? 'sm-bad' : '';
   const ymd = d3.utcFormat('%Y-%m-%d');
   const IDS = ['alloc_il', 'tase_daily', 'tase_hist'];
-  const START = '2026-11-30'; // measurement starts Dec 1, 2026: base = last price before it
+  const START = 'MTD'; // month to date: base = last price before the latest price's month
   const YSTART = '2025-12-31'; // year to date
   // key, fund name, starting weight %, fund number, annual fee %, index it tracks
   const COMPS = [
@@ -2489,7 +2489,8 @@ dash.calc('fstats', {
     const R = series();
     const at = (d) => { let k = -1; R.forEach((r, i) => { if (r.date <= d) k = i; }); return k; };
     const L = R.length - 1, lastD = S.pd(R[L].date);
-    const i0 = at(start || START);
+    const s0 = start || START, mStart = R[L].date.slice(0, 8) + '01';
+    const i0 = s0 === 'MTD' ? R.reduce((k, r, n) => (r.date < mStart ? n : k), -1) : at(s0);
     const i1 = at(ymd(d3.utcYear.offset(lastD, -1))), i3 = at(ymd(d3.utcYear.offset(lastD, -3)));
     const has = (k, i) => i >= 0 && R[i][k] != null;
     const g = (k, from, to) => R[to][k] / R[from][k];
@@ -2528,14 +2529,14 @@ dash.calc('fstats', {
     el.replaceChildren();
     if (!S.guard(el, IDS)) return;
     const c = calc(), y = calc(YSTART), asof = d3.utcFormat('%b %-d, %Y')(c.lastD), ex = c.ytd - c.bench.ytd, ey = y.ytd - y.bench.ytd;
-    tile(el, 'Book, since Dec 1, 2026', pc(c.ytd), cls(c.ytd), 'TA-125 ' + pc(c.bench.ytd) + ' · fund prices as of ' + asof);
     tile(el, 'Book, year to date', pc(y.ytd), cls(y.ytd), 'TA-125 ' + pc(y.bench.ytd) + ' · book ' + (ey >= 0 ? 'ahead by ' : 'behind by ') + Math.abs(ey).toFixed(1) + ' pts');
+    tile(el, 'Book, month to date', pc(c.ytd), cls(c.ytd), 'TA-125 ' + pc(c.bench.ytd) + ' · fund prices as of ' + asof);
     tile(el, 'Worst drop this year', pc(y.dd), y.dd < 0 ? 'sm-bad' : '', 'From a high, book value');
     tile(el, 'Book fee', c.fee.toFixed(2) + '%', '', 'Weighted yearly management fee of the funds');
   });
   dash.draw('al_il_rows', (tb) => {
     tb.replaceChildren();
-    if (!ok()) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 7; td.textContent = IDS.some((id) => ['error', 'missing'].includes(dash.data(id).status)) ? 'Could not load this data.' : '—'; tr.appendChild(td); tb.appendChild(tr); return; }
+    if (!ok()) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 5; td.textContent = IDS.some((id) => ['error', 'missing'].includes(dash.data(id).status)) ? 'Could not load this data.' : '—'; tr.appendChild(td); tb.appendChild(tr); return; }
     const c = calc(), y = calc(YSTART);
     const add = (cells, total) => {
       const tr = document.createElement('tr'); if (total) tr.className = 'al-total';
@@ -2547,9 +2548,9 @@ dash.calc('fstats', {
       });
       tb.appendChild(tr);
     };
-    c.comps.forEach((r, n) => { const q = y.comps[n]; add([[r.idx], [r.fee.toFixed(2) + '%'], [r.w + '%'], [pc(r.ytd), cls(r.ytd)], [pp(r.contrib), cls(r.contrib)], [pc(q.ytd), cls(q.ytd)], [pp(q.contrib), cls(q.contrib)]]); });
-    add([['Book'], [c.fee.toFixed(2) + '%'], ['100%'], [pc(c.ytd), cls(c.ytd)], [pp(c.ytd), cls(c.ytd)], [pc(y.ytd), cls(y.ytd)], [pp(y.ytd), cls(y.ytd)]], true);
-    add([['Benchmark: TA-125 index'], [''], [''], [pc(c.bench.ytd), cls(c.bench.ytd)], [''], [pc(y.bench.ytd), cls(y.bench.ytd)], ['']]);
+    c.comps.forEach((r, n) => { const q = y.comps[n]; add([[r.idx], [r.fee.toFixed(2) + '%'], [r.w + '%'], [pc(q.ytd), cls(q.ytd)], [pc(r.ytd), cls(r.ytd)]]); });
+    add([['Book'], [c.fee.toFixed(2) + '%'], ['100%'], [pc(y.ytd), cls(y.ytd)], [pc(c.ytd), cls(c.ytd)]], true);
+    add([['Benchmark: TA-125 index'], [''], [''], [pc(y.bench.ytd), cls(y.bench.ytd)], [pc(c.bench.ytd), cls(c.bench.ytd)]]);
   });
   dash.draw('al_il_chart', (el) => {
     el.replaceChildren();
@@ -2562,8 +2563,6 @@ dash.calc('fstats', {
     svg.append('g').attr('class', 'sm-gridl').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)));
     svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 420 ? 4 : 7).tickFormat(d3.utcFormat('%b')).tickSizeOuter(0));
     svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(100)).attr('y2', y(100)).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
-    const xs = x(S.pd('2026-12-01'));
-    svg.append('line').attr('x1', xs).attr('x2', xs).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)').attr('stroke-dasharray', '2 3');
     const ser = [['book', 0, 2.2], ['bench', 1, 1.6]];
     const last = data[data.length - 1];
     const labs = ser.map(([k, c2]) => ({ k, c2, y: y(last[k]) })).sort((a, z) => a.y - z.y);
