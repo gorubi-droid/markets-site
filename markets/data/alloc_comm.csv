@@ -1,8 +1,14 @@
 date,key,weight,note
-2025-12-31,ta125,45,Initial weights
+2025-12-31,ta125,50,Initial weights
 2025-12-31,ta35,20,Initial weights
 2025-12-31,ta90,10,Initial weights
 2025-12-31,sme60,10,Initial weights
 2025-12-31,banks,5,Initial weights
-2025-12-31,defense,5,Initial weights
 2025-12-31,infra,5,Initial weights
+2026-12-01,ta125,45,Added 5% defense from TA-125
+2026-12-01,ta35,20,
+2026-12-01,ta90,10,
+2026-12-01,sme60,10,
+2026-12-01,banks,5,
+2026-12-01,defense,5,
+2026-12-01,infra,5,
