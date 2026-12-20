@@ -38,7 +38,7 @@ html,body{margin:0;background:#faf9f7;color:var(--color-fg);font-family:var(--fo
 @media print{.ss-bar,.ss-foot{display:none}}
 .ss-brand{display:flex;align-items:center;margin-right:12px}.ss-brand img{height:34px;width:auto;display:block}
 </style>
-<script>window.DASH_SITE={build:"20261220194949",files:{"cpi": "cpi.csv", "credit": "credit.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilfunds": "il_equity_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv", "tase_sectop": "tase_sector_top10.csv", "fhold": "fund_holdings.csv", "alloc_lt": "alloc_lt.csv", "alloc_il": "alloc_il.csv", "alloc_comm": "alloc_comm.csv", "alloc_gl": "alloc_gl.csv", "alloc_gcomm": "alloc_gcomm.csv", "ilflex": "il_flex_funds.csv"}};</script>
+<script>window.DASH_SITE={build:"20261220200051",files:{"cpi": "cpi.csv", "credit": "credit.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilfunds": "il_equity_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv", "tase_sectop": "tase_sector_top10.csv", "fhold": "fund_holdings.csv", "alloc_lt": "alloc_lt.csv", "alloc_il": "alloc_il.csv", "alloc_comm": "alloc_comm.csv", "alloc_gl": "alloc_gl.csv", "alloc_gcomm": "alloc_gcomm.csv", "ilflex": "il_flex_funds.csv"}};</script>
 <script>/* Stand-in for the Claude Data viewer's `dash` API, for the static site.
    Datasets are the CSV files in ./data, listed in window.DASH_SITE.files. */
 (function () {
@@ -804,7 +804,7 @@ table.al-cm td,table.al-cm th{font-size:var(--cds-font-size-caption, 12px)}
   <div id="al-sub-ta" role="tabpanel" aria-labelledby="al-tab-ta">
   <header id="al-top">
     <h1 class="sm-title">Asset allocation — Tel Aviv equity book</h1>
-    <p class="sm-sub">Rubi's Tel Aviv equity book, held through index-tracking mutual funds (קרנות מחקות) at the weights set by the investment committee (rebalanced back to them daily; decisions below). Shown year to date (since December 31, 2025) and month to date. Returns are the funds' published prices, after their fees. Benchmark: the TA-125 index.</p>
+    <p class="sm-sub">Rubi's Tel Aviv equity book, held through index-tracking mutual funds (קרנות מחקות) at the weights set by the investment committee (each committee sets the weights, which then move with prices until the next committee; decisions below). Shown year to date (since December 31, 2025) and month to date. Returns are the funds' published prices, after their fees. Benchmark: the TA-125 index.</p>
   </header>
 
   <section class="sm-sec" id="al-il">
@@ -843,12 +843,12 @@ table.al-cm td,table.al-cm th{font-size:var(--cds-font-size-caption, 12px)}
     </div>
   </section>
 
-  <p class="sm-note" style="margin-top:var(--cds-gap-md)">Fund prices from funder.co.il (mutual funds publish one price a day, a day after the market; the TA-125 benchmark is taken on the same dates). The book is treated as rebalanced back to the committee's weights every day (weekly before mid-December 2025), so its return each day is the weighted average of the funds' returns, using the weights in force that day. Holdings are tracked through: IBI TA-125 (5112628), Harel TA-35 (5130661), Harel TA-90 (5130638), MTF TA-SME60 (5118997), Tachlit TTF Index Banks Israel (5131925, INDX's banks index), Harel TA-Defense (5141775) and Tachlit TTF Index Israel essential infrastructure &amp; construction (5140975). Sigma Israel equity (5120613) is an actively managed fund, looked through by its September 30, 2026 holdings report. Alony Hetz and Energix are held as shares (TASE closing prices adjusted for dividends and splits; no fee). Largest companies look through each fund to its index (TASE index composition as of December 18, 2026; the banks and infrastructure funds' September 30, 2026 holdings reports via funder.co.il), weighted by the book's weights. Updated every night. Not investment advice.</p>
+  <p class="sm-note" style="margin-top:var(--cds-gap-md)">Fund prices from funder.co.il (mutual funds publish one price a day, a day after the market; the TA-125 benchmark is taken on the same dates). The book is bought at each committee's weights on the first price day after the committee and then held: each holding's weight moves with its own price until the next committee, as in a real portfolio that is not rebalanced in between. Holdings are tracked through: IBI TA-125 (5112628), Harel TA-35 (5130661), Harel TA-90 (5130638), MTF TA-SME60 (5118997), Tachlit TTF Index Banks Israel (5131925, INDX's banks index), Harel TA-Defense (5141775) and Tachlit TTF Index Israel essential infrastructure &amp; construction (5140975). Sigma Israel equity (5120613) is an actively managed fund, looked through by its September 30, 2026 holdings report. Alony Hetz and Energix are held as shares (TASE closing prices adjusted for dividends and splits; no fee). Largest companies look through each fund to its index (TASE index composition as of December 18, 2026; the banks and infrastructure funds' September 30, 2026 holdings reports via funder.co.il), weighted by the book's weights. Updated every night. Not investment advice.</p>
   </div>
   <div id="al-sub-gl" role="tabpanel" aria-labelledby="al-tab-gl" hidden>
   <header id="al-gtop">
     <h1 class="sm-title">Asset allocation — Global equity book</h1>
-    <p class="sm-sub">Rubi's global equity book of US-dollar ETFs and funds, at the weights set by the investment committee (rebalanced back to them daily; decisions below). Shown year to date (since December 31, 2025) and month to date, in US dollars, total return with dividends. Benchmark: ACWI (MSCI All Country World).</p>
+    <p class="sm-sub">Rubi's global equity book of US-dollar ETFs and funds, at the weights set by the investment committee (each committee sets the weights, which then move with prices until the next committee; decisions below). Shown year to date (since December 31, 2025) and month to date, in US dollars, total return with dividends. Benchmark: ACWI (MSCI All Country World).</p>
   </header>
 
   <section class="sm-sec" id="al-gl">
@@ -887,7 +887,7 @@ table.al-cm td,table.al-cm th{font-size:var(--cds-font-size-caption, 12px)}
     </div>
   </section>
 
-  <p class="sm-note" style="margin-top:var(--cds-gap-md)">Prices: US ETFs from Yahoo Finance adjusted closes (dividends reinvested); DFNS (VanEck Defense UCITS ETF, London) from justETF in US dollars; Janus Henderson Horizon Global Smaller Companies A2 USD (LU1983261782) from its published price via Yahoo Finance/Morningstar, which can lag a day; on a day without a price the last price is carried. The book is treated as rebalanced back to the committee's weights every day, so its return each day is the weighted average of the holdings' returns. Fees are the funds' expense ratios; returns are after them. Largest companies look through each fund's 10 largest holdings (Yahoo Finance fund profiles), weighted by the book's weights, so smaller positions are not counted. Updated every night. Not investment advice.</p>
+  <p class="sm-note" style="margin-top:var(--cds-gap-md)">Prices: US ETFs from Yahoo Finance adjusted closes (dividends reinvested); DFNS (VanEck Defense UCITS ETF, London) from justETF in US dollars; Janus Henderson Horizon Global Smaller Companies A2 USD (LU1983261782) from its published price via Yahoo Finance/Morningstar, which can lag a day; on a day without a price the last price is carried. The book is bought at each committee's weights on the first price day after the committee and then held: each holding's weight moves with its own price until the next committee. Fees are the funds' expense ratios; returns are after them. Largest companies look through each fund's 10 largest holdings (Yahoo Finance fund profiles), weighted by the book's weights, so smaller positions are not counted. Updated every night. Not investment advice.</p>
   </div>
   </div>
 </section>
@@ -2658,10 +2658,22 @@ dash.calc('fstats', {
     const i1 = at(ymd(d3.utcYear.offset(lastD, -1))), i3 = at(ymd(d3.utcYear.offset(lastD, -3)));
     const has = (k, i) => i >= 0 && R[i][k] != null;
     const g = (k, from, to) => R[to][k] / R[from][k];
-    // weights held at target every day (rebalanced daily): the book's return each day is the weighted average of the funds' returns
     const CM = committees(), WN = CM[CM.length - 1].w;
-    const run = (from) => { const vals = [1], con = COMPS.map(() => 0); let v = 1;
-      for (let t = from + 1; t <= L; t++) { const W = wFor(CM, R[t].date); let r = 0; COMPS.forEach(([k], n) => { const w = W[k] || 0; if (!w || R[t - 1][k] == null) return; const x = w / 100 * (R[t][k] / R[t - 1][k] - 1); r += x; con[n] += x * v; }); v *= 1 + r; vals.push(v); }
+    // buy and hold between committees: on the first price day after each committee the book is set to that committee's weights,
+    // then each holding moves with its own price (weights drift) until the next committee
+    const iC = Math.max(0, at(CM[0].date));
+    const run = (from) => { const vals = [], con = COMPS.map(() => 0); const s0 = Math.min(from, iC); let v = 1, vf = 1, h = {}, Wp = null;
+      for (let t = s0; t <= L; t++) {
+        if (t > s0) {
+          const W = wFor(CM, R[t].date);
+          if (W !== Wp || t === iC + 1) { h = {}; COMPS.forEach(([k]) => { h[k] = (W[k] || 0) / 100 * v; }); Wp = W; }
+          let nv = 0;
+          COMPS.forEach(([k], n) => { const x0 = h[k] || 0; if (!x0) return; const a = R[t - 1][k], b = R[t][k]; const gr = a == null || b == null ? 1 : b / a; h[k] = x0 * gr; if (t > from) con[n] += x0 * (gr - 1) / vf; nv += h[k]; });
+          v = nv;
+        }
+        if (t === from) vf = v;
+        if (t >= from) vals.push(v / vf);
+      }
       return { vals, con }; };
     const per = (from) => from < 0 || !COMPS.every(([k]) => has(k, from)) ? null : (run(from).vals.slice(-1)[0] - 1) * 100;
     const Y = run(i0), V = Y.vals[Y.vals.length - 1];
@@ -2884,10 +2896,22 @@ dash.calc('fstats', {
     const i1 = at(ymd(d3.utcYear.offset(lastD, -1))), i3 = at(ymd(d3.utcYear.offset(lastD, -3)));
     const has = (k, i) => i >= 0 && R[i][k] != null;
     const g = (k, from, to) => R[to][k] / R[from][k];
-    // weights held at target every day (rebalanced daily): the book's return each day is the weighted average of the funds' returns
     const CM = committees(), WN = CM[CM.length - 1].w;
-    const run = (from) => { const vals = [1], con = COMPS.map(() => 0); let v = 1;
-      for (let t = from + 1; t <= L; t++) { const W = wFor(CM, R[t].date); let r = 0; COMPS.forEach(([k], n) => { const w = W[k] || 0; if (!w || R[t - 1][k] == null) return; const x = w / 100 * (R[t][k] / R[t - 1][k] - 1); r += x; con[n] += x * v; }); v *= 1 + r; vals.push(v); }
+    // buy and hold between committees: on the first price day after each committee the book is set to that committee's weights,
+    // then each holding moves with its own price (weights drift) until the next committee
+    const iC = Math.max(0, at(CM[0].date));
+    const run = (from) => { const vals = [], con = COMPS.map(() => 0); const s0 = Math.min(from, iC); let v = 1, vf = 1, h = {}, Wp = null;
+      for (let t = s0; t <= L; t++) {
+        if (t > s0) {
+          const W = wFor(CM, R[t].date);
+          if (W !== Wp || t === iC + 1) { h = {}; COMPS.forEach(([k]) => { h[k] = (W[k] || 0) / 100 * v; }); Wp = W; }
+          let nv = 0;
+          COMPS.forEach(([k], n) => { const x0 = h[k] || 0; if (!x0) return; const a = R[t - 1][k], b = R[t][k]; const gr = a == null || b == null ? 1 : b / a; h[k] = x0 * gr; if (t > from) con[n] += x0 * (gr - 1) / vf; nv += h[k]; });
+          v = nv;
+        }
+        if (t === from) vf = v;
+        if (t >= from) vals.push(v / vf);
+      }
       return { vals, con }; };
     const per = (from) => from < 0 || !COMPS.every(([k]) => has(k, from)) ? null : (run(from).vals.slice(-1)[0] - 1) * 100;
     const Y = run(i0), V = Y.vals[Y.vals.length - 1];
