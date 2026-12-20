@@ -38,7 +38,7 @@ html,body{margin:0;background:#faf9f7;color:var(--color-fg);font-family:var(--fo
 @media print{.ss-bar,.ss-foot{display:none}}
 .ss-brand{display:flex;align-items:center;margin-right:12px}.ss-brand img{height:34px;width:auto;display:block}
 </style>
-<script>window.DASH_SITE={build:"20261220095219",files:{"cpi": "cpi.csv", "credit": "credit.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilfunds": "il_equity_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv", "tase_sectop": "tase_sector_top10.csv", "fhold": "fund_holdings.csv", "alloc_lt": "alloc_lt.csv", "alloc_il": "alloc_il.csv", "alloc_comm": "alloc_comm.csv", "alloc_gl": "alloc_gl.csv", "alloc_gcomm": "alloc_gcomm.csv"}};</script>
+<script>window.DASH_SITE={build:"20261220095659",files:{"cpi": "cpi.csv", "credit": "credit.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilfunds": "il_equity_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv", "tase_sectop": "tase_sector_top10.csv", "fhold": "fund_holdings.csv", "alloc_lt": "alloc_lt.csv", "alloc_il": "alloc_il.csv", "alloc_comm": "alloc_comm.csv", "alloc_gl": "alloc_gl.csv", "alloc_gcomm": "alloc_gcomm.csv"}};</script>
 <script>/* Stand-in for the Claude Data viewer's `dash` API, for the static site.
    Datasets are the CSV files in ./data, listed in window.DASH_SITE.files. */
 (function () {
@@ -708,9 +708,13 @@ table.al-cm td,table.al-cm th{font-size:var(--cds-font-size-caption, 12px)}
   </section>
 
   <section class="sm-sec" id="fd-riskret">
-    <h2>Return and risk, last 3 years</h2>
-    <p class="sm-ctitle">Annual return vs volatility, funds with a 3-year record</p>
-    <p class="sm-note">Only the funds that beat the tracker both this year and over 3 years (bigger dot = more assets). The dark square is the TA-125 tracker. Up and to the left is better: more return for less volatility.</p>
+    <h2 id="fd-rr-h">Return and risk, last 3 years</h2>
+    <div class="fd-filter" id="fd-rr-per" role="group" aria-label="Period">
+      <button type="button" data-per="3" aria-pressed="true">3 years</button>
+      <button type="button" data-per="1" aria-pressed="false">1 year</button>
+    </div>
+    <p class="sm-ctitle" id="fd-rr-t">Annual return vs volatility, funds with a 3-year record</p>
+    <p class="sm-note" id="fd-rr-n">Only the funds that beat the tracker both this year and over 3 years (bigger dot = more assets). The dark square is the TA-125 tracker. Up and to the left is better: more return for less volatility.</p>
     <div class="sm-chart" id="fd-scatter" data-draw="fd_scatter" data-source="fscore" style="min-height:320px"></div>
   </section>
 
@@ -2319,33 +2323,55 @@ dash.calc('fstats', {
   const sg = (v, d) => (v == null ? '—' : S.sgn(v, d) + '%');
   const MIN_SIZE = 30; // ₪ millions: smaller funds are left out (user's choice)
 
+  let rrPer = '3';
+  {
+    const g = document.getElementById('fd-rr-per');
+    for (const b of g.querySelectorAll('button')) b.addEventListener('click', () => {
+      rrPer = b.dataset.per;
+      for (const o of g.querySelectorAll('button')) o.setAttribute('aria-pressed', String(o === b));
+      const one = rrPer === '1';
+      document.getElementById('fd-rr-h').textContent = one ? 'Return and risk, last year' : 'Return and risk, last 3 years';
+      document.getElementById('fd-rr-t').textContent = one ? '1-year return vs volatility, funds with a 1-year record' : 'Annual return vs volatility, funds with a 3-year record';
+      document.getElementById('fd-rr-n').textContent = one
+        ? 'Only the funds that beat the tracker both this year and over the last year (bigger dot = more assets). The dark square is the TA-125 tracker. Volatility is still measured over 3 years (or the fund\'s life if shorter). Up and to the left is better.'
+        : 'Only the funds that beat the tracker both this year and over 3 years (bigger dot = more assets). The dark square is the TA-125 tracker. Up and to the left is better: more return for less volatility.';
+      dash.draw('fd_scatter');
+    });
+  }
   dash.draw('fd_scatter', (el) => {
     el.replaceChildren();
     if (!S.guard(el, ['fscore'])) return;
-    const rows = dash.data('fscore').data.filter((r) => r.a3 != null && r.vol3 != null && (r.bench || (r.beatytd && r.size >= MIN_SIZE)));
+    const one = rrPer === '1', K = one ? 'r1' : 'a3';
+    const all = dash.data('fscore').data;
+    const B0 = all.find((r) => r.bench) || {};
+    const rows = all.filter((r) => r.vol3 != null && (one
+      ? r.r1 != null && (r.bench || (r.ytd != null && r.ytd > B0.ytd && r.r1 > B0.r1 && r.size >= MIN_SIZE))
+      : r.a3 != null && (r.bench || (r.beatytd && r.size >= MIN_SIZE))))
+      .map((r) => Object.assign({}, r, { yv: r[K], win: one ? r.r1 > B0.r1 : r.beat3 }));
     const B = rows.find((r) => r.bench);
+    const lab = one ? '1 yr' : '3 yr', per = one ? '' : ' a year';
     const W = el.clientWidth || 600, H = 320, m = { t: 12, r: 16, b: 36, l: 44 };
     const x = d3.scaleLinear().domain(d3.extent(rows, (r) => r.vol3)).nice().range([m.l, W - m.r]);
-    const y = d3.scaleLinear().domain(d3.extent(rows, (r) => r.a3)).nice().range([H - m.b, m.t]);
+    const y = d3.scaleLinear().domain(d3.extent(rows, (r) => r.yv)).nice().range([H - m.b, m.t]);
     const rad = d3.scaleSqrt().domain([0, d3.max(rows, (r) => r.size)]).range([2.5, 14]);
-    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Israeli equity funds: 3-year annual return against volatility, with the TA-125 tracker');
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', one ? 'Israeli equity funds: 1-year return against volatility, with the TA-125 tracker' : 'Israeli equity funds: 3-year annual return against volatility, with the TA-125 tracker');
     svg.append('g').attr('class', 'sm-gridl').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat((v) => v + '%'));
     svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(6).tickFormat((v) => v + '%').tickSizeOuter(0));
     svg.append('text').attr('x', W - m.r).attr('y', H - 4).attr('text-anchor', 'end').text('Volatility (annualized, 3 yr)');
-    svg.append('text').attr('x', m.l).attr('y', m.t - 2).text('Return per year, 3 yr');
+    svg.append('text').attr('x', m.l).attr('y', m.t - 2).text(one ? 'Return, last 1 yr' : 'Return per year, 3 yr');
     if (B) {
-      svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(B.a3)).attr('y2', y(B.a3)).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
+      svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(B.yv)).attr('y2', y(B.yv)).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
     }
     const t = S.tip(el);
     svg.append('g').selectAll('circle').data(rows.filter((r) => !r.bench).sort((a, b) => b.size - a.size)).join('circle')
-      .attr('cx', (r) => x(r.vol3)).attr('cy', (r) => y(r.a3)).attr('r', (r) => rad(r.size))
-      .style('fill', (r) => r.beat3 ? 'var(--color-ok)' : 'var(--color-bad)').style('fill-opacity', 0.55).style('stroke', (r) => r.beat3 ? 'var(--color-ok)' : 'var(--color-bad)')
-      .on('pointermove', (ev, r) => t.show(ev, [r.name, r.mgr + ' · ' + r.cat, '3 yr: ' + sg(r.a3, 1) + ' a year · volatility ' + r.vol3.toFixed(1) + '%', 'Fee ' + r.fee.toFixed(2) + '% · ₪' + d3.format(',.0f')(r.size) + 'm' + (r.rank ? ' · rank ' + r.rank : '')]))
+      .attr('cx', (r) => x(r.vol3)).attr('cy', (r) => y(r.yv)).attr('r', (r) => rad(r.size))
+      .style('fill', (r) => r.win ? 'var(--color-ok)' : 'var(--color-bad)').style('fill-opacity', 0.55).style('stroke', (r) => r.win ? 'var(--color-ok)' : 'var(--color-bad)')
+      .on('pointermove', (ev, r) => t.show(ev, [r.name, r.mgr + ' · ' + r.cat, lab + ': ' + sg(r.yv, 1) + per + ' · volatility ' + r.vol3.toFixed(1) + '%', 'Fee ' + r.fee.toFixed(2) + '% · ₪' + d3.format(',.0f')(r.size) + 'm' + (r.rank ? ' · rank ' + r.rank : '')]))
       .on('pointerleave', () => t.hide());
     if (B) {
-      svg.append('rect').attr('x', x(B.vol3) - 6).attr('y', y(B.a3) - 6).attr('width', 12).attr('height', 12).style('fill', 'var(--color-fg)')
-        .on('pointermove', (ev) => t.show(ev, ['TA-125 tracker (MTF)', '3 yr: ' + sg(B.a3, 1) + ' a year · volatility ' + B.vol3.toFixed(1) + '%', 'Fee 0.10%'])).on('pointerleave', () => t.hide());
-      svg.append('text').attr('x', x(B.vol3) + 9).attr('y', y(B.a3) - 8).style('fill', 'var(--color-fg)').text('TA-125 tracker');
+      svg.append('rect').attr('x', x(B.vol3) - 6).attr('y', y(B.yv) - 6).attr('width', 12).attr('height', 12).style('fill', 'var(--color-fg)')
+        .on('pointermove', (ev) => t.show(ev, ['TA-125 tracker (MTF)', lab + ': ' + sg(B.yv, 1) + per + ' · volatility ' + B.vol3.toFixed(1) + '%', 'Fee 0.10%'])).on('pointerleave', () => t.hide());
+      svg.append('text').attr('x', x(B.vol3) + 9).attr('y', y(B.yv) - 8).style('fill', 'var(--color-fg)').text('TA-125 tracker');
     }
   });
 
