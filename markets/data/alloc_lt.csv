@@ -152,3 +152,93 @@ il,alhe,sector,Real estate,,100.00
 il,alhe,stock,Alony Hetz,ALHE,100.00
 il,enrg,sector,Energy infrastructure,,100.00
 il,enrg,stock,Energix,ENRG,100.00
+gl,spy,stock,Apple,AAPL,8.15
+gl,spy,stock,NVIDIA,NVDA,5.82
+gl,spy,stock,Microsoft,MSFT,5.71
+gl,spy,stock,Amazon,AMZN,4.01
+gl,spy,stock,Alphabet,GOOGL,2.73
+gl,spy,stock,Broadcom,AVGO,2.43
+gl,spy,stock,Meta Platforms,META,2.20
+gl,spy,stock,Alphabet,GOOGL,2.19
+gl,spy,stock,Tesla,TSLA,1.84
+gl,spy,stock,Eli Lilly,LLY,1.76
+gl,qqq,stock,Apple,AAPL,8.80
+gl,qqq,stock,NVIDIA,NVDA,6.26
+gl,qqq,stock,Microsoft,MSFT,6.16
+gl,qqq,stock,Amazon,AMZN,4.76
+gl,qqq,stock,Tesla,TSLA,3.70
+gl,qqq,stock,Micron Technology,MU,3.67
+gl,qqq,stock,Advanced Micro Devices,AMD,3.29
+gl,qqq,stock,Meta Platforms,META,3.21
+gl,qqq,stock,Walmart,WMT,2.97
+gl,qqq,stock,Alphabet,GOOGL,2.95
+gl,dia,stock,Goldman Sachs,GS,9.70
+gl,dia,stock,Caterpillar,CAT,6.69
+gl,dia,stock,Microsoft,MSFT,5.69
+gl,dia,stock,Amgen,AMGN,5.45
+gl,dia,stock,Visa,V,5.01
+gl,dia,stock,Travelers,TRV,4.72
+gl,dia,stock,Sherwin-Williams,SHW,4.20
+gl,dia,stock,Home Depot,HD,4.15
+gl,dia,stock,UnitedHealth,UNH,4.15
+gl,dia,stock,Apple,AAPL,4.14
+gl,xlk,stock,Apple,AAPL,17.38
+gl,xlk,stock,NVIDIA,NVDA,12.42
+gl,xlk,stock,Microsoft,MSFT,12.17
+gl,xlk,stock,Broadcom,AVGO,5.19
+gl,xlk,stock,Advanced Micro Devices,AMD,4.25
+gl,xlk,stock,Micron Technology,MU,3.48
+gl,xlk,stock,Palantir Technologies,PLTR,2.64
+gl,xlk,stock,Cisco Systems,CSCO,2.63
+gl,xlk,stock,Palo Alto Networks,PANW,2.24
+gl,xlk,stock,Intel,INTC,2.00
+gl,vfh,stock,JPMorgan Chase,JPM,9.69
+gl,vfh,stock,Berkshire Hathaway,BRK-B,9.15
+gl,vfh,stock,Visa,V,8.27
+gl,vfh,stock,Mastercard,MA,6.04
+gl,vfh,stock,Bank of America,BAC,3.52
+gl,vfh,stock,Wells Fargo,WFC,2.76
+gl,vfh,stock,Goldman Sachs,GS,2.74
+gl,vfh,stock,Morgan Stanley,MS,2.29
+gl,vfh,stock,Citigroup,C,2.17
+gl,vfh,stock,BlackRock,BLK,1.98
+gl,acwi,stock,Apple,AAPL,5.29
+gl,acwi,stock,NVIDIA,NVDA,3.58
+gl,acwi,stock,Microsoft,MSFT,3.52
+gl,acwi,stock,Amazon,AMZN,2.57
+gl,acwi,stock,Alphabet,GOOGL,1.78
+gl,acwi,stock,TSMC,2330.TW,1.75
+gl,acwi,stock,Broadcom,AVGO,1.51
+gl,acwi,stock,Meta Platforms,META,1.43
+gl,acwi,stock,Alphabet,GOOGL,1.40
+gl,acwi,stock,Tesla,TSLA,1.22
+gl,grny,stock,Intel,INTC,2.41
+gl,grny,stock,Tesla,TSLA,2.41
+gl,grny,stock,Palantir Technologies,PLTR,2.40
+gl,grny,stock,Lockheed Martin,LMT,2.35
+gl,grny,stock,Alphabet,GOOGL,2.33
+gl,grny,stock,Visa,V,2.32
+gl,grny,stock,Netflix,NFLX,2.31
+gl,grny,stock,O'Reilly Automotive,ORLY,2.30
+gl,grny,stock,Deere,DE,2.30
+gl,grny,stock,Packaging Corp of America,PKG,2.29
+gl,janus,stock,Frontdoor,FTDR,2.89
+gl,janus,stock,Halozyme Therapeutics,HALO,2.58
+gl,janus,stock,Bel Fuse,BELFB,2.08
+gl,janus,stock,Exelixis,EXEL,2.06
+gl,janus,stock,SPS Commerce,SPSC,2.05
+gl,janus,stock,Paylocity,PCTY,2.00
+gl,janus,stock,DPM Metals,DPM.TO,1.97
+gl,janus,stock,Comfort Systems USA,FIX,1.93
+gl,janus,stock,Mueller Industries,MLI,1.87
+gl,janus,stock,Lantheus,LNTH,1.78
+gl,dfns,stock,RTX,RTX,8.66
+gl,dfns,stock,Palantir Technologies,PLTR,8.54
+gl,dfns,stock,Thales,HO.PA,7.59
+gl,dfns,stock,Leonardo,LDO.MI,6.17
+gl,dfns,stock,Saab,SAAB-B.ST,6.14
+gl,dfns,stock,Elbit Systems,ESLT.TA,5.87
+gl,dfns,stock,Hanwha Aerospace,012450.KQ,5.29
+gl,dfns,stock,Kongsberg Gruppen,KOG.OL,4.93
+gl,dfns,stock,Curtiss-Wright,CW,4.04
+gl,dfns,stock,Leidos,LDOS,4.03
