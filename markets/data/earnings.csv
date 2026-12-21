@@ -1,11 +1,11 @@
 id,label,value,avg5,avg10,unit
 eps_beat,Q3 2026: companies beating EPS estimates,85,,,pct
 rev_beat,Q3 2026: companies beating revenue estimates,75,,,pct
-q4_rev,Q4 2026 EPS estimate change since Sep 30,1.5,-2.3,-2.4,pct
-guide_pos,Q4 2026 positive EPS guidance,57,42,40,count
-guide_neg,Q4 2026 negative EPS guidance,53,,,count
-q4_growth,Q4 2026 earnings growth (est.),29.4,13.3,12.6,pct
+q4_rev,Q4 2026 EPS estimate change since Sep 30,1.1,-2.3,-2.4,pct
+guide_pos,Q4 2026 positive EPS guidance,59,42,40,count
+guide_neg,Q4 2026 negative EPS guidance,54,,,count
+q4_growth,Q4 2026 earnings growth (est.),29.1,13.3,12.6,pct
 q4_revg,Q4 2026 revenue growth (est.),14.6,8.3,7.0,pct
 buy,Buy ratings,59.6,,,pct
-hold,Hold ratings,35.6,,,pct
-sell,Sell ratings,4.8,,,pct
+hold,Hold ratings,35.7,,,pct
+sell,Sell ratings,4.7,,,pct
