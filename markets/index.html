@@ -38,7 +38,7 @@ html,body{margin:0;background:#faf9f7;color:var(--color-fg);font-family:var(--fo
 @media print{.ss-bar,.ss-foot{display:none}}
 .ss-brand{display:flex;align-items:center;margin-right:12px}.ss-brand img{height:34px;width:auto;display:block}
 </style>
-<script>window.DASH_SITE={build:"20261222124913",files:{"alloc_comm": "alloc_comm.csv", "alloc_gcomm": "alloc_gcomm.csv", "alloc_gl": "alloc_gl.csv", "alloc_il": "alloc_il.csv", "alloc_lt": "alloc_lt.csv", "cpi": "cpi.csv", "credit": "credit.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "fhold": "fund_holdings.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilflex": "il_flex_funds.csv", "ilfunds": "il_equity_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_sectop": "tase_sector_top10.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv", "ilhedge": "il_hedge_funds.csv"}};</script>
+<script>window.DASH_SITE={build:"20261222125231",files:{"alloc_comm": "alloc_comm.csv", "alloc_gcomm": "alloc_gcomm.csv", "alloc_gl": "alloc_gl.csv", "alloc_il": "alloc_il.csv", "alloc_lt": "alloc_lt.csv", "cpi": "cpi.csv", "credit": "credit.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "fhold": "fund_holdings.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilflex": "il_flex_funds.csv", "ilfunds": "il_equity_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_sectop": "tase_sector_top10.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv", "ilhedge": "il_hedge_funds.csv"}};</script>
 <script>/* Stand-in for the Claude Data viewer's `dash` API, for the static site.
    Datasets are the CSV files in ./data, listed in window.DASH_SITE.files. */
 (function () {
@@ -245,6 +245,7 @@ table.sec-top td.sec-w{position:relative;padding-left:var(--cds-gap-sm)}
 .sec-wv{display:inline-block;margin-left:6px;font-size:var(--cds-font-size-caption);vertical-align:middle}
 .fd-fundbtn{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit;border-bottom:1px dashed var(--color-fg-muted)}
 .fd-fundbtn:hover{border-bottom-style:solid}
+.fd-fundlink{color:inherit;text-decoration:none;border-bottom:1px dashed var(--color-fg-muted)}.fd-fundlink:hover{border-bottom-style:solid;color:var(--color-accent, inherit)}
 table.fd-top td.sec-name{width:46%}
 table.fd-top .sec-tk{min-width:6.5em}
 table.fd-top td.fd-htype{width:8em;text-align:right;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
@@ -733,12 +734,12 @@ table.al-cm td,table.al-cm th{font-size:var(--cds-font-size-caption, 12px)}
         <tbody data-draw="fd_rows"></tbody>
       </table>
     </div>
-    <p class="sm-note" style="margin-top:var(--cds-gap-xs)">Shown: only funds whose return beat the MTF TA-125 tracker both year to date and over the last 3 years (funds without a 3-year record, and funds with less than ₪30 million in assets, are left out), sorted by year-to-date return; click a column heading to sort by it (click again to reverse). The # and score are the fund's place among all 87 funds with a 3-year record. Click a fund's name to see its 10 largest holdings, from the holdings report the fund published for September 30, 2026 (via funder.co.il); hover it for its fund number.</p>
+    <p class="sm-note" style="margin-top:var(--cds-gap-xs)">Shown: only funds whose return beat the MTF TA-125 tracker both year to date and over the last 3 years (funds without a 3-year record, and funds with less than ₪30 million in assets, are left out), sorted by year-to-date return; click a column heading to sort by it (click again to reverse). The # and score are the fund's place among all 87 funds with a 3-year record. Click a fund's name to open its page on funder.co.il; hover it for its fund number.</p>
   </section>
 
   <section class="sm-sec" id="fd-flex">
     <h2>Flexible funds that beat the TA-125 tracker over the last year</h2>
-    <p class="sm-note">Actively managed flexible funds (funder.co.il category "גמישות", 44 funds) whose 1-year return beat the MTF TA-125 tracker, sorted by 1-year return. Funds with less than ₪30 million in assets are left out. Flexible funds can hold Israeli and foreign stocks, bonds and cash in any mix, so they are not pure Tel Aviv equity funds. Coloured returns: green = above the tracker for the same period and the same price date, red = below. 3- and 5-year returns are per year. Click a column heading to sort.</p>
+    <p class="sm-note">Actively managed flexible funds (funder.co.il category "גמישות", 44 funds) whose 1-year return beat the MTF TA-125 tracker, sorted by 1-year return. Funds with less than ₪30 million in assets are left out. Flexible funds can hold Israeli and foreign stocks, bonds and cash in any mix, so they are not pure Tel Aviv equity funds. Coloured returns: green = above the tracker for the same period and the same price date, red = below. 3- and 5-year returns are per year. Click a column heading to sort, or a fund's name to open its page on funder.co.il.</p>
     <div class="sm-tablewrap">
       <table class="sm-table fd-table" id="fx-table" data-source="ilflex fscore" data-row-key="id">
         <thead><tr><th data-field="name"><button type="button" class="fd-sort" data-key="name">Fund</button></th><th data-field="mgr"><button type="button" class="fd-sort" data-key="mgr">Manager</button></th><th data-field="ytd"><button type="button" class="fd-sort" data-key="ytd">YTD</button></th><th data-field="r1" aria-sort="descending"><button type="button" class="fd-sort" data-key="r1">1 yr</button></th><th data-field="a3"><button type="button" class="fd-sort" data-key="a3">3 yr/yr</button></th><th data-field="a5"><button type="button" class="fd-sort" data-key="a5">5 yr/yr</button></th><th data-field="vol3"><button type="button" class="fd-sort" data-key="vol3">Volatility</button></th><th data-field="mdd3"><button type="button" class="fd-sort" data-key="mdd3">Worst drop 3y</button></th><th data-field="fee"><button type="button" class="fd-sort" data-key="fee">Fee</button></th><th data-field="size"><button type="button" class="fd-sort" data-key="size">Size ₪m</button></th></tr></thead>
@@ -750,7 +751,7 @@ table.al-cm td,table.al-cm th{font-size:var(--cds-font-size-caption, 12px)}
 
   <section class="sm-sec" id="fd-hedge">
     <h2>Hedge mutual funds (קרנות גידור בנאמנות) vs the TA-125 tracker</h2>
-    <p class="sm-note">All hedge mutual funds listed on funder.co.il, compared with the MTF TA-125 tracker over the same periods to the same month-end. These funds publish monthly, so returns are to the end of the last month; they are before the success fee (the net return to an investor is lower when a success fee is charged). Profile = the fund's exposure profile (the digit is the share-exposure band, from 0 = none to 6 = highest; the letter is the foreign-currency exposure band, from A = none to F = highest). Many are not equity funds (bond, macro and multi-strategy funds), so the TA-125 is a yardstick, not a like-for-like benchmark. Coloured returns: green = above the tracker for the same period, red = below. Click a column heading to sort.</p>
+    <p class="sm-note">All hedge mutual funds listed on funder.co.il, compared with the MTF TA-125 tracker over the same periods to the same month-end. These funds publish monthly, so returns are to the end of the last month; they are before the success fee (the net return to an investor is lower when a success fee is charged). Profile = the fund's exposure profile (the digit is the share-exposure band, from 0 = none to 6 = highest; the letter is the foreign-currency exposure band, from A = none to F = highest). Many are not equity funds (bond, macro and multi-strategy funds), so the TA-125 is a yardstick, not a like-for-like benchmark. Coloured returns: green = above the tracker for the same period, red = below. Click a column heading to sort, or a fund's name to open its page on funder.co.il.</p>
     <div class="fd-filter" id="hg-mode" role="group" aria-label="Which funds">
       <button type="button" data-mode="beat" aria-pressed="true">Beat the tracker over 1 year</button>
       <button type="button" data-mode="all" aria-pressed="false">All funds</button>
@@ -2479,7 +2480,7 @@ dash.calc('fstats', {
       cells.forEach((c, i) => {
         const td = document.createElement('td'); td.textContent = c;
         if (i <= 1) td.dir = 'auto';
-        if (i === 0) { td.className = 'fd-name'; if (!r.bench) td.title = 'Fund ' + r.id; }
+        if (i === 0) { td.className = 'fd-name'; fdLink(td, c, 'https://www.funder.co.il/fund/' + (r.bench ? '5109889' : r.id), c); if (!r.bench) td.title = 'Fund ' + r.id; }
         if (!r.bench && i >= 2 && i <= 5) { const k = ['ytd', 'r1', 'a3', 'a5'][i - 2]; const bb = r.bm || B; if (r[k] != null && bb[k] != null) td.className = r[k] > bb[k] ? 'sm-good' : 'sm-bad'; }
         tr.appendChild(td);
       });
@@ -2538,7 +2539,7 @@ dash.calc('fstats', {
       cells.forEach((c, i) => {
         const td = document.createElement('td'); td.textContent = c;
         if (i <= 1) td.dir = 'auto';
-        if (i === 0) { td.className = 'fd-name'; if (!r.bench) td.title = 'Fund ' + r.id + (r.start ? ', started ' + r.start : ''); }
+        if (i === 0) { td.className = 'fd-name'; fdLink(td, c, r.bench ? 'https://www.funder.co.il/fund/5109889' : 'https://www.funder.co.il/gidur/' + r.id, c); if (!r.bench) td.title = 'Fund ' + r.id + (r.start ? ', started ' + r.start : ''); }
         if (!r.bench && i >= 3 && i <= 7) { const k = ['m1', 'ytd', 'r1', 'r2', 'r3'][i - 3]; if (r[k] != null && r.bm[k] != null) td.className = r[k] > r.bm[k] ? 'sm-good' : 'sm-bad'; }
         tr.appendChild(td);
       });
@@ -2550,6 +2551,7 @@ dash.calc('fstats', {
     const fmt = (s) => (s ? new Date(s + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '—');
     el.textContent = X.beat.length + ' of ' + X.all.length + ' hedge mutual funds beat the tracker\'s ' + sg(X.B.r1, 1) + ' over the year to ' + fmt(X.asof) + (hgMode === 'beat' ? ' (funds under ₪30 million left out).' : '.') + ' Returns as of ' + fmt(X.asof) + ', from funder.co.il\'s hedge mutual fund list; the tracker\'s returns are from its daily prices to the same date. 2 and 3 years are cumulative; funds younger than that show —.';
   });
+  const fdLink = (td, text, url, label) => { td.textContent = ''; const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.className = 'fd-fundlink'; a.textContent = text; a.dir = 'auto'; a.setAttribute('aria-label', label + ' (opens funder.co.il)'); td.appendChild(a); };
   const FD_HOLD_ASOF = 'Sep 30, 2026';
   const fdOpen = new Set();
   dash.draw('fd_rows', (tb) => {
@@ -2580,14 +2582,7 @@ dash.calc('fstats', {
         const td = document.createElement('td'); td.textContent = c;
         if (i === 1) {
           td.dir = 'auto'; td.title = 'Fund ' + r.id; td.className = 'fd-name';
-          if (hold.has(String(r.id))) {
-            td.textContent = '';
-            const b = document.createElement('button'); b.type = 'button'; b.className = 'fd-fundbtn'; b.textContent = c; b.dir = 'auto';
-            b.setAttribute('aria-expanded', fdOpen.has(String(r.id)) ? 'true' : 'false');
-            b.setAttribute('aria-label', c + ': show largest holdings');
-            b.addEventListener('click', () => { const k = String(r.id); if (fdOpen.has(k)) fdOpen.delete(k); else fdOpen.add(k); dash.draw('fd_rows'); });
-            td.appendChild(b);
-          }
+          fdLink(td, c, 'https://www.funder.co.il/fund/' + r.id, c);
         }
         if (i === 2) td.dir = 'auto';
         if (!r.bench && i >= 4 && i <= 7) { const k = ['ytd', 'r1', 'a3', 'a5'][i - 4]; const bb = r.bm || B; if (r[k] != null && bb[k] != null) td.className = r[k] > bb[k] ? 'sm-good' : 'sm-bad'; }
