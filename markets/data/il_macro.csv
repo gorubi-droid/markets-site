@@ -6,5 +6,5 @@ gov10,10-year government bond yield (shekel),4.07,%,Dec 21 2026,,,Trading Econom
 hitech_w,TA-35 weight: high-tech,40.91,%,Dec 16 2026,,,TASE
 fin_w,TA-35 weight: financials,39.73,%,Dec 16 2026,,,TASE
 real_w,TA-35 weight: other (real economy),19.36,%,Dec 16 2026,,,TASE
-eis_pe,Israeli market P/E (MSCI Israel via EIS),16.83,x,Dec 18 2026,16.03,Dec 19 2025,BlackRock iShares MSCI Israel ETF (trailing P/E of holdings; excludes Palo Alto)
-eis_pb,Israeli market P/B (MSCI Israel via EIS),2.52,x,Dec 18 2026,2.60,Dec 19 2025,BlackRock iShares MSCI Israel ETF
+eis_pe,Israeli market P/E (MSCI Israel via EIS),16.81,x,Dec 21 2026,16.03,Dec 19 2025,BlackRock iShares MSCI Israel ETF (trailing P/E of holdings; excludes Palo Alto)
+eis_pb,Israeli market P/B (MSCI Israel via EIS),2.52,x,Dec 21 2026,2.60,Dec 19 2025,BlackRock iShares MSCI Israel ETF

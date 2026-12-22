@@ -1,7 +1,7 @@
 index,ytd,asof,source
-S&P 500 Equal Weight,12.1,Dec 21,RSP ETF price return (Yahoo Finance close 214.79 vs 191.56 at 2025 year-end; ChartRow not yet updated; single source)
-Russell 2000,8.6,Dec 21,AP How major US stock indexes fared (close 2695.66)
-S&P 500,7.4,Dec 21,AP How major US stock indexes fared (close 7349.16)
-Dow Jones,3.6,Dec 21,AP How major US stock indexes fared (close 49799.83)
-Nasdaq Composite,7.6,Dec 21,AP How major US stock indexes fared (close 25017.28)
-Nasdaq-100 (QQQ),10.4,Dec 21,QQQ ETF price return (Yahoo Finance close 677.99 vs base 614.31; ChartRow not yet updated; single source)
+S&P 500 Equal Weight,12.1,Dec 21,RSP ETF price return (ChartRow close 214.79 vs 191.56 at 2025 year-end; Dec 22 close not yet published by ChartRow; totalrealreturns TR 13.47 agrees)
+Russell 2000,7.9,Dec 22,AP How major US stock indexes fared (close 2676.87)
+S&P 500,6.9,Dec 22,AP How major US stock indexes fared (close 7318.07)
+Dow Jones,3.6,Dec 22,AP How major US stock indexes fared (close 49781.23)
+Nasdaq Composite,6.5,Dec 22,AP How major US stock indexes fared (close 24745.98)
+Nasdaq-100 (QQQ),10.4,Dec 21,QQQ ETF price return (ChartRow close 677.99 Dec 21; Dec 22 close not yet published by ChartRow)
