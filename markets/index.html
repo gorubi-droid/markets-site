@@ -38,7 +38,7 @@ html,body{margin:0;background:#faf9f7;color:var(--color-fg);font-family:var(--fo
 @media print{.ss-bar,.ss-foot{display:none}}
 .ss-brand{display:flex;align-items:center;margin-right:12px}.ss-brand img{height:34px;width:auto;display:block}
 </style>
-<script>window.DASH_SITE={build:"20261221230234",files:{"alloc_comm": "alloc_comm.csv", "alloc_gcomm": "alloc_gcomm.csv", "alloc_gl": "alloc_gl.csv", "alloc_il": "alloc_il.csv", "alloc_lt": "alloc_lt.csv", "cpi": "cpi.csv", "credit": "credit.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "fhold": "fund_holdings.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilflex": "il_flex_funds.csv", "ilfunds": "il_equity_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_sectop": "tase_sector_top10.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv"}};</script>
+<script>window.DASH_SITE={build:"20261222014847",files:{"alloc_comm": "alloc_comm.csv", "alloc_gcomm": "alloc_gcomm.csv", "alloc_gl": "alloc_gl.csv", "alloc_il": "alloc_il.csv", "alloc_lt": "alloc_lt.csv", "cpi": "cpi.csv", "credit": "credit.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "fhold": "fund_holdings.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilflex": "il_flex_funds.csv", "ilfunds": "il_equity_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_sectop": "tase_sector_top10.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv"}};</script>
 <script>/* Stand-in for the Claude Data viewer's `dash` API, for the static site.
    Datasets are the CSV files in ./data, listed in window.DASH_SITE.files. */
 (function () {
@@ -720,7 +720,7 @@ table.al-cm td,table.al-cm th{font-size:var(--cds-font-size-caption, 12px)}
 
   <section class="sm-sec" id="fd-rank">
     <h2>Funds that beat the TA-125 tracker this year and over 3 years</h2>
-    <p class="sm-note">Score 0–100 among funds with a 3-year record: return vs the tracker 50% (5-year 40%, 3-year 40%, 1-year 20% of that part), risk 25% (volatility and worst drop), fees 15%, fund size 10%. Coloured returns: green = above the tracker for the same period, red = below. 3- and 5-year returns are per year.</p>
+    <p class="sm-note">Score 0–100 among funds with a 3-year record: return vs the tracker 50% (5-year 40%, 3-year 40%, 1-year 20% of that part), risk 25% (volatility and worst drop), fees 15%, fund size 10%. Coloured returns: green = above the tracker for the same period and the same price date, red = below. 3- and 5-year returns are per year.</p>
     <div class="fd-filter" role="group" aria-label="Filter by fund type">
       <button type="button" data-cat="all" aria-pressed="true">All</button>
       <button type="button" data-cat="Large &amp; Mid Cap" aria-pressed="false">Large &amp; Mid Cap</button>
@@ -738,7 +738,7 @@ table.al-cm td,table.al-cm th{font-size:var(--cds-font-size-caption, 12px)}
 
   <section class="sm-sec" id="fd-flex">
     <h2>Flexible funds that beat the TA-125 tracker over the last year</h2>
-    <p class="sm-note">Actively managed flexible funds (funder.co.il category "גמישות", 44 funds) whose 1-year return beat the MTF TA-125 tracker, sorted by 1-year return. Funds with less than ₪30 million in assets are left out. Flexible funds can hold Israeli and foreign stocks, bonds and cash in any mix, so they are not pure Tel Aviv equity funds. Coloured returns: green = above the tracker for the same period, red = below. 3- and 5-year returns are per year. Click a column heading to sort.</p>
+    <p class="sm-note">Actively managed flexible funds (funder.co.il category "גמישות", 44 funds) whose 1-year return beat the MTF TA-125 tracker, sorted by 1-year return. Funds with less than ₪30 million in assets are left out. Flexible funds can hold Israeli and foreign stocks, bonds and cash in any mix, so they are not pure Tel Aviv equity funds. Coloured returns: green = above the tracker for the same period and the same price date, red = below. 3- and 5-year returns are per year. Click a column heading to sort.</p>
     <div class="sm-tablewrap">
       <table class="sm-table fd-table" id="fx-table" data-source="ilflex fscore" data-row-key="id">
         <thead><tr><th data-field="name"><button type="button" class="fd-sort" data-key="name">Fund</button></th><th data-field="mgr"><button type="button" class="fd-sort" data-key="mgr">Manager</button></th><th data-field="ytd"><button type="button" class="fd-sort" data-key="ytd">YTD</button></th><th data-field="r1" aria-sort="descending"><button type="button" class="fd-sort" data-key="r1">1 yr</button></th><th data-field="a3"><button type="button" class="fd-sort" data-key="a3">3 yr/yr</button></th><th data-field="a5"><button type="button" class="fd-sort" data-key="a5">5 yr/yr</button></th><th data-field="vol3"><button type="button" class="fd-sort" data-key="vol3">Volatility</button></th><th data-field="mdd3"><button type="button" class="fd-sort" data-key="mdd3">Worst drop 3y</button></th><th data-field="fee"><button type="button" class="fd-sort" data-key="fee">Fee</button></th><th data-field="size"><button type="button" class="fd-sort" data-key="size">Size ₪m</button></th></tr></thead>
@@ -836,6 +836,14 @@ table.al-cm td,table.al-cm th{font-size:var(--cds-font-size-caption, 12px)}
       </table>
     </div>
     <p class="sm-note" style="margin-top:var(--cds-gap-xs)">Decline of the book's value from a high to its lowest point before it got back above that high. Down for = trading days from the high to the low; recovery = trading days from the low until the book was back above the old high.</p>
+    <p class="sm-ctitle" style="margin-top:var(--cds-gap-md)">Contribution to the book's return, year to date</p>
+    <div class="sm-tablewrap">
+      <table class="sm-table al-attr">
+        <thead><tr><th style="text-align:left">Holding</th><th>Average weight</th><th>Return while held</th><th>Contribution</th><th>vs TA-125</th></tr></thead>
+        <tbody data-draw="al_il_attr" data-source="alloc_il tase_daily tase_hist alloc_comm"></tbody>
+      </table>
+    </div>
+    <p class="sm-note" style="margin-top:var(--cds-gap-xs)">Contribution = points each holding added to the book's year-to-date return (they add up to the book's return). vs TA-125 = contribution minus what the same money would have earned in the TA-125 index on the same days: positive means the holding (and its weight) helped the book against the benchmark. Together they explain the book's gap to TA-125 (small differences come from compounding). Average weight is over the trading days of the year; holdings bought later (after a committee) count only from then.</p>
     <div class="al-two">
       <div>
         <p class="sm-ctitle">Largest companies in the book</p>
@@ -881,6 +889,14 @@ table.al-cm td,table.al-cm th{font-size:var(--cds-font-size-caption, 12px)}
       </table>
     </div>
     <p class="sm-note" style="margin-top:var(--cds-gap-xs)">Decline of the book's value from a high to its lowest point before it got back above that high. Down for = trading days from the high to the low; recovery = trading days from the low until the book was back above the old high.</p>
+    <p class="sm-ctitle" style="margin-top:var(--cds-gap-md)">Contribution to the book's return, year to date</p>
+    <div class="sm-tablewrap">
+      <table class="sm-table al-attr">
+        <thead><tr><th style="text-align:left">Holding</th><th>Average weight</th><th>Return while held</th><th>Contribution</th><th>vs ACWI</th></tr></thead>
+        <tbody data-draw="al_gl_attr" data-source="alloc_gl alloc_gcomm"></tbody>
+      </table>
+    </div>
+    <p class="sm-note" style="margin-top:var(--cds-gap-xs)">Contribution = points each holding added to the book's year-to-date return (they add up to the book's return). vs ACWI = contribution minus what the same money would have earned in the ACWI index on the same days: positive means the holding (and its weight) helped the book against the benchmark. Together they explain the book's gap to ACWI (small differences come from compounding). Average weight is over the trading days of the year; holdings bought later (after a committee) count only from then.</p>
     <div class="al-two">
       <div>
         <p class="sm-ctitle">Largest companies in the book</p>
@@ -2281,12 +2297,14 @@ dash.calc('fscore', {
   fn: (rows) => {
     const n = (v) => (v == null || v === '' ? null : +v);
     const ann = (r, y) => (r == null ? null : (Math.pow(1 + r / 100, 1 / y) - 1) * 100);
-    const all = rows.map((r) => ({ id: String(r.id), name: r.name, cat: r.cat, mgr: r.mgr, bench: r.type === 'benchmark', ytd: n(r.ytd), r1: n(r.r1), a3: ann(n(r.r3), 3), a5: ann(n(r.r5), 5), vol3: n(r.vol3), mdd3: n(r.mdd3), fee: n(r.fee), size: n(r.size), asof: r.asof }));
+    const all = rows.map((r) => ({ id: String(r.id), name: r.name, cat: r.cat, mgr: r.mgr, bench: r.type === 'benchmark', ytd: n(r.ytd), r1: n(r.r1), a3: ann(n(r.r3), 3), a5: ann(n(r.r5), 5), vol3: n(r.vol3), mdd3: n(r.mdd3), fee: n(r.fee), size: n(r.size), asof: r.asof, bm0: { ytd: n(r.bytd), r1: n(r.br1), a3: ann(n(r.br3), 3), a5: ann(n(r.br5), 5) } }));
     const B = all.find((x) => x.bench) || {};
+    // each fund is compared with the tracker on the fund's own latest price date (bytd..br5); older files fall back to the tracker's latest
+    all.forEach((x) => { const o = x.bm0; x.bm = x.bench ? { ytd: B.ytd, r1: B.r1, a3: B.a3, a5: B.a5 } : { ytd: o.ytd ?? B.ytd, r1: o.r1 ?? B.r1, a3: o.a3 ?? B.a3, a5: o.a5 ?? B.a5 }; });
     const F = all.filter((x) => !x.bench);
     const rated = F.filter((x) => x.a3 != null && x.r1 != null);
     const pct = (vals) => { const s = vals.filter((v) => v != null).slice().sort((a, b) => a - b); return (v) => (v == null || s.length < 2 ? null : s.filter((x) => x < v).length / (s.length - 1) + (s.filter((x) => x === v).length - 1) / (2 * (s.length - 1))); };
-    const ex = (x) => ({ e1: x.r1 - B.r1, e3: x.a3 - B.a3, e5: x.a5 == null ? null : x.a5 - B.a5 });
+    const ex = (x) => ({ e1: x.r1 - x.bm.r1, e3: x.a3 - x.bm.a3, e5: x.a5 == null ? null : x.a5 - x.bm.a5 });
     rated.forEach((x) => Object.assign(x, ex(x)));
     const P = { e1: pct(rated.map((x) => x.e1)), e3: pct(rated.map((x) => x.e3)), e5: pct(rated.map((x) => x.e5)), vol: pct(rated.map((x) => -x.vol3)), mdd: pct(rated.map((x) => x.mdd3)), fee: pct(rated.map((x) => -x.fee)), size: pct(rated.map((x) => Math.log(Math.max(x.size, 0.1)))) };
     rated.forEach((x) => {
@@ -2299,7 +2317,7 @@ dash.calc('fscore', {
     rated.sort((a, b) => b.score - a.score).forEach((x, i) => { x.rank = i + 1; });
     const young = F.filter((x) => !(x.a3 != null && x.r1 != null)).sort((a, b) => (b.ytd == null ? -99 : b.ytd) - (a.ytd == null ? -99 : a.ytd));
     const r2 = (v) => (v == null ? null : Math.round(v * 100) / 100);
-    return [Object.assign({}, B, { rank: null, score: null })].concat(rated, young).map((x) => ({ id: x.id, rank: x.rank || null, name: x.name, cat: x.cat, mgr: x.mgr, bench: x.bench, ytd: r2(x.ytd), r1: r2(x.r1), a3: r2(x.a3), a5: r2(x.a5), vol3: r2(x.vol3), mdd3: r2(x.mdd3), fee: x.fee, size: x.size, score: x.score == null ? null : x.score, beat3: x.bench || x.a3 == null ? null : x.a3 > B.a3, beatytd: !x.bench && x.ytd != null && x.a3 != null && x.ytd > B.ytd && x.a3 > B.a3, beatall: !x.bench && x.r1 != null && x.a3 != null && x.a5 != null && x.r1 > B.r1 && x.a3 > B.a3 && x.a5 > B.a5 }));
+    return [Object.assign({}, B, { rank: null, score: null })].concat(rated, young).map((x) => ({ id: x.id, rank: x.rank || null, name: x.name, cat: x.cat, mgr: x.mgr, bench: x.bench, ytd: r2(x.ytd), r1: r2(x.r1), a3: r2(x.a3), a5: r2(x.a5), vol3: r2(x.vol3), mdd3: r2(x.mdd3), fee: x.fee, size: x.size, score: x.score == null ? null : x.score, asof: x.asof, bm: x.bm, beat3: x.bench || x.a3 == null ? null : x.a3 > x.bm.a3, beatytd: !x.bench && x.ytd != null && x.a3 != null && x.ytd > x.bm.ytd && x.a3 > x.bm.a3, beatall: !x.bench && x.r1 != null && x.a3 != null && x.a5 != null && x.r1 > x.bm.r1 && x.a3 > x.bm.a3 && x.a5 > x.bm.a5 }));
   }
 });
 dash.calc('fstats', {
@@ -2359,9 +2377,9 @@ dash.calc('fstats', {
     const all = dash.data('fscore').data;
     const B0 = all.find((r) => r.bench) || {};
     const rows = all.filter((r) => r.vol3 != null && (one
-      ? r.r1 != null && (r.bench || (r.ytd != null && r.ytd > B0.ytd && r.r1 > B0.r1 && r.size >= MIN_SIZE))
+      ? r.r1 != null && (r.bench || (r.ytd != null && r.ytd > (r.bm || B0).ytd && r.r1 > (r.bm || B0).r1 && r.size >= MIN_SIZE))
       : r.a3 != null && (r.bench || (r.beatytd && r.size >= MIN_SIZE))))
-      .map((r) => Object.assign({}, r, { yv: r[K], win: one ? r.r1 > B0.r1 : r.beat3 }));
+      .map((r) => Object.assign({}, r, { yv: r[K], win: one ? r.r1 > (r.bm || B0).r1 : r.beat3 }));
     const B = rows.find((r) => r.bench);
     const lab = one ? '1 yr' : '3 yr', per = one ? '' : ' a year';
     const W = el.clientWidth || 600, H = 320, m = { t: 12, r: 16, b: 36, l: 44 };
@@ -2424,8 +2442,8 @@ dash.calc('fstats', {
     const n = (v) => (v == null || v === '' ? null : +v);
     const ann = (r, y) => (r == null ? null : (Math.pow(1 + r / 100, 1 / y) - 1) * 100);
     const B = s.data.find((r) => r.bench) || {};
-    const all = f.data.map((r) => ({ id: String(r.id), name: r.name, mgr: r.mgr, ytd: n(r.ytd), r1: n(r.r1), a3: ann(n(r.r3), 3), a5: ann(n(r.r5), 5), vol3: n(r.vol3), mdd3: n(r.mdd3), fee: n(r.fee), size: n(r.size), asof: r.asof }));
-    return { B, all, shown: all.filter((r) => r.r1 != null && B.r1 != null && r.r1 > B.r1 && (r.size || 0) >= MIN_SIZE) };
+    const all = f.data.map((r) => ({ id: String(r.id), name: r.name, mgr: r.mgr, ytd: n(r.ytd), r1: n(r.r1), a3: ann(n(r.r3), 3), a5: ann(n(r.r5), 5), vol3: n(r.vol3), mdd3: n(r.mdd3), fee: n(r.fee), size: n(r.size), asof: r.asof, bm: { ytd: n(r.bytd) ?? B.ytd, r1: n(r.br1) ?? B.r1, a3: ann(n(r.br3), 3) ?? B.a3, a5: ann(n(r.br5), 5) ?? B.a5 } }));
+    return { B, all, shown: all.filter((r) => r.r1 != null && r.bm.r1 != null && r.r1 > r.bm.r1 && (r.size || 0) >= MIN_SIZE) };
   };
   dash.draw('fx_rows', (tb) => {
     tb.replaceChildren();
@@ -2446,7 +2464,7 @@ dash.calc('fstats', {
         const td = document.createElement('td'); td.textContent = c;
         if (i <= 1) td.dir = 'auto';
         if (i === 0) { td.className = 'fd-name'; if (!r.bench) td.title = 'Fund ' + r.id; }
-        if (!r.bench && i >= 2 && i <= 5) { const k = ['ytd', 'r1', 'a3', 'a5'][i - 2]; if (r[k] != null && B[k] != null) td.className = r[k] > B[k] ? 'sm-good' : 'sm-bad'; }
+        if (!r.bench && i >= 2 && i <= 5) { const k = ['ytd', 'r1', 'a3', 'a5'][i - 2]; const bb = r.bm || B; if (r[k] != null && bb[k] != null) td.className = r[k] > bb[k] ? 'sm-good' : 'sm-bad'; }
         tr.appendChild(td);
       });
       tb.appendChild(tr);
@@ -2456,7 +2474,7 @@ dash.calc('fstats', {
     const X = fxRows(); if (!X) { el.textContent = ''; return; }
     const dates = [...new Set(X.all.map((r) => r.asof).filter(Boolean))].sort();
     const fmt = (s) => { const d = new Date(s + 'T00:00:00Z'); return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); };
-    el.textContent = X.shown.length + ' of ' + X.all.length + ' flexible funds beat the tracker\'s ' + sg(X.B.r1, 1) + ' over the last year. Fund prices as of ' + (dates.length ? fmt(dates[dates.length - 1]) : '—') + (dates.length > 1 ? ' (some funds ' + fmt(dates[0]) + ')' : '') + ', from funder.co.il; returns, volatility and drops calculated from each fund\'s daily prices, the same way as for the equity funds above.';
+    el.textContent = X.shown.length + ' of ' + X.all.length + ' flexible funds beat the tracker over the last year (tracker on the latest date: ' + sg(X.B.r1, 1) + '; each fund is compared with the tracker on the fund\'s own latest price date). Fund prices as of ' + (dates.length ? fmt(dates[dates.length - 1]) : '—') + (dates.length > 1 ? ' (some funds ' + fmt(dates[0]) + ')' : '') + ', from funder.co.il; returns, volatility and drops calculated from each fund\'s daily prices, the same way as for the equity funds above.';
   });
   const FD_HOLD_ASOF = 'Sep 30, 2026';
   const fdOpen = new Set();
@@ -2498,7 +2516,7 @@ dash.calc('fstats', {
           }
         }
         if (i === 2) td.dir = 'auto';
-        if (!r.bench && i >= 4 && i <= 7) { const k = ['ytd', 'r1', 'a3', 'a5'][i - 4]; if (r[k] != null && B[k] != null) td.className = r[k] > B[k] ? 'sm-good' : 'sm-bad'; }
+        if (!r.bench && i >= 4 && i <= 7) { const k = ['ytd', 'r1', 'a3', 'a5'][i - 4]; const bb = r.bm || B; if (r[k] != null && bb[k] != null) td.className = r[k] > bb[k] ? 'sm-good' : 'sm-bad'; }
         if (i === 12 && r.score != null) td.style.fontWeight = 'var(--cds-font-weight-medium)';
         tr.appendChild(td);
       });
@@ -2664,24 +2682,24 @@ dash.calc('fstats', {
     // buy and hold between committees: on the first price day after each committee the book is set to that committee's weights,
     // then each holding moves with its own price (weights drift) until the next committee
     const iC = Math.max(0, at(CM[0].date));
-    const run = (from) => { const vals = [], con = COMPS.map(() => 0); const s0 = Math.min(from, iC); let v = 1, vf = 1, h = {}, Wp = null;
+    const run = (from) => { const vals = [], con = COMPS.map(() => 0), aw = COMPS.map(() => 0), hg = COMPS.map(() => 1), act = COMPS.map(() => 0); const s0 = Math.min(from, iC); let v = 1, vf = 1, h = {}, Wp = null, nd = 0;
       for (let t = s0; t <= L; t++) {
         if (t > s0) {
           const W = wFor(CM, R[t].date);
           if (W !== Wp || t === iC + 1) { h = {}; COMPS.forEach(([k]) => { h[k] = (W[k] || 0) / 100 * v; }); Wp = W; }
-          let nv = 0;
-          COMPS.forEach(([k], n) => { const x0 = h[k] || 0; if (!x0) return; const a = R[t - 1][k], b = R[t][k]; const gr = a == null || b == null ? 1 : b / a; h[k] = x0 * gr; if (t > from) con[n] += x0 * (gr - 1) / vf; nv += h[k]; });
+          let nv = 0; if (t > from) nd++; const ba = R[t - 1].bench, bb = R[t].bench, bg = ba == null || bb == null ? 1 : bb / ba;
+          COMPS.forEach(([k], n) => { const x0 = h[k] || 0; if (!x0) return; const a = R[t - 1][k], b = R[t][k]; const gr = a == null || b == null ? 1 : b / a; h[k] = x0 * gr; if (t > from) { con[n] += x0 * (gr - 1) / vf; act[n] += x0 * (gr - bg) / vf; aw[n] += x0 / v; hg[n] *= gr; } nv += h[k]; });
           v = nv;
         }
         if (t === from) vf = v;
         if (t >= from) vals.push(v / vf);
       }
-      return { vals, con }; };
+      return { vals, con, act, aw: aw.map((x) => (nd ? x / nd : 0)), hg }; };
     const per = (from) => { if (from < 0 || from >= L) return null; const W0 = wFor(CM, R[from + 1].date); return !COMPS.every(([k]) => !(W0[k] > 0) || has(k, from)) ? null : (run(from).vals.slice(-1)[0] - 1) * 100; };
     const Y = run(i0), V = Y.vals[Y.vals.length - 1];
     const val = (t) => Y.vals[t - i0];
     const comps = COMPS.map(([k, name, w0, num, fee, idx], n) => ({ k, name, w: WN[k] || 0, num, fee, idx, act: WN[k] || 0,
-      ytd: (g(k, i0, L) - 1) * 100, y1: has(k, i1) ? (g(k, i1, L) - 1) * 100 : null, y3: has(k, i3) ? (g(k, i3, L) - 1) * 100 : null, contrib: Y.con[n] * 100 }));
+      ytd: (g(k, i0, L) - 1) * 100, y1: has(k, i1) ? (g(k, i1, L) - 1) * 100 : null, y3: has(k, i3) ? (g(k, i3, L) - 1) * 100 : null, contrib: Y.con[n] * 100, avgw: Y.aw[n] * 100, held: (Y.hg[n] - 1) * 100, active: Y.act[n] * 100 }));
     const bL = taAt(R[L].date), bp = (d) => { const v = taAt(d); return v ? (bL / v - 1) * 100 : null; };
     const bench = { ytd: (g('bench', i0, L) - 1) * 100, y1: bp(ymd(d3.utcYear.offset(lastD, -1))), y3: bp(ymd(d3.utcYear.offset(lastD, -3))) };
     const path = R.slice(i0).map((r, n) => ({ d: S.pd(r.date), book: val(i0 + n) * 100, bench: g('bench', i0, i0 + n) * 100 }));
@@ -2804,6 +2822,19 @@ dash.calc('fstats', {
     if (dash.data('alloc_il').status !== 'ok') return;
     [['Book', 0], ['TA-125 index (benchmark)', 1]].forEach(([lab, c2]) => { const s = document.createElement('span'); const i = document.createElement('i'); i.style.background = dash.colors[c2]; s.append(i, lab); el.appendChild(s); });
   });
+  dash.draw('al_il_attr', (tb) => {
+    tb.replaceChildren();
+    if (!ok()) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 5; td.textContent = IDS.some((id) => ['error', 'missing'].includes(dash.data(id).status)) ? 'Could not load this data.' : '—'; tr.appendChild(td); tb.appendChild(tr); return; }
+    const c = calc(YSTART), B = c.bench.ytd;
+    const rows = c.comps.filter((r) => r.avgw > 0.001).map((r) => ({ name: r.idx, w: r.avgw, held: r.held, con: r.contrib, act: r.active })).sort((a, z) => z.con - a.con);
+    const pts = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2) + ' pts';
+    const add = (cells, cls) => { const tr = document.createElement('tr'); if (cls) tr.className = cls; cells.forEach(([t, k], i) => { const td = document.createElement('td'); td.textContent = t; if (i === 0) { td.style.textAlign = 'left'; td.style.whiteSpace = 'normal'; } if (k) td.className = k; tr.appendChild(td); }); tb.appendChild(tr); };
+    const cl = (v) => (v > 0.005 ? 'sm-good' : v < -0.005 ? 'sm-bad' : '');
+    rows.forEach((r) => add([[r.name], [r.w.toFixed(1) + '%'], [S.sgn(r.held, 1).replace('-', '−') + '%', cl(r.held)], [pts(r.con), cl(r.con)], [pts(r.act), cl(r.act)]]));
+    const tc = rows.reduce((s, r) => s + r.con, 0), ta = rows.reduce((s, r) => s + r.act, 0);
+    add([['Book'], ['100%'], [S.sgn(c.ytd, 1).replace('-', '−') + '%', cl(c.ytd)], [pts(tc), cl(tc)], [pts(ta), cl(ta)]], 'al-total');
+    add([['TA-125 index (benchmark)'], [''], [S.sgn(B, 1).replace('-', '−') + '%', cl(B)], [''], ['']], 'al-bench');
+  });
   const lt = (c, kind) => {
     const rows = dash.data('alloc_lt').data.filter((r) => r.book === 'il' && r.kind === kind);
     const acc = new Map();
@@ -2902,24 +2933,24 @@ dash.calc('fstats', {
     // buy and hold between committees: on the first price day after each committee the book is set to that committee's weights,
     // then each holding moves with its own price (weights drift) until the next committee
     const iC = Math.max(0, at(CM[0].date));
-    const run = (from) => { const vals = [], con = COMPS.map(() => 0); const s0 = Math.min(from, iC); let v = 1, vf = 1, h = {}, Wp = null;
+    const run = (from) => { const vals = [], con = COMPS.map(() => 0), aw = COMPS.map(() => 0), hg = COMPS.map(() => 1), act = COMPS.map(() => 0); const s0 = Math.min(from, iC); let v = 1, vf = 1, h = {}, Wp = null, nd = 0;
       for (let t = s0; t <= L; t++) {
         if (t > s0) {
           const W = wFor(CM, R[t].date);
           if (W !== Wp || t === iC + 1) { h = {}; COMPS.forEach(([k]) => { h[k] = (W[k] || 0) / 100 * v; }); Wp = W; }
-          let nv = 0;
-          COMPS.forEach(([k], n) => { const x0 = h[k] || 0; if (!x0) return; const a = R[t - 1][k], b = R[t][k]; const gr = a == null || b == null ? 1 : b / a; h[k] = x0 * gr; if (t > from) con[n] += x0 * (gr - 1) / vf; nv += h[k]; });
+          let nv = 0; if (t > from) nd++; const ba = R[t - 1].bench, bb = R[t].bench, bg = ba == null || bb == null ? 1 : bb / ba;
+          COMPS.forEach(([k], n) => { const x0 = h[k] || 0; if (!x0) return; const a = R[t - 1][k], b = R[t][k]; const gr = a == null || b == null ? 1 : b / a; h[k] = x0 * gr; if (t > from) { con[n] += x0 * (gr - 1) / vf; act[n] += x0 * (gr - bg) / vf; aw[n] += x0 / v; hg[n] *= gr; } nv += h[k]; });
           v = nv;
         }
         if (t === from) vf = v;
         if (t >= from) vals.push(v / vf);
       }
-      return { vals, con }; };
+      return { vals, con, act, aw: aw.map((x) => (nd ? x / nd : 0)), hg }; };
     const per = (from) => { if (from < 0 || from >= L) return null; const W0 = wFor(CM, R[from + 1].date); return !COMPS.every(([k]) => !(W0[k] > 0) || has(k, from)) ? null : (run(from).vals.slice(-1)[0] - 1) * 100; };
     const Y = run(i0), V = Y.vals[Y.vals.length - 1];
     const val = (t) => Y.vals[t - i0];
     const comps = COMPS.map(([k, name, w0, num, fee, idx], n) => ({ k, name, w: WN[k] || 0, num, fee, idx, act: WN[k] || 0,
-      ytd: (g(k, i0, L) - 1) * 100, y1: has(k, i1) ? (g(k, i1, L) - 1) * 100 : null, y3: has(k, i3) ? (g(k, i3, L) - 1) * 100 : null, contrib: Y.con[n] * 100 }));
+      ytd: (g(k, i0, L) - 1) * 100, y1: has(k, i1) ? (g(k, i1, L) - 1) * 100 : null, y3: has(k, i3) ? (g(k, i3, L) - 1) * 100 : null, contrib: Y.con[n] * 100, avgw: Y.aw[n] * 100, held: (Y.hg[n] - 1) * 100, active: Y.act[n] * 100 }));
     const bL = taAt(R[L].date), bp = (d) => { const v = taAt(d); return v ? (bL / v - 1) * 100 : null; };
     const bench = { ytd: (g('bench', i0, L) - 1) * 100, y1: bp(ymd(d3.utcYear.offset(lastD, -1))), y3: bp(ymd(d3.utcYear.offset(lastD, -3))) };
     const path = R.slice(i0).map((r, n) => ({ d: S.pd(r.date), book: val(i0 + n) * 100, bench: g('bench', i0, i0 + n) * 100 }));
@@ -3041,6 +3072,19 @@ dash.calc('fstats', {
     el.replaceChildren();
     if (dash.data('alloc_gl').status !== 'ok') return;
     [['Book', 0], ['ACWI (benchmark)', 1]].forEach(([lab, c2]) => { const s = document.createElement('span'); const i = document.createElement('i'); i.style.background = dash.colors[c2]; s.append(i, lab); el.appendChild(s); });
+  });
+  dash.draw('al_gl_attr', (tb) => {
+    tb.replaceChildren();
+    if (!ok()) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 5; td.textContent = IDS.some((id) => ['error', 'missing'].includes(dash.data(id).status)) ? 'Could not load this data.' : '—'; tr.appendChild(td); tb.appendChild(tr); return; }
+    const c = calc(YSTART), B = c.bench.ytd;
+    const rows = c.comps.filter((r) => r.avgw > 0.001).map((r) => ({ name: r.idx, w: r.avgw, held: r.held, con: r.contrib, act: r.active })).sort((a, z) => z.con - a.con);
+    const pts = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2) + ' pts';
+    const add = (cells, cls) => { const tr = document.createElement('tr'); if (cls) tr.className = cls; cells.forEach(([t, k], i) => { const td = document.createElement('td'); td.textContent = t; if (i === 0) { td.style.textAlign = 'left'; td.style.whiteSpace = 'normal'; } if (k) td.className = k; tr.appendChild(td); }); tb.appendChild(tr); };
+    const cl = (v) => (v > 0.005 ? 'sm-good' : v < -0.005 ? 'sm-bad' : '');
+    rows.forEach((r) => add([[r.name], [r.w.toFixed(1) + '%'], [S.sgn(r.held, 1).replace('-', '−') + '%', cl(r.held)], [pts(r.con), cl(r.con)], [pts(r.act), cl(r.act)]]));
+    const tc = rows.reduce((s, r) => s + r.con, 0), ta = rows.reduce((s, r) => s + r.act, 0);
+    add([['Book'], ['100%'], [S.sgn(c.ytd, 1).replace('-', '−') + '%', cl(c.ytd)], [pts(tc), cl(tc)], [pts(ta), cl(ta)]], 'al-total');
+    add([['ACWI index (benchmark)'], [''], [S.sgn(B, 1).replace('-', '−') + '%', cl(B)], [''], ['']], 'al-bench');
   });
   const lt = (c, kind) => {
     const rows = dash.data('alloc_lt').data.filter((r) => r.book === 'gl' && r.kind === kind);
