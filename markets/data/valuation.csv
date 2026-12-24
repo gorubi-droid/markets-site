@@ -8,6 +8,6 @@ q4eps,Q4 2026 earnings growth (est.),29.1,,,Dec 18 2026,FactSet
 margin,Q4 2026 net profit margin (est.),14.9,,,Dec 18 2026,FactSet
 target,Analysts' bottom-up target price,9006.76,,,Dec 18 2026,FactSet
 target_ref,Close used for target,7196.60,,,Dec 17 2026,FactSet
-vix,VIX volatility index,17.32,,,Dec 22 2026,Cboe close via closing market report (TheStreet Doug's Daily Diary; single source); FRED not yet posted
+vix,VIX volatility index,15.73,,,Dec 23 2026,Cboe close via closing market reports (TheStreet Doug's Daily Diary and Vistap Global agree: -9.34%); FRED not yet posted
 vix_peak,VIX peak (Nov 20),40,,,Nov 20 2026,Market data
 record,Record close (Oct 6),7818.93,,,Oct 6 2026,History of Market

@@ -17,19 +17,21 @@ new_sales,Sales,New-home sales (K SAAR),K,up,2026-04,641
 new_sales,Sales,New-home sales (K SAAR),K,up,2026-05,636
 new_sales,Sales,New-home sales (K SAAR),K,up,2026-06,680
 new_sales,Sales,New-home sales (K SAAR),K,up,2026-07,644
-new_sales,Sales,New-home sales (K SAAR),K,up,2026-08,680
-new_sales,Sales,New-home sales (K SAAR),K,up,2026-09,614
-new_sales,Sales,New-home sales (K SAAR),K,up,2026-10,701
+new_sales,Sales,New-home sales (K SAAR),K,up,2026-08,665
+new_sales,Sales,New-home sales (K SAAR),K,up,2026-09,615
+new_sales,Sales,New-home sales (K SAAR),K,up,2026-10,632
+new_sales,Sales,New-home sales (K SAAR),K,up,2026-11,562
 existing_price,Prices,Median existing-home price ($K),$K,neutral,2026-01,395.0
 existing_price,Prices,Median existing-home price ($K),$K,neutral,2026-02,398.0
 existing_price,Prices,Median existing-home price ($K),$K,neutral,2026-07,434.1
 existing_price,Prices,Median existing-home price ($K),$K,neutral,2026-09,417.5
 existing_price,Prices,Median existing-home price ($K),$K,neutral,2026-10,416.7
 existing_price,Prices,Median existing-home price ($K),$K,neutral,2026-11,409.4
-new_price,Prices,Median new-home price ($K),$K,neutral,2026-07,393.8
-new_price,Prices,Median new-home price ($K),$K,neutral,2026-08,393.7
-new_price,Prices,Median new-home price ($K),$K,neutral,2026-09,392.6
-new_price,Prices,Median new-home price ($K),$K,neutral,2026-10,391.3
+new_price,Prices,Median new-home price ($K),$K,neutral,2026-07,397.0
+new_price,Prices,Median new-home price ($K),$K,neutral,2026-08,389.2
+new_price,Prices,Median new-home price ($K),$K,neutral,2026-09,391.5
+new_price,Prices,Median new-home price ($K),$K,neutral,2026-10,388.9
+new_price,Prices,Median new-home price ($K),$K,neutral,2026-11,411.8
 cs_yoy,Prices,Case-Shiller national prices (% y/y),%,neutral,2026-06,1.6
 cs_yoy,Prices,Case-Shiller national prices (% y/y),%,neutral,2026-07,1.9
 cs_yoy,Prices,Case-Shiller national prices (% y/y),%,neutral,2026-08,2.1

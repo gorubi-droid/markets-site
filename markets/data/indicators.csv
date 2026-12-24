@@ -1,5 +1,5 @@
 id,section,label,value,unit,period,prior,prior_label,better,source
-gdp,growth,Real GDP growth,4.3,% SAAR,Q3 2026 (2nd est.),2.2,Q2 2026,up,BEA Nov 25
+gdp,growth,Real GDP growth,4.3,% SAAR,Q3 2026 (3rd est.),2.2,Q2 2026,up,BEA Dec 23
 payrolls,growth,Nonfarm payrolls,-6,K,Nov 2026,144,Oct (revised),up,BLS Dec 4
 unemp,growth,Unemployment rate,4.0,%,Nov 2026,4.1,Oct,down,BLS Dec 4
 lfpr,growth,Participation rate,61.8,%,Nov 2026,61.9,Oct,up,BLS Dec 4
@@ -8,19 +8,19 @@ ism_svc,growth,ISM services,55.8,index,Nov 2026,54.5,Oct,up,ISM Dec 3
 cpi,inflation,CPI (y/y),3.7,%,Nov 2026,3.7,Sep (no Oct figure),down,BLS Dec 10
 core_cpi,inflation,Core CPI (y/y),2.9,%,Nov 2026,2.6,Sep (no Oct figure),down,BLS Dec 10
 cpi_mom,inflation,CPI (m/m),-0.1,%,Nov 2026,0.4,Oct,down,BLS Dec 10
-pce,inflation,PCE prices (y/y),3.8,%,Oct 2026,3.7,Sep (revised),down,BEA Nov 25
-core_pce,inflation,Core PCE (y/y),3.3,%,Oct 2026,3.1,Sep,down,BEA Nov 25
+pce,inflation,PCE prices (y/y),3.8,%,Nov 2026,3.9,Oct (revised),down,BEA Dec 23 (FRED PCEPI)
+core_pce,inflation,Core PCE (y/y),3.4,%,Nov 2026,3.3,Oct,down,BEA Dec 23 (FRED PCEPILFE)
 fed,rates,Fed funds (upper bound),4.25,%,Since Dec 9 2026,4.00,Before Dec hike,neutral,Federal Reserve Dec 9
-ust2,rates,2-year Treasury,4.86,%,Dec 21 2026,4.74,Nov 30,neutral,FRED DGS2 (Dec 21; US Treasury par curve agrees)
-ust10,rates,10-year Treasury,5.02,%,Dec 21 2026,4.93,Nov 30,neutral,FRED DGS10 (Dec 21; US Treasury par curve agrees)
+ust2,rates,2-year Treasury,4.85,%,Dec 22 2026,4.74,Nov 30,neutral,US Treasury daily par yield curve (Dec 22; FRED DGS2 not yet posted)
+ust10,rates,10-year Treasury,5.02,%,Dec 22 2026,4.93,Nov 30,neutral,US Treasury daily par yield curve (Dec 22; FRED DGS10 not yet posted)
 mort30,rates,30-yr mortgage rate,7.15,%,Week of Dec 17 2026,6.21,Year ago,down,Freddie Mac Dec 17
 retail,consumer,Retail sales (m/m),0.0,%,Nov 2026,0.3,Oct (revised),up,Census Dec 16
 retail_yoy,consumer,Retail sales (y/y),6.2,%,Nov 2026,6.8,Oct,up,Census Dec 16
 sentiment,consumer,UMich sentiment,56.4,index,Dec 2026 (final),51.5,Nov,up,Univ. of Michigan Dec 18
 existing_sales,housing,Existing-home sales,3.49,M SAAR,Nov 2026,3.72,Oct (revised),up,NAR Dec 9
-new_sales,housing,New-home sales,701,K SAAR,Oct 2026,614,Sep (revised),up,Census Nov 25
+new_sales,housing,New-home sales,562,K SAAR,Nov 2026,632,Oct (revised),up,Census Dec 23 (FRED HSN1F)
 median_existing,housing,Median existing-home price,409.4,$K,Nov 2026,410.0,Nov 2025,neutral,NAR Dec 9
-median_new,housing,Median new-home price,391.3,$K,Oct 2026,404.2,Oct 2025,neutral,Census Nov 25
+median_new,housing,Median new-home price,411.8,$K,Nov 2026,402.5,Nov 2025,neutral,Census Dec 23 (FRED MSPNHSUS)
 case_shiller,housing,Case-Shiller home prices (y/y),2.1,%,Sep 2026,2.1,Aug,neutral,S&P DJI Nov 24
 months_supply,housing,Months' supply (existing),5.2,months,Nov 2026,5.0,Oct (revised),neutral,NAR Dec 9
 nahb,housing,NAHB builder sentiment,24,index,Dec 2026,25,Nov,up,NAHB Dec 16
