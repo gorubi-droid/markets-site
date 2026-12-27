@@ -38,7 +38,7 @@ html,body{margin:0;background:#faf9f7;color:var(--color-fg);font-family:var(--fo
 @media print{.ss-bar,.ss-foot{display:none}}
 .ss-brand{display:flex;align-items:center;margin-right:12px}.ss-brand img{height:34px;width:auto;display:block}
 </style>
-<script>window.DASH_SITE={build:"20261227185312",files:{"alloc_comm": "alloc_comm.csv", "alloc_gcomm": "alloc_gcomm.csv", "alloc_gl": "alloc_gl.csv", "alloc_il": "alloc_il.csv", "alloc_lt": "alloc_lt.csv", "cpi": "cpi.csv", "credit": "credit.csv", "cwatch": "committee_watch.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "fhold": "fund_holdings.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilflex": "il_flex_funds.csv", "ilfunds": "il_equity_funds.csv", "ilhedge": "il_hedge_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_sectop": "tase_sector_top10.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv"}};</script>
+<script>window.DASH_SITE={build:"20261227190116",files:{"alloc_comm": "alloc_comm.csv", "alloc_gcomm": "alloc_gcomm.csv", "alloc_gl": "alloc_gl.csv", "alloc_il": "alloc_il.csv", "alloc_lt": "alloc_lt.csv", "cpi": "cpi.csv", "credit": "credit.csv", "cwatch": "committee_watch.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "fhold": "fund_holdings.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilflex": "il_flex_funds.csv", "ilfunds": "il_equity_funds.csv", "ilhedge": "il_hedge_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_sectop": "tase_sector_top10.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv"}};</script>
 <script>/* Stand-in for the Claude Data viewer's `dash` API, for the static site.
    Datasets are the CSV files in ./data, listed in window.DASH_SITE.files. */
 (function () {
@@ -339,7 +339,7 @@ table.al-cm td,table.al-cm th{font-size:var(--cds-font-size-caption, 12px)}
 <section id="tab-stocks" class="dash-tabpanel" role="tabpanel" aria-labelledby="tabbtn-stocks">
 <div class="sm" lang="en" data-read>
   <header id="top">
-    <h1 class="sm-title">US Stock Market — Trends, Valuations &amp; Sectors</h1>
+    <h1 class="sm-title">US Stock Market — Trends, Valuations &amp; Sectors</h1><p class="dx-upd" data-draw="dx_upd" data-source="spx_daily markets sectors">—</p>
     <p class="sm-sub">Prices and VIX as of the December 24, 2026 close, Treasury yields as of December 24; valuations and earnings estimates from FactSet's weekly report of December 18. Sources: FactSet, S&amp;P index data, FRED, US Treasury, Bank of Israel, sector trackers. Price returns unless noted. Refreshed after each US trading day.</p>
     <p class="sm-take">The S&amp;P 500 is up <b class="sm-num dash-skeleton" data-draw="t_ytd" data-source="stats" data-field="value" data-where="metric=ytd">—</b> this year but sits <b class="sm-num dash-skeleton" data-draw="t_rec" data-source="stats" data-field="value" data-where="metric=from_record">—</b> below its October 6 record. Valuations have cooled: the forward P/E is <b class="sm-num dash-skeleton" data-draw="t_fpe" data-source="val" data-field="value" data-where="id=fwd_pe">—</b>, down from 22.0 at the start of the year, because earnings estimates rose much faster than prices.</p>
   </header>
@@ -465,7 +465,7 @@ table.al-cm td,table.al-cm th{font-size:var(--cds-font-size-caption, 12px)}
 <section id="tab-macro" class="dash-tabpanel" role="tabpanel" aria-labelledby="tabbtn-macro" hidden>
 <div class="mc" lang="en" data-read>
   <header id="m-top">
-    <h1 class="mc-title">US Economy — Macro Dashboard</h1>
+    <h1 class="mc-title">US Economy — Macro Dashboard</h1><p class="dx-upd" data-draw="dx_upd" data-source="credit housing fx">—</p>
     <p class="mc-sub">Latest official releases (BEA, BLS, Census, ISM, Federal Reserve, Freddie Mac, University of Michigan, NAR, NAHB). Refreshed after each US trading day; each tile shows its own release date.</p>
     <p class="mc-take">Inflation is running well above the Fed's 2% target, with core PCE at <b class="mc-num dash-skeleton" data-draw="t_corepce" data-source="ind" data-field="value" data-where="id=core_pce">—</b>, while the labor market is cooling: payrolls changed by <b class="mc-num dash-skeleton" data-draw="t_payrolls" data-source="ind" data-field="value" data-where="id=payrolls">—</b> thousand in November and unemployment is <b class="mc-num dash-skeleton" data-draw="t_unemp" data-source="ind" data-field="value" data-where="id=unemp">—</b>. The fed funds upper bound is <b class="mc-num dash-skeleton" data-draw="t_fed" data-source="ind" data-field="value" data-where="id=fed">—</b>, after a quarter-point hike on December 9.</p>
   </header>
@@ -595,7 +595,7 @@ table.al-cm td,table.al-cm th{font-size:var(--cds-font-size-caption, 12px)}
 <section id="tab-tase" class="dash-tabpanel" role="tabpanel" aria-labelledby="tabbtn-tase" hidden>
 <div class="sm" lang="en" data-read>
   <header id="ta-top">
-    <h1 class="sm-title">Tel Aviv Stock Exchange — Indices, Sectors &amp; Israeli Rates</h1>
+    <h1 class="sm-title">Tel Aviv Stock Exchange — Indices, Sectors &amp; Israeli Rates</h1><p class="dx-upd" data-draw="dx_upd" data-source="tase_daily tase_idx">—</p>
     <p class="sm-sub">Closing data as of December 25, 2026 from the Tel Aviv Stock Exchange; Bank of Israel and Central Bureau of Statistics for rates and inflation. Price returns in shekels unless noted. Refreshed after each Tel Aviv trading day.</p>
     <p class="sm-take">The TA-35 is up <b class="sm-num dash-skeleton" data-draw="ta_t35" data-source="tstats" data-field="value" data-where="metric=ytd35">—</b> this year, far ahead of the mid caps of the TA-90 (<b class="sm-num dash-skeleton" data-draw="ta_t90" data-source="tstats" data-field="value" data-where="metric=ytd90">—</b>). Insurers and energy infrastructure led; defense and construction stocks fell.</p>
   </header>
@@ -693,7 +693,7 @@ table.al-cm td,table.al-cm th{font-size:var(--cds-font-size-caption, 12px)}
 <section id="tab-funds" class="dash-tabpanel" role="tabpanel" aria-labelledby="tabbtn-funds" hidden>
 <div class="sm" lang="en" data-read>
   <header id="fd-top">
-    <h1 class="sm-title">Israeli Equity Funds vs the TA-125</h1>
+    <h1 class="sm-title">Israeli Equity Funds vs the TA-125</h1><p class="dx-upd" data-draw="dx_upd" data-source="ilfunds ilflex">—</p>
     <p class="sm-sub" style="font-weight:600" data-draw="fd_asof" data-source="ilfunds ilflex ilhedge">—</p>
     <p class="sm-sub">Actively managed mutual funds investing in Tel Aviv stocks (funder.co.il categories "Large &amp; Mid Cap", "All Cap" and "Small Cap"; sector funds and index trackers excluded). Benchmark: the MTF TA-125 tracker fund (0.10% fee), the cheap way to own the index.</p>
     <p class="sm-take">Over three years <b class="sm-num dash-skeleton" data-draw="fd_t3" data-source="fstats" data-field="value" data-where="metric=beat3_pct">—</b> of the funds beat the TA-125 tracker, over five years only <b class="sm-num dash-skeleton" data-draw="fd_t5" data-source="fstats" data-field="value" data-where="metric=beat5_pct">—</b>. The median fund charges <b class="sm-num dash-skeleton" data-draw="fd_tfee" data-source="fstats" data-field="value" data-where="metric=fee_med">—</b> a year against 0.10% for the tracker.</p>
@@ -715,6 +715,7 @@ table.al-cm td,table.al-cm th{font-size:var(--cds-font-size-caption, 12px)}
     <div class="fd-filter" id="fd-rr-per" role="group" aria-label="Period">
       <button type="button" data-per="3" aria-pressed="true">3 years</button>
       <button type="button" data-per="1" aria-pressed="false">1 year</button>
+      <button type="button" data-per="m" aria-pressed="false">3 months</button>
     </div>
     <p class="sm-ctitle" id="fd-rr-t">Annual return vs volatility, funds with a 3-year record</p>
     <p class="sm-note" id="fd-rr-n">Only the funds that beat the tracker both this year and over 3 years (bigger dot = more assets). The dark square is the TA-125 tracker. Up and to the left is better: more return for less volatility.</p>
@@ -783,7 +784,7 @@ table.al-cm td,table.al-cm th{font-size:var(--cds-font-size-caption, 12px)}
 <section id="tab-funds2" class="dash-tabpanel" role="tabpanel" aria-labelledby="tabbtn-funds2" hidden>
 <div class="sm" lang="en" data-read>
   <header id="f2-top">
-    <h1 class="sm-title">Funds</h1>
+    <h1 class="sm-title">Funds</h1><p class="dx-upd" data-draw="dx_upd" data-source="flist">—</p>
     <p class="sm-sub">Your list of funds: what each one holds, its fee, its size and its return in US dollars. Returns as of the December 24, 2026 close (mutual funds: their latest published price, December 22–24; DFNS, GRDU and EQQU December 23), total return with dividends reinvested.</p>
   </header>
 
@@ -822,7 +823,7 @@ table.al-cm td,table.al-cm th{font-size:var(--cds-font-size-caption, 12px)}
   </div>
   <div id="al-sub-ta" role="tabpanel" aria-labelledby="al-tab-ta">
   <header id="al-top">
-    <h1 class="sm-title">Asset allocation — Tel Aviv equity book</h1>
+    <h1 class="sm-title">Asset allocation — Tel Aviv equity book</h1><p class="dx-upd" data-draw="dx_upd" data-source="alloc_il">—</p>
     <p class="sm-sub">Rubi's Tel Aviv equity book, held through index-tracking mutual funds (קרנות מחקות) at the weights set by the investment committee (each committee sets the weights, which then move with prices until the next committee; decisions below). Shown year to date (since December 31, 2025) and month to date. Returns are the funds' published prices, after their fees. Benchmark: the TA-125 index.</p>
   </header>
 
@@ -875,7 +876,7 @@ table.al-cm td,table.al-cm th{font-size:var(--cds-font-size-caption, 12px)}
   </div>
   <div id="al-sub-gl" role="tabpanel" aria-labelledby="al-tab-gl" hidden>
   <header id="al-gtop">
-    <h1 class="sm-title">Asset allocation — Global equity book</h1>
+    <h1 class="sm-title">Asset allocation — Global equity book</h1><p class="dx-upd" data-draw="dx_upd" data-source="alloc_gl">—</p>
     <p class="sm-sub">Rubi's global equity book of US-dollar ETFs and funds, at the weights set by the investment committee (each committee sets the weights, which then move with prices until the next committee; decisions below). Shown year to date (since December 31, 2025) and month to date, in US dollars, total return with dividends. Benchmark: ACWI (MSCI All Country World).</p>
   </header>
 
@@ -932,7 +933,7 @@ table.al-cm td,table.al-cm th{font-size:var(--cds-font-size-caption, 12px)}
 <section id="tab-cmte" class="dash-tabpanel" role="tabpanel" aria-labelledby="tabbtn-cmte" hidden>
 <div class="sm" lang="en" data-read>
 <header id="cm-top">
-<h1 class="sm-title">Committee — securities for the investment committee</h1>
+<h1 class="sm-title">Committee — securities for the investment committee</h1><p class="dx-upd" data-draw="dx_upd" data-source="cwatch">—</p>
 <p class="sm-sub">Securities Rubi is following ahead of an investment committee discussion: what was proposed for which book, why, and how each one has done since it was added to the list. Prices are end-of-day closes in each security's own currency, refreshed with the nightly update. Decisions themselves are recorded on the Asset allocation tab.</p>
 </header>
 
@@ -1184,45 +1185,7 @@ dash.calc('xh', {
 
 })();</script>
 
-<script>(function(){
 
-(function () {
-  const S = window.SM;
-  dash.draw('xhchart', (el) => {
-    el.replaceChildren();
-    if (!S.guard(el, ['xh'])) return;
-    const data = dash.data('xh').data.map((r) => Object.assign({ d: S.pd(r.date) }, r));
-    const W = el.clientWidth || 600, H = 200, m = { t: 14, r: 16, b: 24, l: 70 };
-    const x = d3.scaleUtc().domain(d3.extent(data, (p) => p.d)).range([m.l, W - m.r]);
-    const y = d3.scaleLinear().domain([50, 100]).range([H - m.b, m.t]);
-    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Model equity exposure at each 2026 month-end, between 50% (Sell) and 100% (Buy)');
-    svg.append('g').attr('class', 'sm-gridl').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues([50, 75, 100]).tickSize(-(W - m.l - m.r)).tickFormat((v) => (v === 50 ? 'Sell ' : v === 75 ? 'Hold ' : 'Buy ') + v + '%'));
-    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 420 ? 4 : 12).tickFormat(d3.utcFormat('%b')).tickSizeOuter(0));
-    svg.append('path').datum(data).attr('fill', 'none').style('stroke', dash.colors[0]).attr('stroke-width', 2).attr('d', d3.line().curve(d3.curveStepAfter).x((p) => x(p.d)).y((p) => y(p.exposure)));
-    const t = S.tip(el);
-    svg.append('g').selectAll('circle').data(data).join('circle').attr('cx', (p) => x(p.d)).attr('cy', (p) => y(p.exposure)).attr('r', 4)
-      .style('fill', (p) => (p.live ? 'var(--color-panel)' : dash.colors[0])).style('stroke', dash.colors[0]).attr('stroke-width', 2)
-      .on('pointermove', (ev, p) => t.show(ev, [d3.utcFormat('%b %-d, %Y')(p.d) + (p.live ? ' (live)' : ''), p.verdict + ' · ' + (Math.round(p.exposure * 10) / 10) + '% · score ' + S.sgn(p.score, 0)].concat(p.next == null ? [] : ['S&P 500 next: ' + S.sgn(p.next, 1) + '%' + (p.partial ? ' (to date)' : '')]))).on('pointerleave', () => t.hide());
-  });
-  dash.draw('xhrows', (tb) => {
-    tb.replaceChildren();
-    const d = dash.data('xh');
-    if (d.status !== 'ok') { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 6; td.textContent = d.status === 'error' || d.status === 'missing' ? 'Could not load this data.' : '—'; tr.appendChild(td); tb.appendChild(tr); return; }
-    for (const r of d.data) {
-      const tr = document.createElement('tr');
-      const cells = [d3.utcFormat('%b %-d')(S.pd(r.date)) + (r.live ? ' (live)' : ''), (r.score > 0 ? '+' : r.score < 0 ? '−' : '') + Math.abs(r.score), (Math.round(r.exposure * 10) / 10) + '%', r.verdict, r.next == null ? '—' : S.sgn(r.next, 1).replace('-', '−') + '%' + (r.partial ? ' (to date)' : ''), r.note];
-      cells.forEach((c, i) => {
-        const td = document.createElement('td'); td.textContent = c;
-        if (i === 4 && r.next != null) td.className = r.next > 0 ? 'sm-good' : r.next < 0 ? 'sm-bad' : '';
-        if (i === 5) { td.style.textAlign = 'left'; td.style.whiteSpace = 'normal'; td.style.minWidth = '200px'; td.classList.add('sm-foot'); }
-        tr.appendChild(td);
-      });
-      tb.appendChild(tr);
-    }
-  });
-})();
-
-})();</script>
 
 <script>(function(){
 
@@ -2368,10 +2331,10 @@ dash.calc('fscore', {
   fn: (rows) => {
     const n = (v) => (v == null || v === '' ? null : +v);
     const ann = (r, y) => (r == null ? null : (Math.pow(1 + r / 100, 1 / y) - 1) * 100);
-    const all = rows.map((r) => ({ id: String(r.id), name: r.name, cat: r.cat, mgr: r.mgr, bench: r.type === 'benchmark', ytd: n(r.ytd), r1: n(r.r1), a3: ann(n(r.r3), 3), a5: ann(n(r.r5), 5), vol3: n(r.vol3), mdd3: n(r.mdd3), fee: n(r.fee), size: n(r.size), asof: r.asof, bm0: { ytd: n(r.bytd), r1: n(r.br1), a3: ann(n(r.br3), 3), a5: ann(n(r.br5), 5) } }));
+    const all = rows.map((r) => ({ id: String(r.id), name: r.name, cat: r.cat, mgr: r.mgr, bench: r.type === 'benchmark', ytd: n(r.ytd), r1: n(r.r1), m3: n(r.m3), a3: ann(n(r.r3), 3), a5: ann(n(r.r5), 5), vol3: n(r.vol3), mdd3: n(r.mdd3), fee: n(r.fee), size: n(r.size), asof: r.asof, bm0: { ytd: n(r.bytd), r1: n(r.br1), m3: n(r.bm3), a3: ann(n(r.br3), 3), a5: ann(n(r.br5), 5) } }));
     const B = all.find((x) => x.bench) || {};
     // each fund is compared with the tracker on the fund's own latest price date (bytd..br5); older files fall back to the tracker's latest
-    all.forEach((x) => { const o = x.bm0; x.bm = x.bench ? { ytd: B.ytd, r1: B.r1, a3: B.a3, a5: B.a5 } : { ytd: o.ytd ?? B.ytd, r1: o.r1 ?? B.r1, a3: o.a3 ?? B.a3, a5: o.a5 ?? B.a5 }; });
+    all.forEach((x) => { const o = x.bm0; x.bm = x.bench ? { ytd: B.ytd, r1: B.r1, m3: B.m3, a3: B.a3, a5: B.a5 } : { ytd: o.ytd ?? B.ytd, r1: o.r1 ?? B.r1, m3: o.m3 ?? B.m3, a3: o.a3 ?? B.a3, a5: o.a5 ?? B.a5 }; });
     const F = all.filter((x) => !x.bench);
     const rated = F.filter((x) => x.a3 != null && x.r1 != null);
     const pct = (vals) => { const s = vals.filter((v) => v != null).slice().sort((a, b) => a - b); return (v) => (v == null || s.length < 2 ? null : s.filter((x) => x < v).length / (s.length - 1) + (s.filter((x) => x === v).length - 1) / (2 * (s.length - 1))); };
@@ -2388,7 +2351,7 @@ dash.calc('fscore', {
     rated.sort((a, b) => b.score - a.score).forEach((x, i) => { x.rank = i + 1; });
     const young = F.filter((x) => !(x.a3 != null && x.r1 != null)).sort((a, b) => (b.ytd == null ? -99 : b.ytd) - (a.ytd == null ? -99 : a.ytd));
     const r2 = (v) => (v == null ? null : Math.round(v * 100) / 100);
-    return [Object.assign({}, B, { rank: null, score: null })].concat(rated, young).map((x) => ({ id: x.id, rank: x.rank || null, name: x.name, cat: x.cat, mgr: x.mgr, bench: x.bench, ytd: r2(x.ytd), r1: r2(x.r1), a3: r2(x.a3), a5: r2(x.a5), vol3: r2(x.vol3), mdd3: r2(x.mdd3), fee: x.fee, size: x.size, score: x.score == null ? null : x.score, asof: x.asof, bm: x.bm, beat3: x.bench || x.a3 == null ? null : x.a3 > x.bm.a3, beatytd: !x.bench && x.ytd != null && x.a3 != null && x.ytd > x.bm.ytd && x.a3 > x.bm.a3, beatall: !x.bench && x.r1 != null && x.a3 != null && x.a5 != null && x.r1 > x.bm.r1 && x.a3 > x.bm.a3 && x.a5 > x.bm.a5 }));
+    return [Object.assign({}, B, { rank: null, score: null })].concat(rated, young).map((x) => ({ id: x.id, rank: x.rank || null, name: x.name, cat: x.cat, mgr: x.mgr, bench: x.bench, ytd: r2(x.ytd), r1: r2(x.r1), m3: r2(x.m3), a3: r2(x.a3), a5: r2(x.a5), vol3: r2(x.vol3), mdd3: r2(x.mdd3), fee: x.fee, size: x.size, score: x.score == null ? null : x.score, asof: x.asof, bm: x.bm, beat3: x.bench || x.a3 == null ? null : x.a3 > x.bm.a3, beatytd: !x.bench && x.ytd != null && x.a3 != null && x.ytd > x.bm.ytd && x.a3 > x.bm.a3, beatall: !x.bench && x.r1 != null && x.a3 != null && x.a5 != null && x.r1 > x.bm.r1 && x.a3 > x.bm.a3 && x.a5 > x.bm.a5 }));
   }
 });
 dash.calc('fstats', {
@@ -2432,11 +2395,11 @@ dash.calc('fstats', {
     for (const b of g.querySelectorAll('button')) b.addEventListener('click', () => {
       rrPer = b.dataset.per;
       for (const o of g.querySelectorAll('button')) o.setAttribute('aria-pressed', String(o === b));
-      const one = rrPer === '1';
-      document.getElementById('fd-rr-h').textContent = one ? 'Return and risk, last year' : 'Return and risk, last 3 years';
-      document.getElementById('fd-rr-t').textContent = one ? '1-year return vs volatility, funds with a 1-year record' : 'Annual return vs volatility, funds with a 3-year record';
+      const one = rrPer !== '3', P = rrPer === '1' ? 'year' : '3 months';
+      document.getElementById('fd-rr-h').textContent = one ? 'Return and risk, last ' + P : 'Return and risk, last 3 years';
+      document.getElementById('fd-rr-t').textContent = one ? (rrPer === '1' ? '1-year' : '3-month') + ' return vs volatility' : 'Annual return vs volatility, funds with a 3-year record';
       document.getElementById('fd-rr-n').textContent = one
-        ? 'Only the funds that beat the tracker both this year and over the last year (bigger dot = more assets). The dark square is the TA-125 tracker. Volatility is still measured over 3 years (or the fund\'s life if shorter). Up and to the left is better.'
+        ? 'Only the funds that beat the tracker both this year and over the last ' + P + ' (bigger dot = more assets). The dark square is the TA-125 tracker. Volatility is still measured over 3 years (or the fund\'s life if shorter). Up and to the left is better.'
         : 'Only the funds that beat the tracker both this year and over 3 years (bigger dot = more assets). The dark square is the TA-125 tracker. Up and to the left is better: more return for less volatility.';
       dash.draw('fd_scatter');
     });
@@ -2444,24 +2407,24 @@ dash.calc('fstats', {
   dash.draw('fd_scatter', (el) => {
     el.replaceChildren();
     if (!S.guard(el, ['fscore'])) return;
-    const one = rrPer === '1', K = one ? 'r1' : 'a3';
+    const one = rrPer !== '3', K = { 1: 'r1', 3: 'a3', m: 'm3' }[rrPer];
     const all = dash.data('fscore').data;
     const B0 = all.find((r) => r.bench) || {};
     const rows = all.filter((r) => r.vol3 != null && (one
-      ? r.r1 != null && (r.bench || (r.ytd != null && r.ytd > (r.bm || B0).ytd && r.r1 > (r.bm || B0).r1 && r.size >= MIN_SIZE))
+      ? r[K] != null && (r.bench || (r.ytd != null && r.ytd > (r.bm || B0).ytd && r[K] > (r.bm || B0)[K] && r.size >= MIN_SIZE))
       : r.a3 != null && (r.bench || (r.beatytd && r.size >= MIN_SIZE))))
-      .map((r) => Object.assign({}, r, { yv: r[K], win: one ? r.r1 > (r.bm || B0).r1 : r.beat3 }));
+      .map((r) => Object.assign({}, r, { yv: r[K], win: one ? r[K] > (r.bm || B0)[K] : r.beat3 }));
     const B = rows.find((r) => r.bench);
-    const lab = one ? '1 yr' : '3 yr', per = one ? '' : ' a year';
+    const lab = { 1: '1 yr', 3: '3 yr', m: '3 mo' }[rrPer], per = one ? '' : ' a year';
     const W = el.clientWidth || 600, H = 320, m = { t: 12, r: 16, b: 36, l: 44 };
     const x = d3.scaleLinear().domain(d3.extent(rows, (r) => r.vol3)).nice().range([m.l, W - m.r]);
     const y = d3.scaleLinear().domain(d3.extent(rows, (r) => r.yv)).nice().range([H - m.b, m.t]);
     const rad = d3.scaleSqrt().domain([0, d3.max(rows, (r) => r.size)]).range([2.5, 14]);
-    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', one ? 'Israeli equity funds: 1-year return against volatility, with the TA-125 tracker' : 'Israeli equity funds: 3-year annual return against volatility, with the TA-125 tracker');
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', one ? 'Israeli equity funds: ' + lab + ' return against volatility, with the TA-125 tracker' : 'Israeli equity funds: 3-year annual return against volatility, with the TA-125 tracker');
     svg.append('g').attr('class', 'sm-gridl').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat((v) => v + '%'));
     svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(6).tickFormat((v) => v + '%').tickSizeOuter(0));
     svg.append('text').attr('x', W - m.r).attr('y', H - 4).attr('text-anchor', 'end').text('Volatility (annualized, 3 yr)');
-    svg.append('text').attr('x', m.l).attr('y', m.t - 2).text(one ? 'Return, last 1 yr' : 'Return per year, 3 yr');
+    svg.append('text').attr('x', m.l).attr('y', m.t - 2).text(one ? 'Return, last ' + lab : 'Return per year, 3 yr');
     if (B) {
       svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(B.yv)).attr('y2', y(B.yv)).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
     }
@@ -3200,6 +3163,8 @@ dash.calc('fstats', {
   });
 })();
 
+})();</script><style>.dx-upd{display:inline-block;margin:4px 0 2px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;color:var(--color-fg);background:var(--color-bg-muted,rgba(127,127,127,.12))}</style><script>(function(){
+(()=>{const f=d3.utcFormat('%a, %b %-d, %Y'),now=new Date(),Y=now.getUTCFullYear();const pd=(v)=>{if(!v)return null;v=String(v).trim();let d;if(/^\d{4}-\d{2}-\d{2}/.test(v))d=new Date(v.slice(0,10)+'T00:00:00Z');else if(/^[A-Z][a-z]{2} \d{1,2}$/.test(v)){d=new Date(v+' '+Y+' UTC');if(d>now)d=new Date(v+' '+(Y-1)+' UTC')}return d&&!isNaN(d)&&d<=now?d:null};dash.draw('dx_upd',(el)=>{let L=null,w=0;for(const id of el.dataset.source.split(' ')){const r=dash.data(id);if(r.status!=='ok'){w++;continue}for(const x of r.data){const d=pd(x.date)||pd(x.asof);if(d&&(!L||d>L))L=d}}el.textContent=L?'Last data update: '+f(L):(w?'Loading data date…':'Last data update: —')})})()
 })();</script>
 
 </div>
