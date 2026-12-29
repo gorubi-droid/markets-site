@@ -38,7 +38,7 @@ html,body{margin:0;background:#faf9f7;color:var(--color-fg);font-family:var(--fo
 @media print{.ss-bar,.ss-foot{display:none}}
 .ss-brand{display:flex;align-items:center;margin-right:12px}.ss-brand img{height:34px;width:auto;display:block}
 </style>
-<script>window.DASH_SITE={build:"20261229174646",files:{"alloc_comm": "alloc_comm.csv", "alloc_gcomm": "alloc_gcomm.csv", "alloc_gl": "alloc_gl.csv", "alloc_il": "alloc_il.csv", "alloc_lt": "alloc_lt.csv", "cpi": "cpi.csv", "credit": "credit.csv", "cwatch": "committee_watch.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "fhold": "fund_holdings.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilflex": "il_flex_funds.csv", "ilfunds": "il_equity_funds.csv", "ilhedge": "il_hedge_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_sectop": "tase_sector_top10.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv"}};</script>
+<script>window.DASH_SITE={build:"20261229175258",files:{"alloc_comm": "alloc_comm.csv", "alloc_gcomm": "alloc_gcomm.csv", "alloc_gl": "alloc_gl.csv", "alloc_il": "alloc_il.csv", "alloc_lt": "alloc_lt.csv", "cpi": "cpi.csv", "credit": "credit.csv", "cwatch": "committee_watch.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "fhold": "fund_holdings.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilflex": "il_flex_funds.csv", "ilfunds": "il_equity_funds.csv", "ilhedge": "il_hedge_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_sectop": "tase_sector_top10.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv"}};</script>
 <script>/* Stand-in for the Claude Data viewer's `dash` API, for the static site.
    Datasets are the CSV files in ./data, listed in window.DASH_SITE.files. */
 (function () {
@@ -755,14 +755,14 @@ table.al-cm td,table.al-cm th{font-size:var(--cds-font-size-caption, 12px)}
 
   <section class="sm-sec" id="fd-hedge">
     <h2>Hedge mutual funds (קרנות גידור בנאמנות) vs the TA-125 tracker</h2>
-    <p class="sm-note">All hedge mutual funds listed on funder.co.il, compared with the MTF TA-125 tracker over the same periods to the same month-end. These funds publish monthly, so returns are to the end of the last month; they are before the success fee (the net return to an investor is lower when a success fee is charged). Profile = the fund's exposure profile (the digit is the share-exposure band, from 0 = none to 6 = highest; the letter is the foreign-currency exposure band, from A = none to F = highest). Many are not equity funds (bond, macro and multi-strategy funds), so the TA-125 is a yardstick, not a like-for-like benchmark. Coloured returns: green = above the tracker for the same period, red = below. Click a column heading to sort, or a fund's name to open its page on funder.co.il.</p>
+    <p class="sm-note">All hedge mutual funds listed on funder.co.il, compared with the MTF TA-125 tracker over the same periods to the same month-end. These funds publish monthly, so returns are to the end of the last month; they are before the success fee (the net return to an investor is lower when a success fee is charged). Profile = the fund's exposure profile (the digit is the share-exposure band, from 0 = none to 6 = highest; the letter is the foreign-currency exposure band, from A = none to F = highest). Many are not equity funds (bond, macro and multi-strategy funds), so the TA-125 is a yardstick, not a like-for-like benchmark. Volatility and worst drop are from month-end prices over the last 3 years (or since launch), so the tracker's worst drop here (−11.8%) is smaller than on daily prices. Coloured returns: green = above the tracker for the same period, red = below. Click a column heading to sort, or a fund's name to open its page on funder.co.il.</p>
     <div class="fd-filter" id="hg-mode" role="group" aria-label="Which funds">
       <button type="button" data-mode="beat" aria-pressed="true">Beat the tracker over 1 year</button>
       <button type="button" data-mode="all" aria-pressed="false">All funds</button>
     </div>
     <div class="sm-tablewrap">
       <table class="sm-table fd-table" id="hg-table" data-source="ilhedge" data-row-key="id">
-        <thead><tr><th><button type="button" class="fd-sort" data-key="name">Fund</button></th><th><button type="button" class="fd-sort" data-key="mgr">Manager</button></th><th><button type="button" class="fd-sort" data-key="profile">Profile</button></th><th><button type="button" class="fd-sort" data-key="m1">Month</button></th><th><button type="button" class="fd-sort" data-key="ytd">YTD</button></th><th aria-sort="descending"><button type="button" class="fd-sort" data-key="r1">1 yr</button></th><th><button type="button" class="fd-sort" data-key="r2">2 yr</button></th><th><button type="button" class="fd-sort" data-key="r3">3 yr</button></th><th><button type="button" class="fd-sort" data-key="since">Since start</button></th><th><button type="button" class="fd-sort" data-key="fee">Mgmt fee</button></th><th><button type="button" class="fd-sort" data-key="perf">Success fee</button></th><th><button type="button" class="fd-sort" data-key="size">Size ₪m</button></th></tr></thead>
+        <thead><tr><th><button type="button" class="fd-sort" data-key="name">Fund</button></th><th><button type="button" class="fd-sort" data-key="mgr">Manager</button></th><th><button type="button" class="fd-sort" data-key="profile">Profile</button></th><th><button type="button" class="fd-sort" data-key="m1">Month</button></th><th><button type="button" class="fd-sort" data-key="ytd">YTD</button></th><th aria-sort="descending"><button type="button" class="fd-sort" data-key="r1">1 yr</button></th><th><button type="button" class="fd-sort" data-key="r2">2 yr</button></th><th><button type="button" class="fd-sort" data-key="r3">3 yr</button></th><th><button type="button" class="fd-sort" data-key="since">Since start</button></th><th><button type="button" class="fd-sort" data-key="vol">Volatility</button></th><th><button type="button" class="fd-sort" data-key="mdd">Worst drop 3y</button></th><th><button type="button" class="fd-sort" data-key="fee">Mgmt fee</button></th><th><button type="button" class="fd-sort" data-key="perf">Success fee</button></th><th><button type="button" class="fd-sort" data-key="size">Size ₪m</button></th></tr></thead>
         <tbody data-draw="hg_rows"></tbody>
       </table>
     </div>
@@ -2338,7 +2338,7 @@ dash.calc('fstats', {
       if (B0.vol3 != null) rows.push({ bench: true, vol3: B0.vol3, yv: B0[K], size: 0 });
     } else {
       const H = dash.data('ilhedge').data, h0 = H[0] || {};
-      rows = H.map((r) => ({ name: r.name, mgr: r.mgr, cat: 'Profile ' + r.profile, fee: nn(r.fee) || 0, size: nn(r.size) || 0, vol3: nn(r.vol), yv: nn(r.r1), bv: nn(r.br1) }))
+      rows = H.map((r) => ({ name: r.name, mgr: r.mgr, cat: 'Profile ' + r.profile + (r.mdd ? ' · worst drop ' + r.mdd + '%' : ''), fee: nn(r.fee) || 0, size: nn(r.size) || 0, vol3: nn(r.vol), yv: nn(r.r1), bv: nn(r.br1) }))
         .filter((r) => r.vol3 != null && r.yv != null && r.yv > r.bv && r.size >= MIN_SIZE).map((r) => Object.assign(r, { win: true }));
       if (nn(h0.bvol) != null) rows.push({ bench: true, vol3: nn(h0.bvol), yv: nn(h0.br1), size: 0 });
     }
@@ -2460,8 +2460,8 @@ dash.calc('fstats', {
   const hgData = () => {
     const f = dash.data('ilhedge'); if (f.status !== 'ok') return null;
     const n = (v) => (v == null || v === '' ? null : +v);
-    const all = f.data.map((r) => ({ id: String(r.id), name: r.name, mgr: r.mgr, profile: r.profile, m1: n(r.m1), ytd: n(r.ytd), r1: n(r.r1), r2: n(r.r2), r3: n(r.r3), since: n(r.since), fee: n(r.fee), perf: n(r.perf_fee), size: n(r.size), start: r.start, asof: r.asof,
-      bm: { m1: n(r.bm1), ytd: n(r.bytd), r1: n(r.br1), r2: n(r.br2), r3: n(r.br3) } }));
+    const all = f.data.map((r) => ({ id: String(r.id), name: r.name, mgr: r.mgr, profile: r.profile, m1: n(r.m1), ytd: n(r.ytd), r1: n(r.r1), r2: n(r.r2), r3: n(r.r3), since: n(r.since), fee: n(r.fee), perf: n(r.perf_fee), size: n(r.size), start: r.start, asof: r.asof, vol: n(r.vol), mdd: n(r.mdd),
+      bm: { m1: n(r.bm1), ytd: n(r.bytd), r1: n(r.br1), r2: n(r.br2), r3: n(r.br3), vol: n(r.bvol), mdd: n(r.bmdd) } }));
     const beat = all.filter((r) => r.r1 != null && r.bm.r1 != null && r.r1 > r.bm.r1 && (r.size || 0) >= MIN_SIZE);
     return { all, beat, B: all.length ? all[0].bm : {}, asof: all.reduce((a, r) => (r.asof > a ? r.asof : a), '') };
   };
@@ -2480,7 +2480,7 @@ dash.calc('fstats', {
     const pc = (v) => (v == null ? '—' : sg(v, 1));
     [bench].concat(list).forEach((r) => {
       const tr = document.createElement('tr'); if (r.bench) tr.className = 'fd-bench';
-      const cells = [r.name, r.mgr, r.profile || '', pc(r.m1), pc(r.ytd), pc(r.r1), pc(r.r2), pc(r.r3), r.bench ? '' : pc(r.since), r.bench ? '' : (r.fee == null ? '—' : r.fee.toFixed(2) + '%'), r.bench ? '' : (r.perf == null ? '—' : r.perf + '%'), r.bench ? '' : (r.size == null ? '—' : d3.format(',.0f')(r.size))];
+      const cells = [r.name, r.mgr, r.profile || '', pc(r.m1), pc(r.ytd), pc(r.r1), pc(r.r2), pc(r.r3), r.bench ? '' : pc(r.since), r.vol == null ? '—' : r.vol.toFixed(1) + '%', r.mdd == null ? '—' : r.mdd.toFixed(1) + '%', r.bench ? '' : (r.fee == null ? '—' : r.fee.toFixed(2) + '%'), r.bench ? '' : (r.perf == null ? '—' : r.perf + '%'), r.bench ? '' : (r.size == null ? '—' : d3.format(',.0f')(r.size))];
       cells.forEach((c, i) => {
         const td = document.createElement('td'); td.textContent = c;
         if (i <= 1) td.dir = 'auto';
