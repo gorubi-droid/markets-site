@@ -38,7 +38,7 @@ html,body{margin:0;background:#faf9f7;color:var(--color-fg);font-family:var(--fo
 @media print{.ss-bar,.ss-foot{display:none}}
 .ss-brand{display:flex;align-items:center;margin-right:12px}.ss-brand img{height:34px;width:auto;display:block}
 </style>
-<script>window.DASH_SITE={build:"20261229055310",files:{"alloc_comm": "alloc_comm.csv", "alloc_gcomm": "alloc_gcomm.csv", "alloc_gl": "alloc_gl.csv", "alloc_il": "alloc_il.csv", "alloc_lt": "alloc_lt.csv", "cpi": "cpi.csv", "credit": "credit.csv", "cwatch": "committee_watch.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "fhold": "fund_holdings.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilflex": "il_flex_funds.csv", "ilfunds": "il_equity_funds.csv", "ilhedge": "il_hedge_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_sectop": "tase_sector_top10.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv"}};</script>
+<script>window.DASH_SITE={build:"20261229174646",files:{"alloc_comm": "alloc_comm.csv", "alloc_gcomm": "alloc_gcomm.csv", "alloc_gl": "alloc_gl.csv", "alloc_il": "alloc_il.csv", "alloc_lt": "alloc_lt.csv", "cpi": "cpi.csv", "credit": "credit.csv", "cwatch": "committee_watch.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "fhold": "fund_holdings.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilflex": "il_flex_funds.csv", "ilfunds": "il_equity_funds.csv", "ilhedge": "il_hedge_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_sectop": "tase_sector_top10.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv"}};</script>
 <script>/* Stand-in for the Claude Data viewer's `dash` API, for the static site.
    Datasets are the CSV files in ./data, listed in window.DASH_SITE.files. */
 (function () {
@@ -712,6 +712,7 @@ table.al-cm td,table.al-cm th{font-size:var(--cds-font-size-caption, 12px)}
 
   <section class="sm-sec" id="fd-riskret">
     <h2 id="fd-rr-h">Return and risk, last 3 years</h2>
+    <div class="fd-filter" id="fd-rr-grp" role="group" aria-label="Fund group"><button type="button" data-g="eq" aria-pressed="true">Equity funds</button><button type="button" data-g="fx" aria-pressed="false">Flexible funds</button><button type="button" data-g="hg" aria-pressed="false">Hedge mutual funds</button></div>
     <div class="fd-filter" id="fd-rr-per" role="group" aria-label="Period">
       <button type="button" data-per="3" aria-pressed="true">3 years</button>
       <button type="button" data-per="1" aria-pressed="false">1 year</button>
@@ -719,7 +720,7 @@ table.al-cm td,table.al-cm th{font-size:var(--cds-font-size-caption, 12px)}
     </div>
     <p class="sm-ctitle" id="fd-rr-t">Annual return vs volatility, funds with a 3-year record</p>
     <p class="sm-note" id="fd-rr-n">Only the funds that beat the tracker both this year and over 3 years (bigger dot = more assets). The dark square is the TA-125 tracker. Up and to the left is better: more return for less volatility.</p>
-    <div class="sm-chart" id="fd-scatter" data-draw="fd_scatter" data-source="fscore" style="min-height:320px"></div>
+    <div class="sm-chart" id="fd-scatter" data-draw="fd_scatter" data-source="fscore ilflex ilhedge" style="min-height:320px"></div>
   </section>
 
   <section class="sm-sec" id="fd-rank">
@@ -1083,107 +1084,15 @@ dash.draw('cm_rows');
 })();</script>
 
 
-<script>(function(){
-
-dash.calc('signals', {
-  title: 'Market signals scored for equity exposure',
-  description: 'Eight rules applied to the data on this page. Each signal scores +1 (supports stocks), 0 (neutral) or -1 (against stocks).',
-  inputs: ['val', 'earn', 'gap', 'credit', 'markets', 'spx', 'idx'],
-  fn: (val, earn, gap, credit, markets, spx, idx) => {
-    const byDate = (a, b) => (a.date < b.date ? -1 : 1);
-    const sg = (x, d) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(d);
-    const v = (id, f) => +((val.find((r) => r.id === id) || {})[f || 'value']);
-    const e = (id, f) => +((earn.find((r) => r.id === id) || {})[f || 'value']);
-    const sc = (good, bad) => (good ? 1 : bad ? -1 : 0);
-    const out = [];
-    const pe = v('fwd_pe'), pe10 = v('fwd_pe', 'avg10'), dpe = (pe / pe10 - 1) * 100;
-    out.push({ id: 'valuation', signal: 'Valuation: forward P/E vs 10-yr average', reading: pe.toFixed(1) + 'x vs ' + pe10.toFixed(1) + 'x (' + sg(dpe, 0) + '%)', rule: '+1 if 10% or more below the average; −1 if 10% or more above', score: sc(dpe <= -10, dpe >= 10) });
-    const q = e('q4_rev'), q5 = e('q4_rev', 'avg5');
-    out.push({ id: 'revisions', signal: 'Earnings estimates this quarter', reading: sg(q, 1) + '% (typical ' + sg(q5, 1) + '%)', rule: '+1 if estimates rose; −1 if they fell more than the 5-yr average', score: sc(q > 0, q < q5) });
-    const g = gap.slice().sort(byDate).pop();
-    out.push({ id: 'gap', signal: 'Expected stock return minus 5-yr Treasury', reading: sg(+g.gap, 2) + ' pts', rule: '+1 above +1 pt; −1 below 0 (bonds pay more)', score: sc(+g.gap > 1, +g.gap < 0) });
-    const cr = credit.slice().sort(byDate), cl = cr[cr.length - 1];
-    const ref = new Date(cl.date + 'T00:00:00Z'); ref.setUTCMonth(ref.getUTCMonth() - 3);
-    const refS = ref.toISOString().slice(0, 10);
-    const cp = cr.filter((r) => r.date <= refS).pop() || cr[0];
-    const hy = Math.round(+cl.hy * 100), ch = hy - Math.round(+cp.hy * 100);
-    out.push({ id: 'credit', signal: 'High-yield bond spread', reading: hy + ' bp, ' + sg(ch, 0) + ' bp in 3 months', rule: '+1 below 400 bp and widened less than 50 bp in 3 months; −1 above 500 bp or widened more than 100 bp', score: sc(hy < 400 && ch < 50, hy > 500 || ch > 100) });
-    const re = markets.filter((r) => r.id === 'real10').sort(byDate).pop(), real = +re.value;
-    out.push({ id: 'rates', signal: 'Money conditions: 10-yr real Treasury yield', reading: real.toFixed(2) + '%', rule: '+1 below 1.5%; −1 above 2.5% (tight money)', score: sc(real < 1.5, real > 2.5) });
-    const vix = v('vix');
-    out.push({ id: 'vix', signal: 'Volatility: VIX', reading: vix.toFixed(2), rule: '+1 below 20; −1 above 30', score: sc(vix < 20, vix > 30) });
-    const s = spx.slice().sort(byDate), last = +s[s.length - 1].close;
-    const prior = s.slice(0, -1).slice(-10), avg = prior.reduce((t, r) => t + +r.close, 0) / prior.length, dt = (last / avg - 1) * 100;
-    out.push({ id: 'trend', signal: 'Trend: S&P 500 vs its 10-month average', reading: Math.round(last).toLocaleString('en-US') + ' vs ' + Math.round(avg).toLocaleString('en-US') + ' (' + sg(dt, 1) + '%)', rule: '+1 above the average; −1 more than 3% below', score: sc(dt > 0, dt < -3) });
-    const ix = (n) => +((idx.find((r) => r.index === n) || {}).ytd);
-    const ew = ix('S&P 500 Equal Weight'), sp = ix('S&P 500'), bd = ew - sp;
-    out.push({ id: 'breadth', signal: 'Breadth: equal-weight vs cap-weight S&P 500', reading: sg(ew, 1) + '% vs ' + sg(sp, 1) + '% this year', rule: '+1 if the equal-weight index leads; −1 if it lags by 5 pts or more', score: sc(bd > 0, bd < -5) });
-    return out;
-  }
-});
-dash.calc('expo', {
-  title: 'Model equity exposure',
-  description: 'Sum of the signal scores, mapped to equity exposure: 75% at a score of 0, plus 6.25 points per score point, capped at 100% (Buy) and floored at 50% (Sell). Verdict: Buy at +3 or higher, Sell at -3 or lower, otherwise Hold.',
-  inputs: ['signals'],
-  fn: (signals) => {
-    const score = signals.reduce((t, r) => t + r.score, 0);
-    const exposure = Math.max(50, Math.min(100, 75 + score * 6.25));
-    const verdict = score >= 3 ? 'Buy' : score <= -3 ? 'Sell' : 'Hold';
-    return [{ score, count: signals.length, exposure, verdict }];
-  }
-});
-
-})();</script>
 
 
 
-<script>(function(){
-
-dash.calc('xperf', {
-  title: 'Model vs SPY: cumulative total return',
-  description: 'Compounded monthly from the first to the last month-end in the model history: model = exposure x SPY total return + (1 - exposure) x T-bill rate / 12; SPY = SPY total return; fixed 75% = 0.75 x SPY + 0.25 x T-bill. In percent.',
-  inputs: ['xhist'],
-  fn: (xhist) => {
-    const r = xhist.filter((x) => x.spy_tr != null && x.spy_tr !== '').sort((a, b) => (a.date < b.date ? -1 : 1));
-    let m = 1, s = 1, f = 1;
-    for (let i = 0; i < r.length - 1; i++) {
-      const e = +r[i].exposure / 100, rs = +r[i + 1].spy_tr / +r[i].spy_tr - 1, rc = (+r[i].tbill_next || 0) / 1200;
-      m *= 1 + e * rs + (1 - e) * rc; s *= 1 + rs; f *= 1 + 0.75 * rs + 0.25 * rc;
-    }
-    const p = (x) => Math.round((x - 1) * 10000) / 100;
-    return [{ from: r[0].date, to: r[r.length - 1].date, model: p(m), spy: p(s), fixed75: p(f) }];
-  }
-});
-
-})();</script>
 
 
 
-<script>(function(){
 
-dash.calc('xh', {
-  title: 'Equity exposure model by month, with the next month\'s S&P 500 return',
-  description: 'Month-end rows of the exposure model history plus the live reading, each with the S&P 500 price return from that close to the next close in the index data (the next month-end, or the latest day if the month is not over).',
-  inputs: ['xhist', 'expo', 'spx'],
-  fn: (xhist, expo, spx) => {
-    const s = spx.slice().sort((a, b) => (a.date < b.date ? -1 : 1));
-    const lastD = s[s.length - 1].date;
-    const rows = xhist.slice().sort((a, b) => (a.date < b.date ? -1 : 1)).map((r) => ({ date: r.date, score: +r.score, exposure: +r.exposure, verdict: r.verdict, note: r.note || '', live: false }));
-    const e = expo[0];
-    if (e && (!rows.length || rows[rows.length - 1].date < lastD)) rows.push({ date: lastD, score: e.score, exposure: e.exposure, verdict: e.verdict, note: 'Live reading', live: true });
-    return rows.map((r) => {
-      const i = s.findIndex((x) => x.date === r.date);
-      let next = null, partial = false;
-      if (i >= 0 && i < s.length - 1) {
-        next = Math.round((+s[i + 1].close / +s[i].close - 1) * 1000) / 10;
-        partial = i + 1 === s.length - 1 && s[i + 1].date.slice(0, 7) !== s[i].date.slice(0, 7) && !/-(28|29|30|31)$/.test(s[i + 1].date);
-      }
-      return Object.assign(r, { next, partial });
-    });
-  }
-});
 
-})();</script>
+
 
 
 
@@ -2389,41 +2298,60 @@ dash.calc('fstats', {
   const sg = (v, d) => (v == null ? '—' : S.sgn(v, d) + '%');
   const MIN_SIZE = 30; // ₪ millions: smaller funds are left out (user's choice)
 
-  let rrPer = '3';
+  let rrPer = '3', rrG = 'eq';
   {
-    const g = document.getElementById('fd-rr-per');
-    for (const b of g.querySelectorAll('button')) b.addEventListener('click', () => {
-      rrPer = b.dataset.per;
-      for (const o of g.querySelectorAll('button')) o.setAttribute('aria-pressed', String(o === b));
-      const one = rrPer !== '3', P = rrPer === '1' ? 'year' : '3 months';
-      document.getElementById('fd-rr-h').textContent = one ? 'Return and risk, last ' + P : 'Return and risk, last 3 years';
+    const g = document.getElementById('fd-rr-per'), gg = document.getElementById('fd-rr-grp');
+    const OK = { eq: ['3', '1', 'm'], fx: ['3', '1'], hg: ['1'] }, GN = { eq: 'equity funds', fx: 'flexible funds', hg: 'hedge mutual funds' };
+    const upd = () => {
+      if (!OK[rrG].includes(rrPer)) rrPer = OK[rrG][0];
+      for (const o of g.querySelectorAll('button')) { o.hidden = !OK[rrG].includes(o.dataset.per); o.setAttribute('aria-pressed', String(o.dataset.per === rrPer)); }
+      for (const o of gg.querySelectorAll('button')) o.setAttribute('aria-pressed', String(o.dataset.g === rrG));
+      const one = rrPer !== '3', P = rrPer === '1' ? (rrG === 'hg' ? '12 months' : 'year') : '3 months', N = GN[rrG];
+      document.getElementById('fd-rr-h').textContent = 'Return and risk, ' + N + ', last ' + (one ? P : '3 years');
       document.getElementById('fd-rr-t').textContent = one ? (rrPer === '1' ? '1-year' : '3-month') + ' return vs volatility' : 'Annual return vs volatility, funds with a 3-year record';
-      document.getElementById('fd-rr-n').textContent = one
-        ? 'Only the funds that beat the tracker both this year and over the last ' + P + ' (bigger dot = more assets). The dark square is the TA-125 tracker. Volatility is still measured over 3 years (or the fund\'s life if shorter). Up and to the left is better.'
-        : 'Only the funds that beat the tracker both this year and over 3 years (bigger dot = more assets). The dark square is the TA-125 tracker. Up and to the left is better: more return for less volatility.';
+      document.getElementById('fd-rr-n').textContent = rrG === 'hg'
+        ? 'Only the hedge mutual funds that beat the tracker over the 12 months to the last month-end, with ₪30m or more (bigger dot = more assets). The dark square is the TA-125 tracker. Volatility is from monthly returns over 3 years, or since launch for younger funds (at least 12 months). Returns are before the success fee. Up and to the left is better.'
+        : 'Only the ' + N + ' that beat the tracker both this year and over the last ' + (one ? P : '3 years') + ', on the same price date, with ₪30m or more (bigger dot = more assets). The dark square is the TA-125 tracker. Volatility is measured over 3 years (or the fund\'s life if shorter). Up and to the left is better.';
       dash.draw('fd_scatter');
-    });
+    };
+    for (const b of g.querySelectorAll('button')) b.addEventListener('click', () => { rrPer = b.dataset.per; upd(); });
+    for (const b of gg.querySelectorAll('button')) b.addEventListener('click', () => { rrG = b.dataset.g; upd(); });
   }
   dash.draw('fd_scatter', (el) => {
     el.replaceChildren();
-    if (!S.guard(el, ['fscore'])) return;
+    if (!S.guard(el, rrG === 'hg' ? ['ilhedge'] : rrG === 'fx' ? ['fscore', 'ilflex'] : ['fscore'])) return;
     const one = rrPer !== '3', K = { 1: 'r1', 3: 'a3', m: 'm3' }[rrPer];
-    const all = dash.data('fscore').data;
-    const B0 = all.find((r) => r.bench) || {};
-    const rows = all.filter((r) => r.vol3 != null && (one
-      ? r[K] != null && (r.bench || (r.ytd != null && r.ytd > (r.bm || B0).ytd && r[K] > (r.bm || B0)[K] && r.size >= MIN_SIZE))
-      : r.a3 != null && (r.bench || (r.beatytd && r.size >= MIN_SIZE))))
-      .map((r) => Object.assign({}, r, { yv: r[K], win: one ? r[K] > (r.bm || B0)[K] : r.beat3 }));
+    const nn = (v) => (v === '' || v == null ? null : +v), an = (c) => (c == null ? null : (Math.pow(1 + c / 100, 1 / 3) - 1) * 100);
+    let rows;
+    if (rrG === 'eq') {
+      const all = dash.data('fscore').data;
+      const B0 = all.find((r) => r.bench) || {};
+      rows = all.filter((r) => r.vol3 != null && (one
+        ? r[K] != null && (r.bench || (r.ytd != null && r.ytd > (r.bm || B0).ytd && r[K] > (r.bm || B0)[K] && r.size >= MIN_SIZE))
+        : r.a3 != null && (r.bench || (r.beatytd && r.size >= MIN_SIZE))))
+        .map((r) => Object.assign({}, r, { yv: r[K], win: one ? r[K] > (r.bm || B0)[K] : r.beat3 }));
+    } else if (rrG === 'fx') {
+      const B0 = dash.data('fscore').data.find((r) => r.bench) || {}, k = one ? 'r1' : 'r3', bk = one ? 'br1' : 'br3';
+      rows = dash.data('ilflex').data.map((r) => ({ name: r.name, mgr: r.mgr, cat: 'Flexible', fee: nn(r.fee) || 0, size: nn(r.size) || 0, vol3: nn(r.vol3), ytd: nn(r.ytd), bytd: nn(r.bytd), v: nn(r[k]), bv: nn(r[bk]) }))
+        .filter((r) => r.vol3 != null && r.v != null && r.bv != null && r.ytd > r.bytd && r.v > r.bv && r.size >= MIN_SIZE)
+        .map((r) => Object.assign(r, { yv: one ? r.v : an(r.v), win: true }));
+      if (B0.vol3 != null) rows.push({ bench: true, vol3: B0.vol3, yv: B0[K], size: 0 });
+    } else {
+      const H = dash.data('ilhedge').data, h0 = H[0] || {};
+      rows = H.map((r) => ({ name: r.name, mgr: r.mgr, cat: 'Profile ' + r.profile, fee: nn(r.fee) || 0, size: nn(r.size) || 0, vol3: nn(r.vol), yv: nn(r.r1), bv: nn(r.br1) }))
+        .filter((r) => r.vol3 != null && r.yv != null && r.yv > r.bv && r.size >= MIN_SIZE).map((r) => Object.assign(r, { win: true }));
+      if (nn(h0.bvol) != null) rows.push({ bench: true, vol3: nn(h0.bvol), yv: nn(h0.br1), size: 0 });
+    }
     const B = rows.find((r) => r.bench);
     const lab = { 1: '1 yr', 3: '3 yr', m: '3 mo' }[rrPer], per = one ? '' : ' a year';
     const W = el.clientWidth || 600, H = 320, m = { t: 12, r: 16, b: 36, l: 44 };
     const x = d3.scaleLinear().domain(d3.extent(rows, (r) => r.vol3)).nice().range([m.l, W - m.r]);
     const y = d3.scaleLinear().domain(d3.extent(rows, (r) => r.yv)).nice().range([H - m.b, m.t]);
     const rad = d3.scaleSqrt().domain([0, d3.max(rows, (r) => r.size)]).range([2.5, 14]);
-    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', one ? 'Israeli equity funds: ' + lab + ' return against volatility, with the TA-125 tracker' : 'Israeli equity funds: 3-year annual return against volatility, with the TA-125 tracker');
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', one ? 'Israeli ' + rrG + ' funds: ' + lab + ' return against volatility, with the TA-125 tracker' : 'Israeli equity funds: 3-year annual return against volatility, with the TA-125 tracker');
     svg.append('g').attr('class', 'sm-gridl').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat((v) => v + '%'));
     svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(6).tickFormat((v) => v + '%').tickSizeOuter(0));
-    svg.append('text').attr('x', W - m.r).attr('y', H - 4).attr('text-anchor', 'end').text('Volatility (annualized, 3 yr)');
+    svg.append('text').attr('x', W - m.r).attr('y', H - 4).attr('text-anchor', 'end').text(rrG === 'hg' ? 'Volatility (annualized, monthly returns)' : 'Volatility (annualized, 3 yr)');
     svg.append('text').attr('x', m.l).attr('y', m.t - 2).text(one ? 'Return, last ' + lab : 'Return per year, 3 yr');
     if (B) {
       svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(B.yv)).attr('y2', y(B.yv)).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
