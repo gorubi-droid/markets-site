@@ -38,7 +38,7 @@ html,body{margin:0;background:#faf9f7;color:var(--color-fg);font-family:var(--fo
 @media print{.ss-bar,.ss-foot{display:none}}
 .ss-brand{display:flex;align-items:center;margin-right:12px}.ss-brand img{height:34px;width:auto;display:block}
 </style>
-<script>window.DASH_SITE={build:"20261229054114",files:{"alloc_comm": "alloc_comm.csv", "alloc_gcomm": "alloc_gcomm.csv", "alloc_gl": "alloc_gl.csv", "alloc_il": "alloc_il.csv", "alloc_lt": "alloc_lt.csv", "cpi": "cpi.csv", "credit": "credit.csv", "cwatch": "committee_watch.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "fhold": "fund_holdings.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilflex": "il_flex_funds.csv", "ilfunds": "il_equity_funds.csv", "ilhedge": "il_hedge_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_sectop": "tase_sector_top10.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv"}};</script>
+<script>window.DASH_SITE={build:"20261229054329",files:{"alloc_comm": "alloc_comm.csv", "alloc_gcomm": "alloc_gcomm.csv", "alloc_gl": "alloc_gl.csv", "alloc_il": "alloc_il.csv", "alloc_lt": "alloc_lt.csv", "cpi": "cpi.csv", "credit": "credit.csv", "cwatch": "committee_watch.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "fhold": "fund_holdings.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilflex": "il_flex_funds.csv", "ilfunds": "il_equity_funds.csv", "ilhedge": "il_hedge_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_sectop": "tase_sector_top10.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv"}};</script>
 <script>/* Stand-in for the Claude Data viewer's `dash` API, for the static site.
    Datasets are the CSV files in ./data, listed in window.DASH_SITE.files. */
 (function () {
@@ -947,7 +947,7 @@ table.al-cm td,table.al-cm th{font-size:var(--cds-font-size-caption, 12px)}
 </div>
 <div class="sm-tablewrap">
 <table class="sm-table fd-table" id="cm-table" data-source="cwatch" data-row-key="id">
-<thead><tr><th style="text-align:left"><button type="button" class="fd-sort" data-key="name">Security</button></th><th style="text-align:left"><button type="button" class="fd-sort" data-key="book">Book</button></th><th style="text-align:left"><button type="button" class="fd-sort" data-key="status">Status</button></th><th><button type="button" class="fd-sort" data-key="added">Added</button></th><th><button type="button" class="fd-sort" data-key="price">Last price</button></th><th><button type="button" class="fd-sort" data-key="since">Since added</button></th><th><button type="button" class="fd-sort" data-key="ytd">Year to date</button></th><th><button type="button" class="fd-sort" data-key="r1">12 months</button></th></tr></thead>
+<thead><tr><th style="text-align:left"><button type="button" class="fd-sort" data-key="name">Security</button></th><th style="text-align:left"><button type="button" class="fd-sort" data-key="book">Book</button></th><th style="text-align:left"><button type="button" class="fd-sort" data-key="status">Status</button></th><th><button type="button" class="fd-sort" data-key="ytd">Year to date</button></th><th><button type="button" class="fd-sort" data-key="r1">12 months</button></th></tr></thead>
 <tbody data-draw="cm_rows"></tbody>
 </table>
 </div>
@@ -1055,11 +1055,11 @@ const st = ST[r.status] || r.status || '—';
 const pr = num(r.price);
 const cp = td(pr === null ? '—' : pr.toLocaleString('en-US', { maximumFractionDigits: 2 }) + (r.ccy ? ' ' + r.ccy : ''));
 if (r.asof) cp.title = 'Close of ' + fd(r.asof);
-tr.append(c0, td(r.book || '—', true), td(st + (r.decided ? ' (' + fd(r.decided) + ')' : ''), true), td(fd(r.added)), cp, td(pc(r.since), false, cls(r.since)), td(pc(r.ytd), false, cls(r.ytd)), td(pc(r.r1), false, cls(r.r1)));
+tr.append(c0, td(r.book || '—', true), td(st + (r.decided ? ' (' + fd(r.decided) + ')' : ''), true), td(pc(r.ytd), false, cls(r.ytd)), td(pc(r.r1), false, cls(r.r1)));
 tb.appendChild(tr);
 const dr = document.createElement('tr'); dr.hidden = !open.has(r.id);
-const dc = document.createElement('td'); dc.colSpan = 8; dc.style.textAlign = 'left'; dc.style.whiteSpace = 'normal';
-const lines = [['Proposal', r.proposal], ['Thesis', r.thesis], ['Decision', r.decision], ['Price when added', num(r.price_add) === null ? '' : (+r.price_add).toLocaleString('en-US', { maximumFractionDigits: 2 }) + (r.ccy ? ' ' + r.ccy : '')], ['Latest close', r.asof ? fd(r.asof) : ''], ['Price source', r.source]].filter(([, v]) => v);
+const dc = document.createElement('td'); dc.colSpan = 5; dc.style.textAlign = 'left'; dc.style.whiteSpace = 'normal';
+const lines = [['Proposal', r.proposal], ['Thesis', r.thesis], ['Decision', r.decision], ['Added', r.added ? fd(r.added) : ''], ['Since added', num(r.since) === null ? '' : pc(r.since)], ['Latest price', pr === null ? '' : pr.toLocaleString('en-US', { maximumFractionDigits: 4 }) + (r.ccy ? ' ' + r.ccy : '')], ['Price when added', num(r.price_add) === null ? '' : (+r.price_add).toLocaleString('en-US', { maximumFractionDigits: 4 }) + (r.ccy ? ' ' + r.ccy : '')], ['Latest close', r.asof ? fd(r.asof) : ''], ['Price source', r.source]].filter(([, v]) => v);
 for (const [k, v] of lines) { const p = document.createElement('div'); p.dir = 'auto'; const b = document.createElement('b'); b.textContent = k + ': '; p.append(b, document.createTextNode(v)); dc.appendChild(p); }
 if (!lines.length) dc.textContent = 'No notes yet.';
 dr.appendChild(dc); tb.appendChild(dr);
