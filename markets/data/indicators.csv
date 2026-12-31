@@ -11,8 +11,8 @@ cpi_mom,inflation,CPI (m/m),-0.1,%,Nov 2026,0.4,Oct,down,BLS Dec 10
 pce,inflation,PCE prices (y/y),3.8,%,Nov 2026,3.9,Oct (revised),down,BEA Dec 23 (FRED PCEPI)
 core_pce,inflation,Core PCE (y/y),3.4,%,Nov 2026,3.3,Oct,down,BEA Dec 23 (FRED PCEPILFE)
 fed,rates,Fed funds (upper bound),4.25,%,Since Dec 9 2026,4.00,Before Dec hike,neutral,Federal Reserve Dec 9
-ust2,rates,2-year Treasury,4.85,%,Dec 28 2026,4.74,Nov 30,neutral,FRED DGS2 (Dec 28; Dec 29 not yet posted)
-ust10,rates,10-year Treasury,5.04,%,Dec 28 2026,4.93,Nov 30,neutral,FRED DGS10 (Dec 28; Dec 29 not yet posted)
+ust2,rates,2-year Treasury,4.85,%,Dec 29 2026,4.74,Nov 30,neutral,FRED DGS2 (Dec 29; Dec 30 not yet posted)
+ust10,rates,10-year Treasury,5.07,%,Dec 29 2026,4.93,Nov 30,neutral,FRED DGS10 (Dec 29; Dec 30 not yet posted)
 mort30,rates,30-yr mortgage rate,7.21,%,Week of Dec 24 2026,6.18,Year ago,down,Freddie Mac Dec 24
 retail,consumer,Retail sales (m/m),0.0,%,Nov 2026,0.3,Oct (revised),up,Census Dec 16
 retail_yoy,consumer,Retail sales (y/y),6.2,%,Nov 2026,6.8,Oct,up,Census Dec 16

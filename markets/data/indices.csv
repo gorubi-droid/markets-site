@@ -1,7 +1,7 @@
 index,ytd,asof,source
-S&P 500 Equal Weight,13.5,Dec 29,RSP ETF price return (Yahoo Finance close 217.38 vs 191.56 at 2025 year-end; total return with dividends 15.3)
-Russell 2000,8.2,Dec 29,AP How major US stock indexes fared (close 2686.33)
-S&P 500,8.0,Dec 29,AP How major US stock indexes fared (close 7393.40)
-Dow Jones,5.0,Dec 29,AP How major US stock indexes fared (close 50455.94)
-Nasdaq Composite,7.3,Dec 29,AP How major US stock indexes fared (close 24936.33)
-Nasdaq-100 (QQQ),9.8,Dec 29,QQQ ETF price return (Yahoo Finance close 674.72 vs 614.31 at 2025 year-end; total return with dividends 10.4)
+S&P 500 Equal Weight,12.4,Dec 30,RSP ETF price return (Yahoo Finance close 215.38 Dec 30 vs 191.56 at 2025 year-end; total return with dividends 14.2 per Yahoo adjusted close; single source)
+Russell 2000,6.6,Dec 30,AP How major US stock indexes fared (close 2645.17)
+S&P 500,7.1,Dec 30,AP How major US stock indexes fared (close 7331.44)
+Dow Jones,4.0,Dec 30,AP How major US stock indexes fared (close 49962.51)
+Nasdaq Composite,6.4,Dec 30,AP How major US stock indexes fared (close 24729.82)
+Nasdaq-100 (QQQ),9.0,Dec 30,QQQ ETF price return (Yahoo Finance close 669.63 Dec 30 vs 614.31 at 2025 year-end; total return with dividends 9.6 per Yahoo adjusted close; single source)
