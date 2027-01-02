@@ -38,7 +38,7 @@ html,body{margin:0;background:#faf9f7;color:var(--color-fg);font-family:var(--fo
 @media print{.ss-bar,.ss-foot{display:none}}
 .ss-brand{display:flex;align-items:center;margin-right:12px}.ss-brand img{height:34px;width:auto;display:block}
 </style>
-<script>window.DASH_SITE={build:"20270102175142",files:{"alloc_comm": "alloc_comm.csv", "alloc_gcomm": "alloc_gcomm.csv", "alloc_gl": "alloc_gl.csv", "alloc_il": "alloc_il.csv", "alloc_lt": "alloc_lt.csv", "cpi": "cpi.csv", "credit": "credit.csv", "cwatch": "committee_watch.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "fhold": "fund_holdings.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilflex": "il_flex_funds.csv", "ilfunds": "il_equity_funds.csv", "ilhedge": "il_hedge_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_sectop": "tase_sector_top10.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv"}};</script>
+<script>window.DASH_SITE={build:"20270102175403",files:{"alloc_comm": "alloc_comm.csv", "alloc_gcomm": "alloc_gcomm.csv", "alloc_gl": "alloc_gl.csv", "alloc_il": "alloc_il.csv", "alloc_lt": "alloc_lt.csv", "cpi": "cpi.csv", "credit": "credit.csv", "cwatch": "committee_watch.csv", "earn": "earnings.csv", "events": "events.csv", "fed": "fed.csv", "fhold": "fund_holdings.csv", "flist": "funds_list.csv", "fpe": "fpe.csv", "fx": "fxrates.csv", "gdp": "gdp.csv", "housing": "housing_trends.csv", "idx": "indices.csv", "il_macro": "il_macro.csv", "ilflex": "il_flex_funds.csv", "ilfunds": "il_equity_funds.csv", "ilhedge": "il_hedge_funds.csv", "ind": "indicators.csv", "markets": "markets.csv", "sectop": "sector_top10.csv", "sectors": "sectors.csv", "spx": "spx.csv", "spx_daily": "spx_daily.csv", "tase_daily": "tase_daily.csv", "tase_hist": "tase_hist.csv", "tase_idx": "tase_indices.csv", "tase_sectop": "tase_sector_top10.csv", "tase_w": "ta35_weights.csv", "val": "valuation.csv", "xhist": "expo_hist.csv"}};</script>
 <script>/* Stand-in for the Claude Data viewer's `dash` API, for the static site.
    Datasets are the CSV files in ./data, listed in window.DASH_SITE.files. */
 (function () {
@@ -435,7 +435,7 @@ table.al-cm td,table.al-cm th{font-size:var(--cds-font-size-caption, 12px)}
   <section class="sm-sec" id="sectors">
     <h2>Sectors</h2>
     <p class="sm-ctitle" id="sec-title">Sector returns, year to date (%)</p>
-    <p class="sm-note">Price returns as of the December 31 close, the same date as the index figures above. Energy still leads the year despite a 13.6% drop over the last three months (63 trading sessions); Technology, about a third of the index, is down 18% over the same span. Weighted by each sector's size at the start of the year, the sector returns add up to about the index's own year-to-date return.</p>
+    <p class="sm-note">Price returns as of the December 31 close, the same date as the index figures above. Energy still leads the year despite a 13.6% drop over the last three months (63 trading sessions); Technology, about a third of the index, is down 18% over the same span. Weighted by each sector's size at the start of the year, the sector returns add up to about the index's own year-to-date return. The small grey bar and figure next to each name: the sector's share of the S&amp;P 500.</p>
     <div class="sm-chart" id="sec-chart" data-draw="secchart" data-source="sectors" style="min-height:300px"></div>
     <div class="sm-tablewrap" style="margin-top:var(--cds-gap-lg)">
       <table class="sm-table fd-table" id="sec-table" data-source="sectors sectop" data-row-key="sector">
@@ -1527,11 +1527,18 @@ dash.calc('mkt', {
     const lw = Math.min(170, W * 0.42);
     const H = data.length * (bh + gap) + 10;
     const ext = d3.extent(data, (d) => d.v);
-    const x = d3.scaleLinear().domain([Math.min(0, ext[0]), Math.max(0, ext[1])]).nice().range([lw + 6, W - 48]);
+    const hw = data.some((d) => d.w > 0) ? 60 : 0, mw = d3.max(data, (d) => d.w || 0) || 1;
+    const x = d3.scaleLinear().domain([Math.min(0, ext[0]), Math.max(0, ext[1])]).nice().range([lw + 6 + hw, W - 48]);
     const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', aria);
     const t = S.tip(el);
     const g = svg.selectAll('g.r').data(data).join('g').attr('class', 'r').attr('transform', (_, i) => `translate(0,${i * (bh + gap)})`);
     g.append('text').attr('x', lw).attr('y', bh / 2 + 4).attr('text-anchor', 'end').text((d) => d.name);
+    if (hw) {
+      const gw = g.filter((d) => d.w > 0);
+      gw.append('rect').attr('x', lw + 8).attr('y', bh / 2 - 3).attr('height', 6).attr('rx', 2).attr('width', (d) => Math.max(1, 20 * d.w / mw)).style('fill', 'var(--cds-chart-reference)');
+      gw.append('text').attr('x', lw + 31).attr('y', bh / 2 + 4).style('font-size', '10px').style('fill', 'var(--cds-text-secondary)').text((d) => d.w.toFixed(1) + '%');
+      svg.attr('aria-label', aria + '; small grey bars show each sector\'s share of the S&P 500');
+    }
     g.append('rect').attr('x', (d) => x(Math.min(0, d.v))).attr('width', (d) => Math.abs(x(d.v) - x(0))).attr('y', 0).attr('height', bh)
       .style('fill', (d) => d.v >= 0 ? 'var(--color-ok)' : 'var(--color-bad)')
       .on('pointermove', (ev, d) => t.show(ev, [d.name, S.sgn(d.v, 1) + '%' + (d.extra ? ' · ' + d.extra : '')])).on('pointerleave', () => t.hide());
@@ -1549,7 +1556,7 @@ dash.calc('mkt', {
   dash.draw('secchart', (el) => {
     el.replaceChildren();
     if (!S.guard(el, ['sectors'])) return;
-    const data = dash.data('sectors').data.map((d) => ({ name: d.sector, v: +d.ytd, extra: 'last 3 months ' + S.sgn(+d.qtd, 1) + '%' + (d.weight ? ' · ' + (+d.weight).toFixed(1) + '% of the index' : '') })).sort((a, b) => b.v - a.v);
+    const data = dash.data('sectors').data.map((d) => ({ name: d.sector, v: +d.ytd, w: d.weight ? +d.weight : null, extra: 'last 3 months ' + S.sgn(+d.qtd, 1) + '%' + (d.weight ? ' · ' + (+d.weight).toFixed(1) + '% of the index' : '') })).sort((a, b) => b.v - a.v);
     hbars(el, data, 'sector', 'Year-to-date returns of the 11 S&P 500 sectors');
   });
 
